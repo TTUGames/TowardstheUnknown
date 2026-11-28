@@ -1046,6 +1046,10 @@ namespace VInspector
 
         public static void UpdateHeaderButtons(Editor _)
         {
+#if UNITY_7000_0_OR_NEWER
+            // TTU: Unity 7, the header buttons are a list per target type, built when a header is first drawn, and take the target type
+            UpdateHeaderButtonsUnity7(_ == null);
+#else
 
             var buttons = typeof(EditorGUIUtility).GetMemberValue<IList>("s_EditorHeaderItemsMethods");
 
@@ -1085,8 +1089,69 @@ namespace VInspector
 
 
             Editor.finishedDefaultHeaderGUI -= UpdateHeaderButtons;
+#endif
 
         }
+
+#if UNITY_7000_0_OR_NEWER
+        // TTU: Unity 7, see UpdateHeaderButtons
+        static void UpdateHeaderButtonsUnity7(bool settingsChanged)
+        {
+            if (settingsChanged)
+                headerButtonLists_updated.Clear();
+
+            var listsByType = typeof(EditorGUIUtility).GetMemberValue<IDictionary>("s_EditorHeaderItemsByTargetType");
+
+            if (listsByType == null) return;
+
+
+            var t_HeaderItemDelegate = typeof(EditorGUIUtility).GetNestedType("HeaderItemDelegate", maxBindingFlags);
+
+            copyPasteButton ??= typeof(VInspector).GetMethod(nameof(CopyPasteButtonUnity7), maxBindingFlags).CreateDelegate(t_HeaderItemDelegate);
+            playmodeSaveButton ??= typeof(VInspector).GetMethod(nameof(PlaymodeSaveButtonUnity7), maxBindingFlags).CreateDelegate(t_HeaderItemDelegate);
+
+
+            foreach (IList buttons in listsByType.Values)
+            {
+                if (!headerButtonLists_updated.Add(buttons)) continue;
+
+                if (!unityButtons_byList.TryGetValue(buttons, out var unityButtons))
+                    unityButtons_byList[buttons] = unityButtons = (buttons.Cast<System.Delegate>().FirstOrDefault(r => HeaderButtonName(r) == "HelpIconButton"),
+                                                                   buttons.Cast<System.Delegate>().FirstOrDefault(r => HeaderButtonName(r) == "DrawPresetButton"));
+
+                buttons.Remove(unityButtons.help);
+                buttons.Remove(unityButtons.presets);
+                buttons.Remove(copyPasteButton);
+                buttons.Remove(playmodeSaveButton);
+
+
+                if (VInspectorMenu.playmodeSaveButtonEnabled)
+                    buttons.Insert(0, playmodeSaveButton);
+
+                if (VInspectorMenu.copyPasteButtonsEnabled)
+                    buttons.Insert(0, copyPasteButton);
+
+                if (!VInspectorMenu.hideHelpButtonEnabled && unityButtons.help != null)
+                    buttons.Insert(0, unityButtons.help);
+
+                if (!VInspectorMenu.hidePresetsButtonEnabled && unityButtons.presets != null)
+                    buttons.Insert(0, unityButtons.presets);
+
+            }
+
+        }
+
+        // Unity wraps the [EditorHeaderItem] methods in a closure holding the original delegate in objectItem
+        static string HeaderButtonName(System.Delegate button) => button.Target?.GetType().GetField("objectItem", maxBindingFlags)?.GetValue(button.Target) is System.Delegate wrapped ? wrapped.Method.Name : button.Method.Name;
+
+        static HashSet<IList> headerButtonLists_updated = new();
+        static Dictionary<IList, (System.Delegate help, System.Delegate presets)> unityButtons_byList = new();
+
+        static bool CopyPasteButtonUnity7(Rect buttonRect, System.Type _, Object[] targets) => CopyPasteButton(buttonRect, targets);
+        static bool PlaymodeSaveButtonUnity7(Rect buttonRect, System.Type _, Object[] targets) => PlaymodeSaveButton(buttonRect, targets);
+
+        public static IList GetHeaderButtons(System.Type targetType) => typeof(EditorGUIUtility).GetMethod("GetEditorHeaderItems", maxBindingFlags).Invoke(null, new object[] { targetType }) as IList;
+#endif
 
         static System.Delegate helpButton;
         static System.Delegate presetsButton;

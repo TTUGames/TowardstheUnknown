@@ -23,16 +23,18 @@ public class DefaultHandles
 		get
 		{
 			var type = typeof(UnityEditor.Tools);
-			var field = type.GetField("s_Hidden",
+			// TTU: Unity 7 (C# 14), 'field' is a keyword in a property accessor
+			var hiddenField = type.GetField("s_Hidden",
 				System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-			return (bool) field.GetValue(null);
+			return (bool) hiddenField.GetValue(null);
 		}
 		set
 		{
 			var type = typeof(UnityEditor.Tools);
-			var field = type.GetField("s_Hidden",
+			// TTU: Unity 7 (C# 14), 'field' is a keyword in a property accessor
+			var hiddenField = type.GetField("s_Hidden",
 				System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-			field.SetValue(null, value);
+			hiddenField.SetValue(null, value);
 		}
 	}
 }

@@ -40,7 +40,12 @@ namespace VInspector
                 }
                 void set_buttonMaskSize()
                 {
+#if UNITY_7000_0_OR_NEWER
+                    // TTU: Unity 7, the header buttons are a list per target type
+                    var buttonsList = VInspector.GetHeaderButtons(component.GetType());
+#else
                     buttonsList ??= typeof(EditorGUIUtility).GetMemberValue<IList>("s_EditorHeaderItemsMethods");
+#endif
 
                     var buttonsCount = 1 + buttonsList.Count;
 

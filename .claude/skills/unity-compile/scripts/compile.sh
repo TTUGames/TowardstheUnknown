@@ -33,4 +33,15 @@ if result.get("status") in ("completed", "up_to_date"):
   sleep 2
 done
 echo "${status:-timed out waiting for the compilation}"
+# recompile_status can report a failure without its errors (vendored assemblies, an alpha): read them from the console then
+if [ "$status" = "completed FAILED" ] || [ "$status" = "up_to_date FAILED" ]; then
+  unity --json command script eval --code 'var t = System.Type.GetType("UnityEditor.LogEntries,UnityEditor"); var et = System.Type.GetType("UnityEditor.LogEntry,UnityEditor"); var e = System.Activator.CreateInstance(et); var seen = new System.Collections.Generic.HashSet<string>(); var sb = new System.Text.StringBuilder(); int n = (int)t.GetMethod("StartGettingEntries").Invoke(null, null); for (int i = 0; i < n; i++) { t.GetMethod("GetEntryInternal").Invoke(null, new object[] { i, e }); var line = ((string)et.GetField("message").GetValue(e)).Split((char)10)[0]; if (line.Contains(": error CS") && seen.Add(line)) sb.Append(line).Append((char)10); } t.GetMethod("EndGettingEntries").Invoke(null, null); return sb.ToString();' 2>/dev/null | python3 -c '
+import json, sys
+try:
+    result = json.load(sys.stdin)["data"]["result"]
+except Exception:
+    sys.exit(0)
+print(str(result).strip())
+'
+fi
 if unity --json command console status 2>/dev/null | grep -Eq '"compilationFailed": ?true'; then exit 1; fi
