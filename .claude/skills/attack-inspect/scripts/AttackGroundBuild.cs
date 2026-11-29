@@ -195,6 +195,10 @@ public static class AttackGroundBuild
         var renderer = ps.GetComponent<ParticleSystemRenderer>();
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
         renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Folder + "Mat_GroundStain.mat");
+        // The start color above is the caves': the room's place gives its own at each play
+        var tint = new SerializedObject(ps.gameObject.AddComponent<PlaceDustTint>());
+        tint.FindProperty("colors").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PlaceDust>("Assets/Data/PlaceDust.asset");
+        tint.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // A brief light on the floor at the impact: one invisible particle carrying a point light that fades with it

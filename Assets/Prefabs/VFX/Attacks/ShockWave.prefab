@@ -11847,6 +11847,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4279844844439493334}
   - component: {fileID: 1999626713691969401}
+  - component: {fileID: 5016200156217611279}
   - component: {fileID: 4830833992289365942}
   m_Layer: 0
   m_Name: Dust
@@ -14077,6 +14078,20 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!114 &5016200156217611279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8261544710630857692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a5b7145c9f1841cfb1400887c89684b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaceDustTint
+  colors: {fileID: 11400000, guid: 21b194d0e55e04543ae83144ab01e476, type: 2}
+  darkest: 0.8
 --- !u!199 &4830833992289365942
 ParticleSystemRenderer:
   serializedVersion: 7
