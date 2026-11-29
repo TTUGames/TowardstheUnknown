@@ -40,6 +40,8 @@ About 1 minute a room; the replay takes half the time. A death ends the run too:
 
 `record_shaders.sh [Anniversary|Classic]` records the shader variants each edition shows (`ShaderVariants.cs`, a trace per scene through the menu, every room of the `RoomGallery` and a combat), which `ShaderWarmup` warms at the splash and at the edition switch: run it after a new shader or a new room.
 
+`record_shaders.sh [edition]` takes about 6 minutes an edition: `ShaderVariants.cs` traces a `GraphicsStateCollection` in each scene played (the menu and its options, every gallery room, a combat with casts, the inventory, the pause and the results, the enemy showcase), keeps the variants in the AppDomain (the scene changes destroy the collection), then writes them as `Data/Editions/<Edition>Shaders`, a `ShaderVariantCollection` set on the profile, with the keywords each pass declares (`ShaderUtil.GetPassKeywords`). It leaves out the editor's own shaders and the variants reading a multisampled texture (`CopyDepth`'s `_DEPTH_MSAA_*`, `CoreCopy`, whose `CopyMS` pass a collection warms with its `Copy` pass): warming binds plain textures to them, and the player logged an error at each launch. The editor's own tracking (Graphics settings, `ShaderUtil.SaveCurrentShaderVariantCollection`) misses the SRP passes of the custom shaders: no Snow Lit in it.
+
 ## Probes
 
 | Call | Does |

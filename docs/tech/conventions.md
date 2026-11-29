@@ -20,7 +20,7 @@ Nothing is loaded from `Resources` by path except `GameAssets` (`Resources/GameA
 
 ## Static state
 
-Play mode starts without a domain reload (Project Settings > Editor > Enter Play Mode Options: the scene reloads, the scripts don't), so that it starts fast: static state survives from one session to the next. Every static field written at runtime and every static event gets a `ResetStatics` method marked `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` that clears it (see `GameEvents`, `ActionManager`, `Room`, `Tile`, `GameTime`, `Edition`, `VFXPool`). A static that finds its object again when it was destroyed (`GameScene`, `TurnSystem`) or that only holds assets (`GameAssets`) can do without.
+Play mode starts without a domain reload (Project Settings > Editor > Enter Play Mode Options: the scene reloads, the scripts don't), so that it starts fast: static state survives from one session to the next. Every static field written at runtime and every static event gets a `ResetStatics` method marked `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` that clears it (see `GameEvents`, `ActionManager`, `BoardPointer`, `Tile`, `GameTime`, `Edition`, `VFXPool`). A static that finds its object again when it was destroyed (`GameScene`, `TurnSystem`) or that only holds assets (`GameAssets`) can do without.
 
 ## Input
 
@@ -36,7 +36,7 @@ What is saved for the player (settings, progress) goes through `Prefs`, a JSON f
 | `UI` | Bound to the `InputSystemUIInputModule` of the EventSystems |
 | `Debug` | `Screenshot` and `RestartGame` (both handled by `DevCheats`), `ResetAchievements`, `NextArtifacts`, `PreviousArtifacts`, `GiveArtifact`, `Invincible`, `RevealMap`, `GoToBoss`, `DevOverlay` (see [debug tools](../features/run-and-platforms.md)); enabled in the editor and development builds only |
 
-Subscribe to an action's `performed` / `canceled` in `OnEnable` and unsubscribe in `OnDisable` rather than polling in `Update`; don't use the legacy `Input` class. The board's hover doesn't use the EventSystem: `Room` raycasts the tiles and entities itself (see [tiles](../features/map.md#tiles)).
+Subscribe to an action's `performed` / `canceled` in `OnEnable` and unsubscribe in `OnDisable` rather than polling in `Update`; don't use the legacy `Input` class. The board's hover doesn't use the EventSystem: `BoardPointer` raycasts the tiles and entities itself (see [tiles](../features/map.md#tiles)).
 
 ## Time
 

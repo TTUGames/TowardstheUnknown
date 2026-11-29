@@ -27,3 +27,5 @@ description: "Brings docs/ and CLAUDE.md back in step with the code: maps the ch
 - Check every name, path and value against the code or the assets before writing it.
 - Document the non-obvious (why, pitfalls, order of events), not what reading the code gives at once.
 - Keep `CLAUDE.md` short: rules and links, the details go to `docs/`.
+
+`doc_check.py stale` knows the code and shaders (`.cs`, `.py`, `.hlsl`, `.shader`), the files, the Wwise objects of the work units, the string table keys, the UXML's names, classes and keys, and the objects named inside the assets (the GameObjects of prefabs and scenes and their name overrides, animator states, material properties, model clips); `known-names.txt` lists the others (Unity's names, main's), and placeholders (`Assets/X`, `<folder>`, `…`, `$VAR/…`, `../` outside the repo) are skipped.

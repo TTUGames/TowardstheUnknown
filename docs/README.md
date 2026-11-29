@@ -1,6 +1,6 @@
 # Towards the Unknown: documentation
 
-A turn-based tactics roguelite on a tile grid, built with the Unity 7.0 alpha 7000.0.0a22 (`ProjectSettings/ProjectVersion.txt`), URP, Wwise, Steamworks and the Discord Social SDK.
+A turn-based tactics roguelite on a tile grid, built with the [Unity 7 alpha](tech/unity7.md) (the version: `ProjectSettings/ProjectVersion.txt`), URP, Wwise, Steamworks and the Discord Social SDK.
 
 ## Technical
 
@@ -29,5 +29,3 @@ A turn-based tactics roguelite on a tile grid, built with the Unity 7.0 alpha 70
 ## Backlog
 
 To do: what is left for later is in the [GitHub issues](https://github.com/TTUGames/TowardstheUnknown/issues), opened when spotted and closed when done.
-
-[Attack rework](attack-rework.md): the rework of the player's attacks for the Anniversary (timing, VFX and ground marks), attack by attack, and how to adjust one.

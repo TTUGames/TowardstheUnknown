@@ -16,7 +16,7 @@ Vendored code that broke under Unity 7 carries a patch marked `TTU:`, neutral in
 | `Assets/Wwise/MonoBehaviour/Editor/AkGameObjectInspector.cs` | Alpha 22 compiles with C# 14 strictly: `field` is a keyword in a property accessor (`DefaultHandles.Hidden`) | The local is renamed `hiddenField` |
 | `Assets/Rendering/Mist.shader`, `RiftVolumetrics.shader`, `Water.shader` (game code) | Magenta: URP 17.7's `Lighting.hlsl` no longer includes `Core.hlsl` (`VertexPositionInputs` unknown) | They include `Core.hlsl` first |
 
-Alpha 22 no longer parses the built-in pipeline's surface shaders (`#pragma surface`, `Parse error: syntax error, unexpected '}'`): the 20 the project had, never used by the game and already magenta under URP (the Malbers pack's samples, TextMesh Pro's `Distance Field (Surface)`), were deleted. vTabs is the Asset Store's vTabs 2.2 since then.
+Since alpha 22 the built-in pipeline's surface shaders no longer parse (`#pragma surface`, `Parse error: syntax error, unexpected '}'`). The project has none left: delete those a new pack brings (they were magenta under URP anyway).
 
 Hot Reload works in Unity 7 (its `UAL0010` warnings ask for static cleanup attributes, harmless). Wwise, Odin, the Addressables and the IL2CPP build needed nothing.
 

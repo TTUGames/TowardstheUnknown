@@ -5,16 +5,16 @@ preamble, then the area's paragraph, then the output contract. Replace `<AREA>` 
 
 ## Common preamble
 
-> You are auditing the Unity game "Towards the Unknown" (S:\Unity\TowardstheUnknown, branch anniversary-edition), a
+> You are auditing the Unity game "Towards the Unknown" (the repo root, branch anniversary-edition), a
 > turn-based tactics roguelite on a tile grid, being remastered as an "Anniversary edition" alongside a "Classic
-> edition" (the original look, branch main; reference worktree S:\Unity\TowardstheUnknown-Original). READ-ONLY: edit
+> edition" (the original look, branch main: `git show main:<path>`). READ-ONLY: edit
 > no file, don't use the Unity editor or the `unity` CLI, don't read the GitHub issues (fresh ideas, not the backlog).
 
 ## Areas
 
 1. **Combat**: abilities and artifacts, combat effects, status effects, targeting and previews, damage feedback, turn
    flow, readability of the enemy turns, game feel (hit stop, shake, impacts, numbers), the action queue. Start with
-   docs/features/combat.md, docs/tech/architecture.md, docs/attack-rework.md, then Assets/Scripts and Assets/Data
+   docs/features/combat.md, docs/tech/architecture.md, then Assets/Scripts and Assets/Data
    (artifact, pattern and status data: values, descriptions, empty sound or VFX fields, inconsistencies).
    Area value: `"Combat"`. Gameplay ideas: at most 5.
 2. **Entities**: player controller, grid movement, cast queue, animation (EntityAnimator, Entity.controller, clips),

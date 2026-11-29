@@ -19,7 +19,7 @@ In combat the game is bound by the GPU; the CPU and the draw calls are not the l
 
 | Change | Gain (4K, editor) |
 |---|---|
-| The rift's air in 14 steps at 0.4 of the resolution (#166) | 12 to 16 % less GPU |
+| The rift's air in 14 steps at 0.4 of the resolution, from 20 steps at 0.5 (#166) | 12 to 16 % less GPU: about 0.8 ms for the resolution, 0.5 to 0.9 ms for the steps |
 | Low shadows also take the additional lights' shadows out of the air (#167) | the Low preset only |
 | CombatRoom01 without its fill light (#168) | a visual fix: it burnt the middle of the board |
 | CombatRoom12's upper main light without shadows (#169) | 0.44 ms (6 %) |

@@ -5,7 +5,7 @@ description: "Restores assets of the original release (branch main) for the Clas
 
 # classic-restore
 
-The Classic edition (see `docs/features/editions.md`) shows the original release's assets. Many of them kept their GUID on the Anniversary with another content (a material moved to a new shader, a shader rewritten), so they can't be taken back in place: these scripts copy the main versions under `Assets/Art/Classic/`, file each one where its Anniversary counterpart is (named after it, `_Classic` suffix) and pair them with the Anniversary ones in `Assets/Data/Editions/ClassicSkin.asset`. The step by step recipes (a VFX, an animation redone) are in `docs/features/editions.md`, "Recipes".
+The Classic edition (see `docs/features/editions.md`) shows the original release's assets. Many of them kept their GUID on the Anniversary with another content (a material moved to a new shader, a shader rewritten), so they can't be taken back in place: these scripts copy the main versions under `Assets/Art/Classic/`, file each one where its Anniversary counterpart is (named after it, `_Classic` suffix) and pair them with the Anniversary ones in `Assets/Data/Editions/ClassicSkin.asset`. What each kind of change needs (a VFX, an animation redone) is in `docs/features/editions.md`, "Adding or changing a feature".
 
 ```bash
 cd .claude/skills/classic-restore/scripts

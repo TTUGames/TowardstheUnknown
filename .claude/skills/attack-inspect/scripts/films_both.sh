@@ -1,6 +1,5 @@
 #!/bin/bash
 # films_both.sh <Artifact> <before|after> [length]: films an artifact on the CombatSandbox dummy in the Anniversary, then the Classic, into $ATTACK_FILMS (default ../attack-films next to the repo)/<Artifact>-<suffix> and -classic-<suffix>; EVERY=n keeps one frame in n (2 by default: a long film of a fading mark takes 6)
-# films.sh <Artifact> <suffix: before|after> [length]  : films the artifact in the Anniversary then the Classic
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 FILMS="${ATTACK_FILMS:-../attack-films}"
 N=$1; S=$2; L=${3:-1.2}
