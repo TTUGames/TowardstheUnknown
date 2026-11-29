@@ -82,6 +82,9 @@ public class SceneTransition : MonoBehaviour
     {
         playing++;
         yield return wipe.Cover(unscaledTime: true);
+        // The cover's last step is not drawn yet: what follows may block for a while (a scene's load, the Classic's assets
+        // and shaders on the first switch), and would freeze the screen on the bands just short of covering it
+        yield return null;
         // A cut (the Classic) shows nothing while it loads
         VisualElement loading = wipe.Instant ? null : AddLoadingDiamond();
         bool covered = true;
