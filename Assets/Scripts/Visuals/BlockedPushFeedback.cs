@@ -3,8 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// A push stopped short by a wall or an entity (<see cref="GameEvents.PushBlocked"/>) jolts: a puff of dust at the entity's feet,
-/// a dull thud and a small shake (<see cref="ImpactFeedback.AddTrauma"/>), so that the player sees the push was cut. With
-/// <see cref="EditionProfile.blockedPushShock"/>
+/// a dull thud and a small shake (<see cref="ImpactFeedback.AddTrauma"/>), so that the player sees the push was cut.
+/// Anniversary only: the rig's EditionOnly turns it off in the Classic, whose push just stops, as the original's
 /// </summary>
 public class BlockedPushFeedback : MonoBehaviour
 {
@@ -29,7 +29,7 @@ public class BlockedPushFeedback : MonoBehaviour
 
     private void OnPushBlocked(EntityStats entity)
     {
-        if (!Edition.Profile.blockedPushShock || entity == null) return;
+        if (entity == null) return;
         dust.Emit(new ParticleSystem.EmitParams { position = entity.transform.position + Vector3.up * 0.05f, applyShapeToPosition = true }, count);
         shockSound.Post(entity.gameObject);
         impact.AddTrauma(trauma);

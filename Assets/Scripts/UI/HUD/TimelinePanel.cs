@@ -32,9 +32,7 @@ public class TimelinePanel : IDisposable
         this.root = root;
         this.tooltip = tooltip;
         this.hoverSound = hoverSound;
-        zone = new Label { pickingMode = PickingMode.Ignore };
-        zone.AddToClassList("hud-timeline__zone");
-        root.Add(zone);
+        zone = root.Q<Label>("TimelineZone");
         TurnSystem.Instance.TurnOrderChanged += Refresh;
         TurnSystem.Instance.TurnChanged += HighlightCurrentTurn;
         GameEvents.RoomEntered += OnRoomEntered;
@@ -54,7 +52,7 @@ public class TimelinePanel : IDisposable
     private void WriteZone()
     {
         if (shownRoom == null) return;
-        string place = shownRoom.type == RoomType.ANTECHAMBER || shownRoom.type == RoomType.BOSS ? "ZoneGarden"
+        string place = shownRoom.type.IsGarden() ? "ZoneGarden"
             : shownRoom.place == RoomPlace.CLIFF ? "ZoneCliff" : "ZoneCave";
         zone.text = string.Format(Localization.UI("ZoneRoom"), Localization.UI(place), roomNumbers[shownRoom]);
     }

@@ -58,9 +58,7 @@ public class InventoryScreen : MonoBehaviour
         Chest.Bind(screen.Q("ChestGrid"), rarityPalette);
         drag = new InventoryDrag(screen, screen.Q("Hand"), OpenInventories, ShowDescription, gameObject, sounds);
         gridCount = screen.Q<Label>("GridCount");
-        chestHint = new HintCard();
-        chestHint.AddToClassList("hint--inventory");
-        screen.Add(chestHint);
+        chestHint = screen.Q<HintCard>("ChestHint");
         drag.HandChanged += RefreshGridCount;
         GameScene.Player.Inventory.Data.Changed += RefreshGridCount;
         GameScene.Player.Inventory.Data.Changed += HideChestHint;
@@ -99,8 +97,8 @@ public class InventoryScreen : MonoBehaviour
         TetrisInventoryData data = GameScene.Player.Inventory.Data;
         int used = 0;
         foreach (TetrisInventoryItem item in data.Items)
-            used += item.RotatedSlots().Count;
-        int held = drag.ItemInHand != null ? drag.ItemInHand.RotatedSlots().Count : 0;
+            used += item.itemData.Data.shape.Count;
+        int held = drag.ItemInHand != null ? drag.ItemInHand.itemData.Data.shape.Count : 0;
         int total = data.gridSize.x * data.gridSize.y;
         gridCount.text = string.Format(Localization.UI("InventoryGridCount"), used + held, total);
         gridCount.EnableInClassList("grid-count--preview", held > 0);
@@ -164,7 +162,7 @@ public class InventoryScreen : MonoBehaviour
     /// </summary>
     private bool AskBeforeLosingChest()
     {
-        if (!Edition.Profile.confirmations || !IsChestOpen || Chest.Artifacts.Count == 0) return false;
+        if (!Edition.Profile.confirmations || !IsChestOpen || Chest.Data.Artifacts.Count == 0) return false;
         if (chestWarning.ClassListContains(WarningShownClassName)) return false;
         chestWarning.AddToClassList(WarningShownClassName);
         RefuseShake.Play(screen.Q("ChestGrid"), "inventory-grid--refused");
@@ -252,7 +250,7 @@ public class InventoryScreen : MonoBehaviour
         //The antechamber and the boss room are Drareg's garden, the rest of the Rift is the absolute zero
         //The test scenes load a single room, without a map
         Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
-        bool inGarden = room != null && (room.type == RoomType.ANTECHAMBER || room.type == RoomType.BOSS);
+        bool inGarden = room != null && room.type.IsGarden();
         playerInfoPanel.Q<LocalizedLabel>("ZoneTitle").key = inGarden ? "ZoneInfoGardenHeader" : "ZoneInfoZeroHeader";
         playerInfoPanel.Q<LocalizedLabel>("ZoneText").key = inGarden ? "ZoneInfoGardenContent" : "ZoneInfoZeroContent";
     }

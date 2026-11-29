@@ -24,7 +24,7 @@ public class TetrisInventoryItem
     /// <summary>
     /// Gets the size, in cells, of the artifact's unrotated shape
     /// </summary>
-    public Vector2 Size => new Vector2(itemData.Data.shape.Max(s => s.x + 1), itemData.Data.shape.Max(s => s.y + 1));
+    public Vector2Int Size => ArtifactPieceLayout.Size(itemData.Data.shape);
 
     public Vector2Int RotationOffset() => rotation switch
     {

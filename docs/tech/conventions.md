@@ -58,11 +58,11 @@ Prefer events to per-frame polling and to gameplay calling the UI. Besides the [
 | `EntityFeedback.VanishStarted` (static: a corpse starts vanishing) | `DeathFeedback` (rising motes) |
 | `PlayerStats.EnergyChanged`, `EnergyCostPreviewed` | HUD status (energy gauge, cost preview, tooltip), skills bar, the player's timeline tooltip |
 | `PlayerAttack.QueueChanged` | Skills bar queued counts, `QueuedCastMarkers` |
-| `PlayerAttack.ArtifactRefused` (an artifact that can't be cast, or a queued cast dropped) | `RefusalSounds`, skills bar, HUD status |
+| `PlayerAttack.ArtifactRefused` (an artifact that can't be cast, or a queued cast dropped) | `HudSounds`, skills bar, HUD status |
 | `PlayerAttack.TargetsPreviewed` (the entities the aimed artifact would hit) | `DamagePreview`, `BossBar`, `EnemyGlow`, `EntityRing` |
 | `PlayerMove.PathPreviewed` | `PathLine` |
-| `PlayerTurn.ClickRefused` (a click on a tile the player can't use, during their combat turn) | `RefusalSounds` |
-| `PlayerMove.MoveConfirmed` (a click starting or redirecting the player's move) | `MoveSounds` |
+| `PlayerTurn.ClickRefused` (a click on a tile the player can't use, during their combat turn) | `HudSounds` |
+| `PlayerMove.MoveConfirmed` (a click starting or redirecting the player's move) | `HudSounds` |
 | `PlayerTurn.SelectedArtifactChanged` | Skills bar highlight, hovered enemy's threat |
 | `InventoryManager.ArtifactsChanged` | Skills bar |
 | `TetrisInventoryData.Changed` | `TetrisInventory` (rebuilds the grid), `InventoryManager` |

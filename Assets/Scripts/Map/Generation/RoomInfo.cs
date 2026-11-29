@@ -62,6 +62,11 @@ public class RoomInfo
 		if (loadedRoom == null && preloaded == null) preloaded = Object.Instantiate(roomPrefab, holder, false);
 	}
 
+	/// <summary>
+	/// The name of the room's prefab (CombatRoom08)
+	/// </summary>
+	public string PrefabName => roomPrefab.name;
+
 	public RoomType GetRoomType() {
 		return roomPrefab.type;
 	}

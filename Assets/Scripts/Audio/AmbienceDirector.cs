@@ -62,7 +62,7 @@ public class AmbienceDirector : MonoBehaviour
 
     private void Play(Room room)
     {
-        AK.Wwise.Event place = room.type is RoomType.ANTECHAMBER or RoomType.BOSS ? dream : room.place == RoomPlace.CLIFF ? cliff : cave;
+        AK.Wwise.Event place = room.type.IsGarden() ? dream : room.place == RoomPlace.CLIFF ? cliff : cave;
         if (place != current)
         {
             place.Post(gameObject);

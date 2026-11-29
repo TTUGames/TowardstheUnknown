@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -17,15 +18,14 @@ public static class GraphicsQuality
     /// </summary>
     public static readonly string[] PresetKeys = { "OptionsQualityLow", "OptionsQualityMedium", "OptionsQualityHigh", "OptionsQualityCustom" };
 
-    /// <summary>
-    /// The quality's settings, the preset first
-    /// </summary>
-    public static readonly GameSetting[] Settings = { GameSetting.Quality, GameSetting.AirQuality, GameSetting.AmbientOcclusion, GameSetting.ShadowQuality, GameSetting.WaterReflections };
-
     // The details a preset sets, in the order of details: the air (0 off, 1 reduced, 2 as authored), the ambient occlusion,
     // the shadows (0 short and sharp, 1 as authored), the water's reflections. No preset turns the ambient occlusion on: it costs
     // 1.2 ms of GPU at 4K for a barely visible darkening of the contacts; the player can still turn it on
     private static readonly GameSetting[] details = { GameSetting.AirQuality, GameSetting.AmbientOcclusion, GameSetting.ShadowQuality, GameSetting.WaterReflections };
+    /// <summary>
+    /// The quality's settings, the preset first
+    /// </summary>
+    public static readonly GameSetting[] Settings = details.Prepend(GameSetting.Quality).ToArray();
     private static readonly int[][] presets = {
         new[] { 0, 0, 0, 0 },
         new[] { 1, 0, 0, 1 },

@@ -58,9 +58,6 @@
     --panel-blur: 0;
     --panel-blur-button: 0;
     --panel-blur-icon: 0;
-
-    /* No animated filters: the health bar's current and sheen, the inventory pieces' rarity glow */
-    --ui-effects: 0;
 }
 
 /* The original's text sizes stay whatever the text size setting (the text-scale classes of Common.uss) */
@@ -164,8 +161,8 @@
     --hide-duration: 0s;
 }
 
-/* The original showed no key on its buttons */
-.classic .key-hint {
+/* The original showed no key on its buttons nor beside its section titles */
+.classic .key-cap {
     display: none;
 }
 

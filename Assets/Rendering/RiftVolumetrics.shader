@@ -57,6 +57,7 @@ Shader "Towards the Unknown/Rift Volumetrics"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/Rendering/Noise.hlsl"
+            #include "Assets/Rendering/LightLoop.hlsl"
 
             // Size of the small image: width, height, 1 / width, 1 / height
             float4 _RiftTargetSize;
@@ -131,18 +132,7 @@ Shader "Towards the Unknown/Rift Volumetrics"
             {
                 half3 light = 0;
                 #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = positionWS;
-                inputData.normalizedScreenSpaceUV = screenUV;
-                uint count = GetAdditionalLightsCount();
-                #if USE_CLUSTER_LIGHT_LOOP
-                // Forward+: the additional directional lights come first, out of the clusters
-                for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
-                    light += AirLight(lightIndex, positionWS);
-                #endif
-                LIGHT_LOOP_BEGIN(count)
-                    light += AirLight(lightIndex, positionWS);
-                LIGHT_LOOP_END
+                FOR_EACH_ADDITIONAL_LIGHT(positionWS, screenUV, light += AirLight(lightIndex, positionWS))
                 #endif
                 return light;
             }

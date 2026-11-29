@@ -109,7 +109,7 @@ public class Artifact : Ability<ArtifactData>
         foreach (string key in new[] { "minDamage", "maxDamage" })
         {
             if (!arguments.TryGetValue(key, out object value) || value is not int damage) continue;
-            int dealt = Mathf.CeilToInt(damage * dealtMultiplier);
+            int dealt = EntityStats.Scale(damage, dealtMultiplier);
             if (dealt != damage) arguments[key] = write(damage, dealt);
         }
         return Localization.Artifact(ID, "Effects", arguments);

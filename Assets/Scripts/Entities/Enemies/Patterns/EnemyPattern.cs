@@ -8,7 +8,7 @@ public class EnemyPattern : Ability<EnemyPatternData>
     /// <summary>
     /// Aimed at the enemies' own side: cast on the enemy's own tile, whatever its range (a buff on itself), and it threatens nothing
     /// </summary>
-    public bool OnSelf => Target == EntityType.ENEMY;
+    public bool OnSelf => Data.target == EntityType.ENEMY;
 
     /// <summary>
     /// Checks if the pattern can be used on the target from the current position; one on itself always can

@@ -176,7 +176,7 @@ public static class CommandLog
     /// </summary>
     public static void Write()
     {
-        if (Journal != null) SafeFile.Write(WritePath, JsonUtility.ToJson(Journal, true), "Command journal");
+        if (Journal != null) SafeFile.Write(WritePath, JsonUtility.ToJson(Journal), "Command journal");
     }
 
     /// <summary>
@@ -193,17 +193,8 @@ public static class CommandLog
     /// </summary>
     public static CommandJournal Read(string path)
     {
-        try
-        {
-            if (!File.Exists(path)) return null;
-            CommandJournal journal = JsonUtility.FromJson<CommandJournal>(File.ReadAllText(path));
-            return journal != null && journal.version == CommandJournal.CurrentVersion ? journal : null;
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning("Command journal unreadable: " + exception.Message);
-            return null;
-        }
+        CommandJournal journal = SafeFile.Read<CommandJournal>(path, "Command journal");
+        return journal != null && journal.version == CommandJournal.CurrentVersion ? journal : null;
     }
 
     // The last run's journal becomes the previous one's

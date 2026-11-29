@@ -187,18 +187,13 @@
     --line-color: var(--color-line-faint);
 }
 
-/* The key of a button, in its corner (Hud.AddKeyHint) */
+/* The key of the action button, in its corner (a key-cap, written by Hud) */
 .key-hint {
     position: absolute;
     right: 10px;
     bottom: 4px;
     padding: 0 4px;
     -unity-font-definition: var(--font-body);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    border-width: 1px;
-    border-color: var(--color-line-faint);
-    border-radius: 3px;
 }
 
 /* A zone's title and first sentence at its first entry (ZoneIntro): it fades in, stays, then fades out */
@@ -532,11 +527,6 @@
     min-width: 22px;
     padding: 1px 5px;
     background-color: var(--color-fade);
-    border-width: 1px;
-    border-color: var(--color-line-faint);
-    border-radius: 3px;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
     -unity-text-align: middle-center;
 }
 
@@ -600,31 +590,30 @@
     margin-top: 4px;
 }
 
-/* The health the selected artifact would take from each target */
-.damage-preview {
+/* The labels over the board's entities and tiles, centered on the point WorldLabels gives them */
+.damage-preview,
+.queued-cast {
     position: absolute;
     translate: -50% -50%;
-    transition-property: scale;
-    transition-duration: var(--duration-medium);
-    transition-timing-function: ease-out-cubic;
     -unity-font-definition: var(--font-display);
-    font-size: var(--font-size-popup);
     -unity-text-align: middle-center;
     color: var(--color-text);
     text-shadow: 2px 2px 0 var(--sharp-shadow);
 }
 
+/* The health the selected artifact would take from each target */
+.damage-preview {
+    transition-property: scale;
+    transition-duration: var(--duration-medium);
+    transition-timing-function: ease-out-cubic;
+    font-size: var(--font-size-popup);
+}
+
 /* The order of the queued casts, over their targets */
 .queued-cast {
-    position: absolute;
-    translate: -50% -50%;
     padding: 0 8px;
-    -unity-font-definition: var(--font-display);
     font-size: var(--font-size-lg);
-    -unity-text-align: middle-center;
-    color: var(--color-text);
     background-color: var(--color-selected);
-    text-shadow: 2px 2px 0 var(--sharp-shadow);
 }
 
 /* Over the player: the health its own damage costs it */

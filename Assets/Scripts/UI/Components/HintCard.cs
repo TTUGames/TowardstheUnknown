@@ -6,7 +6,8 @@ using UnityEngine.UIElements;
 /// in an edition with <see cref="EditionProfile.hints"/>, until its owner hides it. Its keys are written from the bindings,
 /// rebound ones included (<see cref="Key"/>)
 /// </summary>
-public class HintCard : SlantedLabel
+[UxmlElement]
+public partial class HintCard : SlantedLabel
 {
     private const string ShownClassName = "hint--shown";
     private const string KeyboardPrefix = "<Keyboard>/";

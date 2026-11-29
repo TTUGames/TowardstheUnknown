@@ -93,6 +93,7 @@ Shader "Towards the Unknown/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "Wind.hlsl"
+            #include "LightLoop.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Absorption;
@@ -356,18 +357,7 @@ Shader "Towards the Unknown/Water"
                 Light main = GetMainLight(TransformWorldToShadowCoord(positionWS));
                 half3 light = main.color * main.distanceAttenuation * main.shadowAttenuation * saturate(dot(normalWS, main.direction));
                 #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = positionWS;
-                inputData.normalizedScreenSpaceUV = screenUV;
-                uint count = GetAdditionalLightsCount();
-                #if USE_CLUSTER_LIGHT_LOOP
-                // Forward+: the additional directional lights come first, out of the clusters
-                for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
-                    { Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); light += additional.color * additional.distanceAttenuation * additional.shadowAttenuation * saturate(dot(normalWS, additional.direction)); }
-                #endif
-                LIGHT_LOOP_BEGIN(count)
-                    { Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); light += additional.color * additional.distanceAttenuation * additional.shadowAttenuation * saturate(dot(normalWS, additional.direction)); }
-                LIGHT_LOOP_END
+                FOR_EACH_ADDITIONAL_LIGHT(positionWS, screenUV, Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); light += additional.color * additional.distanceAttenuation * additional.shadowAttenuation * saturate(dot(normalWS, additional.direction)))
                 #endif
                 return light;
             }
@@ -382,18 +372,7 @@ Shader "Towards the Unknown/Water"
                 half3 specular = DirectBRDFSpecular(brdf, normalWS, main.direction, viewWS) * brdf.specular
                     * main.color * main.distanceAttenuation * main.shadowAttenuation * saturate(dot(normalWS, main.direction));
                 #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = positionWS;
-                inputData.normalizedScreenSpaceUV = screenUV;
-                uint count = GetAdditionalLightsCount();
-                #if USE_CLUSTER_LIGHT_LOOP
-                // Forward+: the additional directional lights come first, out of the clusters
-                for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
-                    { Light light = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); specular += DirectBRDFSpecular(brdf, normalWS, light.direction, viewWS) * brdf.specular * light.color * light.distanceAttenuation * light.shadowAttenuation * saturate(dot(normalWS, light.direction)); }
-                #endif
-                LIGHT_LOOP_BEGIN(count)
-                    { Light light = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); specular += DirectBRDFSpecular(brdf, normalWS, light.direction, viewWS) * brdf.specular * light.color * light.distanceAttenuation * light.shadowAttenuation * saturate(dot(normalWS, light.direction)); }
-                LIGHT_LOOP_END
+                FOR_EACH_ADDITIONAL_LIGHT(positionWS, screenUV, Light light = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); specular += DirectBRDFSpecular(brdf, normalWS, light.direction, viewWS) * brdf.specular * light.color * light.distanceAttenuation * light.shadowAttenuation * saturate(dot(normalWS, light.direction)))
                 #endif
                 return min(specular, _SpecularClamp);
             }

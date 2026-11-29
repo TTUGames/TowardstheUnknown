@@ -39,6 +39,8 @@ public partial class SlantedWipe : VisualElement
     private Phase phase = Phase.Hidden;
     // Progress of the current phase, from 0 to 1
     private float progress;
+    // The polygon being drawn, reused: a sweep draws its bands every frame
+    private readonly Vector2[] quad = new Vector2[4];
 
     public SlantedWipe()
     {
@@ -143,8 +145,8 @@ public partial class SlantedWipe : VisualElement
             Color fill = fillColor;
             if (phase == Phase.Covering) fill.a *= progress;
             else if (phase == Phase.Revealing) fill.a *= 1 - progress;
-            painter.FillPolygon(new[] { new Vector2(rect.xMin, rect.yMin), new Vector2(rect.xMax, rect.yMin),
-                new Vector2(rect.xMax, rect.yMax), new Vector2(rect.xMin, rect.yMax) }, fill);
+            FillQuad(painter, new Vector2(rect.xMin, rect.yMin), new Vector2(rect.xMax, rect.yMin),
+                new Vector2(rect.xMax, rect.yMax), new Vector2(rect.xMin, rect.yMax), fill);
             return;
         }
 
@@ -164,8 +166,17 @@ public partial class SlantedWipe : VisualElement
             float back = phase == Phase.Covering ? rect.xMin : rect.xMin + sweep;
             float front = phase == Phase.Covering ? rect.xMin + sweep : rect.xMin + travel;
             if (front <= back) continue;
-            painter.FillPolygon(new[] { new Vector2(back, top), new Vector2(front, top),
-                new Vector2(front - edgeSlant, bottom), new Vector2(back - edgeSlant, bottom) }, fillColor);
+            FillQuad(painter, new Vector2(back, top), new Vector2(front, top),
+                new Vector2(front - edgeSlant, bottom), new Vector2(back - edgeSlant, bottom), fillColor);
         }
+    }
+
+    private void FillQuad(Painter2D painter, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color)
+    {
+        quad[0] = a;
+        quad[1] = b;
+        quad[2] = c;
+        quad[3] = d;
+        painter.FillPolygon(quad, color);
     }
 }

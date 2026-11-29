@@ -119,28 +119,9 @@ public static class GameEvents
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() {
-        RoomEntered = null;
-        RoomLeft = null;
-        LootChanged = null;
-        ChestOpened = null;
-        PushBlocked = null;
-        AttackStarted = null;
-        ExitTargeted = null;
-        DeployChoiceShown = null;
-        DeployStarted = null;
-        Redeployed = null;
-        CombatStarted = null;
-        CombatEnded = null;
-        ExplorationStarted = null;
-        EntityDied = null;
-        DamageTaken = null;
-        Healed = null;
-        ArmorGained = null;
-        StatusApplied = null;
-        BossPhaseChanged = null;
-        BossIntroStarted = null;
-        RunEnded = null;
-        ScoreRanked = null;
+        // Every event of the class, those added later too: an event's backing field is a private static delegate
+        foreach (System.Reflection.FieldInfo field in typeof(GameEvents).GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic))
+            if (typeof(System.Delegate).IsAssignableFrom(field.FieldType)) field.SetValue(null, null);
     }
 
     public static void EnterRoom(Room room, bool firstVisit) => RoomEntered?.Invoke(room, firstVisit);

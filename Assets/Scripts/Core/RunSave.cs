@@ -67,15 +67,8 @@ public static class RunSave
     {
         Resumed = null;
         if (!Exists) return false;
-        try
-        {
-            Data data = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath));
-            if (data != null && data.version == Version) Resumed = data;
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning("Run save unreadable, deleted: " + exception.Message);
-        }
+        Data data = SafeFile.Read<Data>(FilePath, "Run save");
+        if (data != null && data.version == Version) Resumed = data;
         if (Resumed == null) Delete();
         return Resumed != null;
     }

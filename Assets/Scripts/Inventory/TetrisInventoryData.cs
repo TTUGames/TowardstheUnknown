@@ -91,9 +91,6 @@ public class TetrisInventoryData
     }
 
     /// <summary>
-    /// The item's place in the order of the artifacts, -1 if it isn't in the grid
-    /// </summary>
-    /// <summary>
     /// Lays saved items out, each at its slot and rotation, in the order of the skills: one whose artifact
     /// <paramref name="artifactOf"/> doesn't give, or that doesn't fit, is left out
     /// </summary>
@@ -108,6 +105,9 @@ public class TetrisInventoryData
         }
     }
 
+    /// <summary>
+    /// The item's place in the order of the artifacts, -1 if it isn't in the grid
+    /// </summary>
     public int IndexOf(TetrisInventoryItem item) => inventoryItems.IndexOf(item);
 
     public void RemoveItem(TetrisInventoryItem item)

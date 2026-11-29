@@ -128,15 +128,8 @@ public class CommandReplay : MonoBehaviour
         if (expected.hash == replayed.hash) return;
         divergence = $"state diverged at {index + 1}: {expected} vs {replayed.hash}, {StateSnapshot.FirstDifference(expected.dump, replayed.dump)}";
         Debug.LogWarning("[replay] " + divergence);
-        try
-        {
-            System.IO.File.WriteAllText(System.IO.Path.Combine(Application.persistentDataPath, "state-expected.json"), expected.dump);
-            System.IO.File.WriteAllText(System.IO.Path.Combine(Application.persistentDataPath, "state-replayed.json"), replayed.dump);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogWarning("State dumps not written: " + exception.Message);
-        }
+        SafeFile.Write(System.IO.Path.Combine(Application.persistentDataPath, "state-expected.json"), expected.dump, "Expected state");
+        SafeFile.Write(System.IO.Path.Combine(Application.persistentDataPath, "state-replayed.json"), replayed.dump, "Replayed state");
     }
 
     private void Finish()

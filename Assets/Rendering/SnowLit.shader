@@ -99,6 +99,9 @@ Shader "Towards the Unknown/Snow Lit"
             half patches = _SnowCoverage >= 0.999 ? 1 : smoothstep(threshold - softness, threshold + softness, noise);
             return facing * patches * SkyExposure(positionWS) * _SnowOpacity;
         }
+
+        // The shadow caster, depth and depth normals passes (DepthPasses.hlsl) move with the wind too
+        #define DEPTH_PASSES_MOVE_WS(positionWS, input) SnowWind(positionWS)
         ENDHLSL
 
         Pass
@@ -110,15 +113,7 @@ Shader "Towards the Unknown/Snow Lit"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma shader_feature_local _WIND
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-            #pragma multi_compile_fragment _ _LIGHT_COOKIES
-            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fog
-            #pragma multi_compile_instancing
+            #include_with_pragmas "LitKeywords.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -215,44 +210,12 @@ Shader "Towards the Unknown/Snow Lit"
             ColorMask 0
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma vertex ShadowVert
+            #pragma fragment DepthFrag
             #pragma shader_feature_local _WIND
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma multi_compile_instancing
-
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
-
-            float3 _LightDirection;
-            float3 _LightPosition;
-
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                float3 normalOS : NORMAL;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-            float4 Vert(Attributes input) : SV_POSITION
-            {
-                UNITY_SETUP_INSTANCE_ID(input);
-                float3 positionWS = SnowWind(TransformObjectToWorld(input.positionOS.xyz));
-                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
-                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
-                    float3 lightDirection = normalize(_LightPosition - positionWS);
-                #else
-                    float3 lightDirection = _LightDirection;
-                #endif
-                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirection));
-                #if UNITY_REVERSED_Z
-                    positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
-                #else
-                    positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
-                #endif
-                return positionCS;
-            }
-
-            half4 Frag() : SV_Target { return 0; }
+            #include "DepthPasses.hlsl"
             ENDHLSL
         }
 
@@ -264,24 +227,11 @@ Shader "Towards the Unknown/Snow Lit"
             ColorMask R
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
             #pragma shader_feature_local _WIND
             #pragma multi_compile_instancing
-
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-            float4 Vert(Attributes input) : SV_POSITION
-            {
-                UNITY_SETUP_INSTANCE_ID(input);
-                return TransformWorldToHClip(SnowWind(TransformObjectToWorld(input.positionOS.xyz)));
-            }
-
-            half4 Frag() : SV_Target { return 0; }
+            #include "DepthPasses.hlsl"
             ENDHLSL
         }
 
@@ -292,37 +242,11 @@ Shader "Towards the Unknown/Snow Lit"
             ZWrite On
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma vertex DepthNormalsVert
+            #pragma fragment DepthNormalsFrag
             #pragma shader_feature_local _WIND
             #pragma multi_compile_instancing
-
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                float3 normalOS : NORMAL;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float3 normalWS : TEXCOORD0;
-            };
-
-            Varyings Vert(Attributes input)
-            {
-                UNITY_SETUP_INSTANCE_ID(input);
-                Varyings output;
-                output.positionCS = TransformWorldToHClip(SnowWind(TransformObjectToWorld(input.positionOS.xyz)));
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                return output;
-            }
-
-            half4 Frag(Varyings input) : SV_Target
-            {
-                return half4(NormalizeNormalPerPixel(input.normalWS), 0);
-            }
+            #include "DepthPasses.hlsl"
             ENDHLSL
         }
     }

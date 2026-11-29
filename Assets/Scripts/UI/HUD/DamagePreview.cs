@@ -18,7 +18,7 @@ public class DamagePreview : IDisposable
     private readonly VisualElement root;
     private readonly PlayerAttack attack;
     private readonly WorldLabels labels;
-    private readonly IVisualElementScheduledItem beat;
+    private readonly ClassBeat beat;
 
     public DamagePreview(VisualElement root, PlayerAttack attack)
     {
@@ -27,13 +27,9 @@ public class DamagePreview : IDisposable
         labels = new WorldLabels(root, "damage-preview");
         attack.TargetsPreviewed += Show;
         // The lethal previews beat together (transition of Hud.uss), only while some are shown; not with the reduced animations
-        beat = root.schedule.Execute(() => {
-            bool still = GameSettings.ReducedMotion;
-            for (int i = 0; i < labels.Count; i++)
-                if (still) labels[i].RemoveFromClassList("damage-preview--beat");
-                else labels[i].ToggleInClassList("damage-preview--beat");
-        }).Every(BeatInterval);
-        beat.Pause();
+        beat = new ClassBeat(root, on => {
+            for (int i = 0; i < labels.Count; i++) labels[i].EnableInClassList("damage-preview--beat", on);
+        });
     }
 
     public void Dispose()
@@ -107,7 +103,7 @@ public class DamagePreview : IDisposable
         if (damage && ShowSelfDamage(artifact, labels.Show(shown))) shown++;
         if (can && Edition.Profile.gainPreview && ShowGains(artifact, targets.Count, labels.Show(shown))) shown++;
         labels.HideFrom(shown);
-        if (shown > 0) beat.Resume();
-        else beat.Pause();
+        if (shown > 0) beat.Start(BeatInterval);
+        else beat.Stop();
     }
 }

@@ -10,16 +10,6 @@ using UnityEngine.UIElements;
 /// </summary>
 public class OptionsView
 {
-    // The settings reset by each page, in the order of the pages and their tabs: gameplay, video, quality, audio
-    private static readonly GameSetting[][] pageSettings = {
-        new[] { GameSetting.ScreenShake, GameSetting.Flashes, GameSetting.ReduceImpact, GameSetting.TooltipDelay, GameSetting.ReducedMotion, GameSetting.TextSize },
-        new[] { GameSetting.Luminosity, GameSetting.Contrast, GameSetting.Fullscreen, GameSetting.Resolution, GameSetting.VSync, GameSetting.FrameRateCap },
-        new[] { GameSetting.Quality, GameSetting.RenderScale, GameSetting.ReducedParticles, GameSetting.AirQuality, GameSetting.AmbientOcclusion, GameSetting.ShadowQuality, GameSetting.WaterReflections },
-        new[] { GameSetting.MasterVolume, GameSetting.MusicVolume, GameSetting.SFXVolume, GameSetting.AmbienceVolume, GameSetting.UIVolume, GameSetting.LowHealthAudio },
-        // The controls, which ControlsPage resets
-        Array.Empty<GameSetting>(),
-    };
-    private const int ControlsPageIndex = 4;
     private const string SelectedTabClassName = "options-tab--selected";
     private const string SelectedLanguageClassName = "outline-button--selected";
     private const string ValueClassName = "setting__value";
@@ -34,6 +24,8 @@ public class OptionsView
     private readonly List<VisualElement> pages;
     private readonly SecondClick resetConfirm;
     private readonly ControlsPage controls;
+    // The controls' page, which ControlsPage resets; the others reset the settings they hold
+    private readonly VisualElement controlsPage;
     private int page;
     private readonly SlantedButton autoQuality;
     private readonly Label autoQualityResult;
@@ -82,8 +74,8 @@ public class OptionsView
         resetConfirm = new SecondClick(reset, "MenuConfirm");
         reset.clicked += () => {
             if (Edition.Profile.confirmations && !resetConfirm.Confirm()) return;
-            if (page == ControlsPageIndex) controls.ResetToDefault();
-            else ResetToDefault(pageSettings[page]);
+            if (pages[page] == controlsPage) controls.ResetToDefault();
+            else ResetToDefault(pages[page]);
         };
         root.Q<Button>("Back").clicked += back;
         autoQuality = root.Q<SlantedButton>("AutoQuality");
@@ -91,7 +83,8 @@ public class OptionsView
         autoQuality.clicked += AutoQuality;
         root.Q<Button>("OpenLogs").clicked += ErrorLog.OpenFolder;
 
-        controls = new ControlsPage(root.Q("Controls"));
+        controlsPage = root.Q("Controls");
+        controls = new ControlsPage(controlsPage);
         tabs = root.Query(className: "options-tab").ToList();
         pages = root.Query(className: "options__page").ToList();
         // A page that scrolls brings the setting the keyboard or the gamepad focuses into view
@@ -209,7 +202,7 @@ public class OptionsView
         while (screen.parent != null && screen.parent != screen.panel.visualTree) screen = screen.parent;
         screen.style.display = DisplayStyle.None;
         QualityBenchmark.Run(
-            (preset, scale) => ShowQuality(),
+            ShowQuality,
             result => {
                 screen.style.display = StyleKeyword.Null;
                 autoQuality.SetEnabled(true);
@@ -230,7 +223,7 @@ public class OptionsView
         // The reset asked for, and a key awaited, belonged to the page left
         if (index != page) resetConfirm.Cancel();
         controls.Cancel();
-        if (index == ControlsPageIndex) controls.Refresh();
+        if (pages[index] == controlsPage) controls.Refresh();
         page = index;
         for (int i = 0; i < pages.Count; i++)
         {
@@ -359,10 +352,12 @@ public class OptionsView
         return culture.TwoLetterISOLanguageName == "fr" ? number + " %" : number + "%";
     }
 
-    private void ResetToDefault(GameSetting[] settings)
+    // The settings of a page are those whose control it holds, named after them (Options.uxml)
+    private void ResetToDefault(VisualElement shownPage)
     {
-        foreach (GameSetting setting in settings)
+        foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
         {
+            if (shownPage.Q(setting.ToString()) == null) continue;
             float value = GameSettings.Default(setting);
             GameSettings.Set(setting, value);
             if (GameSettings.IsSwitch(setting)) ShowSwitch(setting);

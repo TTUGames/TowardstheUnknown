@@ -17,9 +17,10 @@ public abstract class EntityStats : MonoBehaviour
     [SerializeField, Tooltip("Before the status effects")] protected float damageReceivedMultiplier = 1f;
     [SerializeField, Tooltip("Never falls under 1 health and heals back to full at the start of its turns: the training dummy")] private bool immortal;
 
-    [Space]
-
-    public EntityType type;
+    /// <summary>
+    /// The side it fights on: the player's stats, or an enemy's
+    /// </summary>
+    public EntityType type => this is PlayerStats ? EntityType.PLAYER : EntityType.ENEMY;
 
     private readonly Dictionary<StatusEffectData, StatusEffect> statusEffects = new Dictionary<StatusEffectData, StatusEffect>();
     private TacticsMove move;
@@ -243,7 +244,12 @@ public abstract class EntityStats : MonoBehaviour
     /// <summary>
     /// The damage an amount dealt by this entity does to the target, before its armor
     /// </summary>
-    public int DamageTo(EntityStats target, int amount) => Mathf.CeilToInt(amount * DamageDealtMultiplier * target.DamageReceivedMultiplier);
+    public int DamageTo(EntityStats target, int amount) => Scale(amount, DamageDealtMultiplier, target.DamageReceivedMultiplier);
+    /// <summary>
+    /// An amount of damage times the multipliers of who deals it and of who receives it, rounded up: the one rounding of the
+    /// damage, of its previews and of the descriptions
+    /// </summary>
+    public static int Scale(int amount, float dealt, float received = 1) => Mathf.CeilToInt(amount * dealt * received);
     public int MaxHealth => maxHealth;
     public int CurrentHealth => currentHealth;
     public bool IsDead { get; private set; }

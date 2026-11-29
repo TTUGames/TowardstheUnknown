@@ -70,11 +70,6 @@ public class TacticsMove : MonoBehaviour {
         turnSystem = TurnSystem.Instance;
     }
 
-    /// <summary>
-    /// Computes the tiles the entity can go to with its movement distance
-    /// </summary>
-    public virtual void FindSelectableTiles() => FindSelectableTiles(1, stats.GetMovementDistance());
-
     protected void FindSelectableTiles(int minDistance, int maxDistance) {
         selectableTiles.SetRange(minDistance, maxDistance);
         selectableTiles.SearchFrom(CurrentTile);
@@ -232,9 +227,7 @@ public class TacticsMove : MonoBehaviour {
             transform.forward = heading;
             return;
         }
-        heading.y = 0;
-        if (heading.sqrMagnitude < 1e-6f) return;
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(heading), turnSpeed * time);
+        Facing.TurnTowards(transform, heading, turnSpeed * time);
     }
 
     private void SetMoveAnimation(bool isWalking, bool isRunning) {

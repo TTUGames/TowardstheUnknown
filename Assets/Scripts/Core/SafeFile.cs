@@ -26,4 +26,21 @@ public static class SafeFile
             return false;
         }
     }
+
+    /// <summary>
+    /// Reads a JSON file into an object; null when there is none, it holds nothing or it can't be read (with a warning
+    /// naming <paramref name="what"/>)
+    /// </summary>
+    public static T Read<T>(string path, string what) where T : class
+    {
+        try
+        {
+            return File.Exists(path) ? JsonUtility.FromJson<T>(File.ReadAllText(path)) : null;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning(what + " unreadable: " + exception.Message);
+            return null;
+        }
+    }
 }

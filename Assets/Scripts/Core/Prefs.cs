@@ -90,20 +90,15 @@ public static class Prefs
             ImportPlayerPrefs();
             return;
         }
-        try
-        {
-            Data data = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath));
-            var culture = System.Globalization.CultureInfo.InvariantCulture;
-            foreach (Entry entry in data.ints)
-                if (int.TryParse(entry.value, System.Globalization.NumberStyles.Integer, culture, out int value)) ints[entry.key] = value;
-            foreach (Entry entry in data.floats)
-                if (float.TryParse(entry.value, System.Globalization.NumberStyles.Float, culture, out float value)) floats[entry.key] = value;
-            foreach (Entry entry in data.strings) strings[entry.key] = entry.value ?? "";
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning("Settings unreadable, back to the defaults: " + exception.Message);
-        }
+        // Unreadable: back to the defaults
+        Data data = SafeFile.Read<Data>(FilePath, "Settings");
+        if (data == null) return;
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (Entry entry in data.ints)
+            if (int.TryParse(entry.value, System.Globalization.NumberStyles.Integer, culture, out int value)) ints[entry.key] = value;
+        foreach (Entry entry in data.floats)
+            if (float.TryParse(entry.value, System.Globalization.NumberStyles.Float, culture, out float value)) floats[entry.key] = value;
+        foreach (Entry entry in data.strings) strings[entry.key] = entry.value ?? "";
     }
 
     // The settings of the versions before the file: every other GameSetting is a float (under its old name for the first ones)

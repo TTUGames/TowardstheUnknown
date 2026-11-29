@@ -26,7 +26,7 @@ public static class VFXWarmup
 
     public static void Warm(IEnumerable<AbilityData> abilities) => Warm(abilities.Where(ability => ability != null).SelectMany(ability => ability.VFXPrefabs));
 
-    public static void Warm(IEnumerable<Ability> abilities) => Warm(abilities.SelectMany(ability => ability.VFXPrefabs));
+    public static void Warm(IEnumerable<Ability> abilities) => Warm(abilities.SelectMany(ability => ability.Data.VFXPrefabs));
 
     /// <summary>
     /// Instantiates and renders once the prefabs not warmed yet in this scene

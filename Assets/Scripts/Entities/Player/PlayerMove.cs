@@ -115,14 +115,14 @@ public class PlayerMove : TacticsMove, IPlayerMode
     }
 
     // Out of combat the player walks anywhere
-	public override void FindSelectableTiles() {
+	public void FindSelectableTiles() {
         if (IsMapTransitioning) return;
         FindSelectableTiles(1, turnSystem.IsCombat ? stats.GetMovementDistance() : int.MaxValue);
-        foreach (Tile tile in selectableTiles.GetTiles()) tile.Selection = Tile.SelectionType.MOVEMENT;
+        foreach (Tile tile in selectableTiles.Tiles) tile.Selection = Tile.SelectionType.MOVEMENT;
     }
 
 	protected override void ClearSelectableTiles() {
-        foreach (Tile tile in selectableTiles.GetTiles())
+        foreach (Tile tile in selectableTiles.Tiles)
             tile.ClearSelection();
         base.ClearSelectableTiles();
 	}

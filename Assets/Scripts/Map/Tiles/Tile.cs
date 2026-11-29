@@ -6,7 +6,10 @@ public class Tile : MonoBehaviour
     public enum SelectionType { ATTACK, MOVEMENT, DEPLOY, NONE }
 
     private static readonly List<Tile> allTiles = new List<Tile>();
-    private static readonly Vector3[] directions = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
+    /// <summary>
+    /// The four world directions a tile has a neighbour in
+    /// </summary>
+    public static readonly Vector3[] Directions = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
     // Every tile of a room looks for its neighbours as it loads
     private static readonly Collider[] neighbourHits = new Collider[32];
     private static readonly Vector3 neighbourProbe = new Vector3(0.25f, 1f, 0.25f);
@@ -31,24 +34,26 @@ public class Tile : MonoBehaviour
     public Collider Body => body != null ? body : body = GetComponent<Collider>();
     private Collider body;
 
+    // Painted at each set, even unchanged: what a selection shows also follows the combat (TileOverlay.SetSelectable), and
+    // a tile whose blink a room change cut paints again this way. The marks below only paint when they change
     public SelectionType Selection { get => selection; set { selection = value; Paint(); } }
-    public bool IsTarget { get => isTarget; set { isTarget = value; Paint(); } }
+    public bool IsTarget { get => isTarget; set { if (isTarget == value) return; isTarget = value; Paint(); } }
 
     /// <summary>
     /// A hovered enemy can hit this tile this turn
     /// </summary>
-    public bool IsThreat { get => isThreat; set { isThreat = value; Paint(); } }
+    public bool IsThreat { get => isThreat; set { if (isThreat == value) return; isThreat = value; Paint(); } }
 
     /// <summary>
     /// An aimed push or dash would leave an entity here (<see cref="MovePreview"/>)
     /// </summary>
-    public bool IsMovePreview { get => isMovePreview; set { isMovePreview = value; Paint(); } }
+    public bool IsMovePreview { get => isMovePreview; set { if (isMovePreview == value) return; isMovePreview = value; Paint(); } }
     private bool isMovePreview;
 
     /// <summary>
     /// In the aimed artifact's range, but an obstacle hides it from the player (shown grey; a click on it is refused)
     /// </summary>
-    public bool IsOutOfSight { get => isOutOfSight; set { isOutOfSight = value; Paint(); } }
+    public bool IsOutOfSight { get => isOutOfSight; set { if (isOutOfSight == value) return; isOutOfSight = value; Paint(); } }
     private bool isOutOfSight;
 
     /// <summary>
@@ -101,12 +106,12 @@ public class Tile : MonoBehaviour
     public void ClearSelection() {
         Selection = SelectionType.NONE;
         IsTarget = false;
-        if (isOutOfSight) IsOutOfSight = false;
+        IsOutOfSight = false;
     }
 
     // Links the tile with its neighbours in the 4 directions, those a neighbour has not linked already
     private void FindNeighbours() {
-        foreach (Vector3 direction in directions)
+        foreach (Vector3 direction in Directions)
             if (!neighbours.ContainsKey(direction)) LinkNeighbour(direction);
     }
 

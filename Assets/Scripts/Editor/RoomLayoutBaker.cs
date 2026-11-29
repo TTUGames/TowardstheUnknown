@@ -14,13 +14,13 @@ public static class RoomLayoutBaker
     private const string TilePrefabPath = "Assets/Prefabs/LevelDesign/Tile.prefab";
     /// <summary>The room's child holding the tiles, grouped by terrain (see <see cref="GroupOf"/>)</summary>
     public const string BoardName = "Board";
-    private const string LegacyBoardName = "Tilemap";
+    private const string RoomFolder = "Assets/Prefabs/Rooms";
 
     /// <summary>
     /// The terrain a tile stands for: an exit, a floor, a wall (taller than the floor, in a wall group, or under a collider
     /// such as a fence) or a hole
     /// </summary>
-    public static RoomLayout.Cell Classify(Tile tile, float floorHeight, IReadOnlyList<Collider> blockers) {
+    private static RoomLayout.Cell Classify(Tile tile, float floorHeight, IReadOnlyList<Collider> blockers) {
         if (tile.GetComponent<TransitionTile>() != null) return RoomLayout.Cell.Exit;
         if (tile.isWalkable) return RoomLayout.Cell.Floor;
         if (tile.transform.parent.name.ToLowerInvariant().Contains("wall")) return RoomLayout.Cell.Wall;
@@ -32,7 +32,8 @@ public static class RoomLayoutBaker
     }
 
     /// <summary>
-    /// The terrain of each tile of a room, as <see cref="Bake"/> sees it: the floor's height is the first plain floor tile's
+    /// The terrain of each tile of a room, for <see cref="Bake"/> and <see cref="Import"/> alike: the floor's height is the
+    /// first plain floor tile's
     /// </summary>
     public static Dictionary<Tile, RoomLayout.Cell> ClassifyAll(GameObject root) {
         Tile[] tiles = root.GetComponentsInChildren<Tile>(true);
@@ -53,11 +54,6 @@ public static class RoomLayoutBaker
     };
 
     /// <summary>
-    /// The room's board (its legacy name, Tilemap, is still found), null if none
-    /// </summary>
-    public static Transform FindBoard(GameObject root) => root.transform.Find(BoardName) ?? root.transform.Find(LegacyBoardName);
-
-    /// <summary>
     /// The name of the tile of a cell of the layout
     /// </summary>
     public static string TileName(Vector2Int cell) => $"Tile_{cell.x:00}_{cell.y:00}";
@@ -69,12 +65,16 @@ public static class RoomLayoutBaker
         root.GetComponentsInChildren<Collider>(true).Where(c => c.enabled && !c.isTrigger && c.GetComponent<Tile>() == null).ToList();
 
     /// <summary>
+    /// The prefabs of Prefabs/Rooms
+    /// </summary>
+    public static IEnumerable<string> RoomPrefabs() =>
+        AssetDatabase.FindAssets("t:Prefab", new[] { RoomFolder }).Select(AssetDatabase.GUIDToAssetPath);
+
+    /// <summary>
     /// The prefabs of the rooms using a layout
     /// </summary>
     public static List<string> RoomsUsing(RoomLayout layout) =>
-        AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Rooms" })
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path).TryGetComponent(out Room room) && room.Layout == layout)
+        RoomPrefabs().Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path).TryGetComponent(out Room room) && room.Layout == layout)
             .ToList();
 
     /// <summary>
@@ -119,7 +119,6 @@ public static class RoomLayoutBaker
 
         Tile[] floors = tiles.Where(tile => tile.isWalkable).DefaultIfEmpty(tiles[0]).ToArray();
         float floorY = MostCommon(floors.Select(tile => Local(tile.transform).y));
-        float floorHeight = MostCommon(floors.Select(tile => tile.GetComponent<Collider>().bounds.size.y));
         int marginX = (RoomLayout.Size - (maxX - minX + 1)) / 2, marginZ = (RoomLayout.Size - (maxZ - minZ + 1)) / 2;
 
         Undo.RecordObject(layout, "Import Room Layout");
@@ -129,10 +128,10 @@ public static class RoomLayoutBaker
             for (int y = 0; y < RoomLayout.Size; y++) layout.Set(new Vector2Int(x, y), RoomLayout.Cell.Empty);
         layout.exits.Clear();
 
-        List<Collider> blockers = Blockers(root);
+        Dictionary<Tile, RoomLayout.Cell> terrain = ClassifyAll(root);
         foreach (Tile tile in tiles) {
             Vector2Int cell = layout.LocalToCell(Local(tile.transform));
-            RoomLayout.Cell type = Classify(tile, floorHeight, blockers);
+            RoomLayout.Cell type = terrain[tile];
             layout.Set(cell, type);
             if (type == RoomLayout.Cell.Exit)
                 layout.exits.Add(new RoomLayout.Exit { cell = cell, direction = tile.GetComponent<TransitionTile>().direction });
@@ -160,7 +159,7 @@ public static class RoomLayoutBaker
     public static string Bake(GameObject root, RoomLayout layout, bool dryRun, out int changes) {
         changes = 0;
         Room room = root.GetComponent<Room>();
-        Transform board = FindBoard(root);
+        Transform board = root.transform.Find(BoardName);
         if (board == null && !dryRun) {
             board = new GameObject(BoardName).transform;
             board.SetParent(root.transform, false);
@@ -178,8 +177,7 @@ public static class RoomLayoutBaker
 
         Tile reference = FloorReference(existing.Values);
         Tile tilePrefab = AssetDatabase.LoadAssetAtPath<Tile>(TilePrefabPath);
-        float floorHeight = reference != null ? reference.GetComponent<Collider>().bounds.size.y : 1f;
-        List<Collider> blockers = Blockers(root);
+        Dictionary<Tile, RoomLayout.Cell> terrain = ClassifyAll(root);
 
         int added = 0, removed = 0, changed = 0;
         for (int x = 0; x < RoomLayout.Size; x++) {
@@ -194,7 +192,7 @@ public static class RoomLayoutBaker
                     removed++;
                     continue;
                 }
-                if (tile != null && Classify(tile, floorHeight, blockers) == type) {
+                if (tile != null && terrain[tile] == type) {
                     if (type != RoomLayout.Cell.Exit) continue;
                     if (!dryRun) SetExit(tile, layout.ExitDirection(cell));
                     else if (ExitChanges(tile, layout.ExitDirection(cell))) changed++;
@@ -282,7 +280,7 @@ public static class RoomLayoutMenu
     public static string CreateMissing() {
         if (!AssetDatabase.IsValidFolder(LayoutFolder)) AssetDatabase.CreateFolder("Assets/Data/Rooms", "Layouts");
         List<string> reports = new List<string>();
-        foreach (string path in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Rooms" }).Select(AssetDatabase.GUIDToAssetPath)) {
+        foreach (string path in RoomLayoutBaker.RoomPrefabs()) {
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(path).TryGetComponent(out Room room) || room.Layout != null) continue;
             RoomLayout layout = ScriptableObject.CreateInstance<RoomLayout>();
             AssetDatabase.CreateAsset(layout, $"{LayoutFolder}/{room.name}.asset");

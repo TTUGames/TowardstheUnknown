@@ -225,6 +225,8 @@ public class PlayerGlow : MonoBehaviour
 
     private void TintTo(Color targetColor)
     {
+        // Already that color and nothing moving it: no transition to run
+        if (colorTransition == null && currentColor == targetColor) return;
         if (colorTransition != null) StopCoroutine(colorTransition);
         colorTransition = StartCoroutine(ColorTransition(targetColor));
     }

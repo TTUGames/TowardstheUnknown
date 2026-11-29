@@ -8,6 +8,8 @@ Shader "Hidden/UI/ArtifactPiece"
     CGINCLUDE
     #include "UnityCG.cginc"
     #include "UnityUIEFilter.cginc"
+    // Hash and ValueNoise, the relics' own
+    #include "Assets/Rendering/Noise.hlsl"
 
     sampler2D _MainTex;
     float4 _Glow;
@@ -31,25 +33,7 @@ Shader "Hidden/UI/ArtifactPiece"
         return o;
     }
 
-    float Hash(float3 p)
-    {
-        p = frac(p * 0.3183099 + 0.1);
-        p *= 17.0;
-        return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
-    }
-
     float Hash1(float n) { return frac(sin(n * 127.1 + 311.7) * 43758.5453); }
-
-    float ValueNoise(float3 p)
-    {
-        float3 i = floor(p);
-        float3 f = frac(p);
-        f = f * f * (3.0 - 2.0 * f);
-        return lerp(lerp(lerp(Hash(i), Hash(i + float3(1, 0, 0)), f.x),
-                         lerp(Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)), f.x), f.y),
-                    lerp(lerp(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), f.x),
-                         lerp(Hash(i + float3(0, 1, 1)), Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
-    }
 
     fixed4 frag(v2f i) : SV_Target
     {

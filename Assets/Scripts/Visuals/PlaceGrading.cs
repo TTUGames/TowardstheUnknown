@@ -80,7 +80,7 @@ public class PlaceGrading : MonoBehaviour
         cliffTarget = room.place == RoomPlace.CLIFF ? 1 : 0;
         int distance = RoomsToAntechamber();
         // The garden itself at full: the antechamber's own volume, above, then takes over
-        gardenTarget = room.type is RoomType.ANTECHAMBER or RoomType.BOSS ? 1 : distance < 0 ? 0 : Mathf.Clamp01(1 - (float)distance / (gardenReach + 1));
+        gardenTarget = room.type.IsGarden() ? 1 : distance < 0 ? 0 : Mathf.Clamp01(1 - (float)distance / (gardenReach + 1));
         gardenTarget *= gardenTarget;
     }
 

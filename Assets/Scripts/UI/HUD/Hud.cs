@@ -23,7 +23,7 @@ public class Hud : MonoBehaviour
     private string actionTextKey = "ExplorationButton";
     private Action action;
     private SecondClick endTurnConfirm;
-    private IVisualElementScheduledItem endTurnBeat;
+    private ClassBeat endTurnBeat;
     private bool endTurnSuggested;
     private PlayerTurn player;
     // Between two beats of the end turn button (UssTime), set on it by Hud.uss
@@ -31,6 +31,8 @@ public class Hud : MonoBehaviour
     // How long the button pulses when the player's turn starts (UssTime), set on it by Hud.uss
     private static readonly CustomStyleProperty<string> pulseDurationProperty = new("--pulse-duration");
     private TimelinePanel timeline;
+    // The keys of the action button and of the bag, in a chip on their corner
+    private Label actionKey, bagKey;
     // The panels, disposed with the HUD
     private readonly List<IDisposable> panels = new();
     // The skills', status effects' and stats' tooltips (hovered stats and timeline items)
@@ -77,8 +79,7 @@ public class Hud : MonoBehaviour
             new StatusPanel(root.Q("Status"), hoverTooltip, player.Stats, player.playerAttack),
             timeline = new TimelinePanel(root.Q("Timeline"), hoverTooltip, sounds.timelineHover),
             new SkillsBar(root.Q("Skills"), skillTooltip, player, gameObject, sounds),
-            new RefusalSounds(player, gameObject, sounds),
-            new MoveSounds(player.playerMove, gameObject, sounds),
+            new HudSounds(player, Fade, gameObject, sounds),
             new StatusEffectsPanel(root.Q("StatusEffects"), statusTooltip, player.Stats),
             new LowHealthPanel(root.Q("LowHealth"), player.Stats),
             new CombatPopups(root.Q("Popups")),
@@ -87,13 +88,15 @@ public class Hud : MonoBehaviour
             new DamagePreview(root.Q("Popups"), player.playerAttack),
             new QueuedCastMarkers(root.Q("Popups"), player.playerAttack),
             new EntityInfoPanel(root.Q("EntityInfo")),
-            new ZoneIntro(root, Fade),
-            new HudHints(Fade, player),
+            new ZoneIntro(root.Q("ZoneIntro"), Fade),
+            new HudHints(root.Q<HintCard>("Hint"), player),
         });
         Minimap.Bind(root.Q("Minimap"));
 
         actionButton = root.Q<SlantedButton>("Action");
         endTurnConfirm = new SecondClick(actionButton, "EndTurnConfirm");
+        // With the reduced animations the button stays lit instead of beating
+        endTurnBeat = new ClassBeat(actionButton, lit => actionButton.EnableInClassList("beat", lit), stillOn: true);
         actionButton.clicked += OnAction;
         TurnSystem.Instance.TurnChanged += RefreshActionButton;
         player.Stats.EnergyChanged += RefreshEndTurnBeat;
@@ -101,11 +104,9 @@ public class Hud : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         RefreshActionButton();
         root.Q<Button>("Bag").clicked += changeUI.Inventory.Toggle;
-        AddKeyHint(actionButton, GameInput.Controls.Gameplay.EndTurn);
-        // The key opening the inventory, as the keyboard layout names it
-        root.Q<Label>("BagKey").text = GameInput.Controls.Menus.ToggleInventory.GetBindingDisplayString(0);
-        Fade.Covering += OnWipeCovering;
-        Fade.Revealing += OnWipeRevealing;
+        actionKey = root.Q<Label>("ActionKey");
+        bagKey = root.Q<Label>("BagKey");
+        WriteKeys();
     }
 
     private void OnEnable()
@@ -117,7 +118,6 @@ public class Hud : MonoBehaviour
         changeUI.MenuChanged += OnMenuChanged;
         BoardPointer.TileHovered += OnTileHovered;
         BoardPointer.TileClicked += OnTileClicked;
-        GameEvents.StatusApplied += OnStatusApplied;
         GameSettings.Changed += OnSettingChanged;
     }
 
@@ -130,7 +130,6 @@ public class Hud : MonoBehaviour
         changeUI.MenuChanged -= OnMenuChanged;
         BoardPointer.TileHovered -= OnTileHovered;
         BoardPointer.TileClicked -= OnTileClicked;
-        GameEvents.StatusApplied -= OnStatusApplied;
         GameSettings.Changed -= OnSettingChanged;
     }
 
@@ -141,7 +140,8 @@ public class Hud : MonoBehaviour
     }
 
     /// <summary>
-    /// A menu covering the HUD hides the minimap and the tooltips, which ignore the pointer until it closes
+    /// A menu covering the HUD hides the minimap and the tooltips, which ignore the pointer until it closes; the pause's
+    /// options may have rebound the keys the HUD shows
     /// </summary>
     private void OnMenuChanged()
     {
@@ -149,24 +149,27 @@ public class Hud : MonoBehaviour
         if (tooltips == null) return;
         foreach (HudTooltip tooltip in tooltips)
             tooltip.Blocked = changeUI.IsMenuOpen;
+        WriteKeys();
     }
 
     /// <summary>
-    /// The key of the action a button does, in a small chip in its corner (the first binding, as the keyboard names it);
-    /// the Classic's sheet hides it
+    /// The keys ending the turn and opening the inventory, each in the chip of its button's corner (key-cap): the first
+    /// binding, as the keyboard layout names it; the Classic's sheet hides them
     /// </summary>
-    private static void AddKeyHint(VisualElement button, UnityEngine.InputSystem.InputAction action)
+    private void WriteKeys()
     {
-        if (button == null || action == null) return;
-        string key = UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(action, 0);
-        if (string.IsNullOrEmpty(key)) return;
-        var hint = new Label(key) { pickingMode = PickingMode.Ignore };
-        hint.AddToClassList("key-hint");
-        button.Add(hint);
+        WriteKey(actionKey, GameInput.Controls.Gameplay.EndTurn);
+        WriteKey(bagKey, GameInput.Controls.Menus.ToggleInventory);
+    }
+
+    private static void WriteKey(Label chip, InputAction action)
+    {
+        chip.text = action.GetBindingDisplayString(0);
+        chip.EnableInClassList("hidden", string.IsNullOrEmpty(chip.text));
     }
 
     // The key presses the action button: end of turn, deployment
-    private void OnActionKey(UnityEngine.InputSystem.InputAction.CallbackContext context)
+    private void OnActionKey(InputAction.CallbackContext context)
     {
         if (actionButton != null && actionButton.enabledInHierarchy && !GameScene.IsGameplayBlocked && Edition.Profile.endTurnKey) OnAction();
     }
@@ -197,14 +200,6 @@ public class Hud : MonoBehaviour
         if (actionTextKey == DeployKey && tile != null && tile.Selection == Tile.SelectionType.DEPLOY) PlayExtraSound(sounds.deploySelect);
     }
 
-    // A buff or a debuff applied to any entity, silent in the original
-    private void OnStatusApplied(EntityStats entity, StatusEffectData status) => PlayExtraSound(status.isBuff ? sounds.statusBuff : sounds.statusDebuff);
-
-    // The room changes' wipe, silent in the original
-    private void OnWipeCovering() => PlayExtraSound(sounds.wipeCover);
-
-    private void OnWipeRevealing() => PlayExtraSound(sounds.wipeReveal);
-
     /// <summary>
     /// The sounds the original didn't have, in an edition with <see cref="EditionProfile.extraUISounds"/>
     /// </summary>
@@ -229,11 +224,6 @@ public class Hud : MonoBehaviour
         Edition.Changed -= OnEditionChanged;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         Minimap.Unbind();
-        if (fade != null)
-        {
-            fade.Covering -= OnWipeCovering;
-            fade.Revealing -= OnWipeRevealing;
-        }
         foreach (IDisposable panel in panels) panel.Dispose();
     }
 
@@ -298,19 +288,8 @@ public class Hud : MonoBehaviour
         // One soft note as the energy runs out, not each time the beat is refreshed
         if (suggested && !endTurnSuggested) PlayExtraSound(sounds.energySpent);
         endTurnSuggested = suggested;
-        if (suggested && GameSettings.ReducedMotion)
-        {
-            endTurnBeat?.Pause();
-            endTurnBeat = null;
-            actionButton.AddToClassList("beat");
-        }
-        else if (suggested) endTurnBeat ??= actionButton.schedule.Execute(() => actionButton.ToggleInClassList("beat")).Every(actionButton.customStyle.Milliseconds(beatIntervalProperty, 0));
-        else
-        {
-            endTurnBeat?.Pause();
-            endTurnBeat = null;
-            actionButton.RemoveFromClassList("beat");
-        }
+        if (suggested) endTurnBeat.Start(actionButton.customStyle.Milliseconds(beatIntervalProperty, 0));
+        else endTurnBeat.Stop();
     }
 
     /// <summary>

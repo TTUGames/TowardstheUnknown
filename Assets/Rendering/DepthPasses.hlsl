@@ -1,5 +1,8 @@
-// The shadow caster, depth and depth normals passes of the lit shaders whose vertices stay still (Character Glow, Spectral
-// Glow, Magic Crystal): each pass includes this file and picks its functions
+// The shadow caster, depth and depth normals passes of the lit shaders (Character Glow, Spectral Glow, Magic Crystal, Nature
+// Lit, Snow Lit, Relic Orb...): each pass includes this file and picks its functions. A shader whose vertices move defines,
+// before the include: DEPTH_PASSES_POSITION_OS(input), the vertex's object position once moved (Relic Orb), or
+// DEPTH_PASSES_MOVE_WS(positionWS, input), its world position once moved (the wind), with DEPTH_PASSES_COLOR for the
+// vertex color in input.color
 #ifndef DEPTH_PASSES_INCLUDED
 #define DEPTH_PASSES_INCLUDED
 
@@ -12,6 +15,9 @@ struct DepthAttributes
 {
     float4 positionOS : POSITION;
     float3 normalOS : NORMAL;
+    #if defined(DEPTH_PASSES_COLOR)
+        half4 color : COLOR;
+    #endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -21,10 +27,32 @@ struct DepthNormalsVaryings
     float3 normalWS : TEXCOORD0;
 };
 
+#if !defined(DEPTH_PASSES_POSITION_OS)
+    #define DEPTH_PASSES_POSITION_OS(input) input.positionOS.xyz
+#endif
+
+float3 DepthPositionWS(DepthAttributes input)
+{
+    float3 positionWS = TransformObjectToWorld(DEPTH_PASSES_POSITION_OS(input));
+    #if defined(DEPTH_PASSES_MOVE_WS)
+        positionWS = DEPTH_PASSES_MOVE_WS(positionWS, input);
+    #endif
+    return positionWS;
+}
+
+float4 DepthPositionCS(DepthAttributes input)
+{
+    #if defined(DEPTH_PASSES_MOVE_WS)
+        return TransformWorldToHClip(DepthPositionWS(input));
+    #else
+        return TransformObjectToHClip(DEPTH_PASSES_POSITION_OS(input));
+    #endif
+}
+
 float4 ShadowVert(DepthAttributes input) : SV_POSITION
 {
     UNITY_SETUP_INSTANCE_ID(input);
-    float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+    float3 positionWS = DepthPositionWS(input);
     float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
     #if _CASTING_PUNCTUAL_LIGHT_SHADOW
         float3 lightDirection = normalize(_LightPosition - positionWS);
@@ -43,7 +71,7 @@ float4 ShadowVert(DepthAttributes input) : SV_POSITION
 float4 DepthVert(DepthAttributes input) : SV_POSITION
 {
     UNITY_SETUP_INSTANCE_ID(input);
-    return TransformObjectToHClip(input.positionOS.xyz);
+    return DepthPositionCS(input);
 }
 
 half4 DepthFrag() : SV_Target { return 0; }
@@ -52,7 +80,7 @@ DepthNormalsVaryings DepthNormalsVert(DepthAttributes input)
 {
     UNITY_SETUP_INSTANCE_ID(input);
     DepthNormalsVaryings output;
-    output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+    output.positionCS = DepthPositionCS(input);
     output.normalWS = TransformObjectToWorldNormal(input.normalOS);
     return output;
 }

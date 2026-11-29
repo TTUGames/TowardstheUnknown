@@ -56,7 +56,7 @@ public class EnemyAttack : MonoBehaviour
 		if (CurrentTile == null) return threatened;
 		var reachable = TileSearch.Movement(stats.maxMovementPoints, CurrentTile);
 		reachable.Search();
-		var origins = reachable.GetTiles();
+		var origins = new List<Tile>(reachable.Tiles);
 		origins.Add(CurrentTile);
 
 		//The enemy's own body must not block the lines of sight from its future positions
@@ -64,10 +64,10 @@ public class EnemyAttack : MonoBehaviour
 		bool bodyEnabled = body != null && body.enabled;
 		if (body != null) body.enabled = false;
 		foreach (EnemyPattern pattern in patterns) {
-			if (pattern.Target != EntityType.PLAYER) continue;
+			if (pattern.Data.target != EntityType.PLAYER) continue;
 			foreach (Tile origin in origins) {
 				pattern.Range.SearchFrom(origin);
-				threatened.UnionWith(pattern.Range.GetTiles());
+				threatened.UnionWith(pattern.Range.Tiles);
 			}
 		}
 		if (body != null) body.enabled = bodyEnabled;

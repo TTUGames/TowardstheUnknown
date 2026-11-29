@@ -32,6 +32,33 @@ public class Map : MonoBehaviour
     public Vector2Int CurrentRoomPosition => currentRoomPosition;
 
     /// <summary>
+    /// The rooms of the map with their position, by x then y
+    /// </summary>
+    public IEnumerable<(Vector2Int position, RoomInfo room)> AllRooms => All(rooms);
+
+    /// <summary>
+    /// The rooms of a map's grid with their position, by x then y
+    /// </summary>
+    public static IEnumerable<(Vector2Int position, RoomInfo room)> All(IReadOnlyList<IReadOnlyList<RoomInfo>> rooms) {
+        for (int x = 0; x < rooms.Count; x++)
+            for (int y = 0; y < rooms[x].Count; y++)
+                if (rooms[x][y] != null) yield return (new Vector2Int(x, y), rooms[x][y]);
+    }
+
+    /// <summary>
+    /// The first room of a type, by x then y
+    /// </summary>
+    public bool TryFindRoom(RoomType type, out Vector2Int position) {
+        foreach ((Vector2Int at, RoomInfo room) in AllRooms)
+            if (room.GetRoomType() == type) {
+                position = at;
+                return true;
+            }
+        position = default;
+        return false;
+    }
+
+    /// <summary>
     /// A randomly generated run, the real game, rather than a test map (sandbox, gallery, showcase)
     /// </summary>
     public bool IsRandomRun { get; private set; }
@@ -61,9 +88,7 @@ public class Map : MonoBehaviour
         }
         Debug.Log("Run seed " + GameRandom.Seed + (GameRandom.Chosen ? " (chosen)" : ""));
         rooms = generation.Generate();
-        for (int x = 0; x < rooms.Count; x++)
-            for (int y = 0; y < rooms[x].Count; y++)
-                if (rooms[x][y] != null) rooms[x][y].TileSeed = GameRandom.Derive(x, y);
+        foreach ((Vector2Int position, RoomInfo room) in AllRooms) room.TileSeed = GameRandom.Derive(position.x, position.y);
         currentRoomPosition = generation.GetSpawnPosition();
         if (resumed != null) Resume(resumed);
         CommandLog.Begin(IsRandomRun, resumed);
@@ -100,9 +125,8 @@ public class Map : MonoBehaviour
             health = GameScene.Player.Stats.CurrentHealth,
             randomStreams = GameRandom.Save(),
         };
-        for (int x = 0; x < rooms.Count; x++)
-            for (int y = 0; y < rooms[x].Count; y++)
-                if (rooms[x][y] != null && rooms[x][y].IsAlreadyVisited()) save.visitedRooms.Add(new Vector2Int(x, y));
+        foreach ((Vector2Int position, RoomInfo room) in AllRooms)
+            if (room.IsAlreadyVisited()) save.visitedRooms.Add(position);
         save.items = CommandLog.Snapshot();
         GameScene.Run.Save(save);
         save.commandCount = CommandLog.Count;
@@ -124,7 +148,7 @@ public class Map : MonoBehaviour
             preloadHolder.gameObject.SetActive(false);
         }
         Vector2Int from = currentRoomPosition;
-        foreach (Direction direction in new[] { Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST }) {
+        foreach (Direction direction in DirectionConverter.All) {
             yield return null;
             //The player left meanwhile
             if (currentRoomPosition != from) yield break;
@@ -230,7 +254,7 @@ public class Map : MonoBehaviour
         player.IsMapTransitioning = true;
         CommandLog.Record(new GameCommand { type = CommandType.JumpTo, target = room });
         Direction way = Direction.EAST;
-        foreach (Direction direction in new[] { Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.WEST }) {
+        foreach (Direction direction in DirectionConverter.All) {
             if (!RoomExists(room - DirectionConverter.DirToVect(direction))) continue;
             way = direction;
             break;

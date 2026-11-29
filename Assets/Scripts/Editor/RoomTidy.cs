@@ -20,14 +20,12 @@ using UnityEngine.Rendering;
 /// </summary>
 public static class RoomTidy
 {
-    private const string RoomFolder = "Assets/Prefabs/Rooms";
     private static readonly string[] BaseRooms = {
         "Assets/Prefabs/LevelDesign/Room.prefab", "Assets/Prefabs/LevelDesign/CombatRoom.prefab", "Assets/Prefabs/LevelDesign/TreasureRoom.prefab",
     };
     private const string Shared = "Shared";
-    private static readonly Dictionary<string, string> LegacyGroups = new Dictionary<string, string> {
-        { "Tilemap", RoomLayoutBaker.BoardName }, { "Décor", Shared }, { "Decor", Shared },
-    };
+    // What an EditionOnly lists, its objects first
+    private static readonly string[] EditionOnlyLists = { "objects", "behaviours", "renderers", "particleSystems" };
     // The groups of Board and of the editions (the categories of Category, and Groups for the groups kept whole)
     private static readonly HashSet<string> SubGroups = new HashSet<string> {
         "Floor", "Exits", "Void", "Walls", "Groups",
@@ -67,7 +65,7 @@ public static class RoomTidy
     /// Every room prefab: the base rooms, then the rooms of Prefabs/Rooms
     /// </summary>
     public static List<string> AllRooms() =>
-        BaseRooms.Concat(AssetDatabase.FindAssets("t:Prefab", new[] { RoomFolder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p)).ToList();
+        BaseRooms.Concat(RoomLayoutBaker.RoomPrefabs().OrderBy(p => p)).ToList();
 
     /// <summary>
     /// Tidies the rooms, their bases first; a report run (<paramref name="apply"/> false) lists what it would do, saving nothing
@@ -164,7 +162,6 @@ public static class RoomTidy
 
         public void Run() {
             FindReferences();
-            RenameLegacyGroups();
             terrain = RoomLayoutBaker.ClassifyAll(root);
             foreach (Transform child in root.transform.Cast<Transform>().ToList()) Collect(child);
             NameItems();
@@ -181,7 +178,7 @@ public static class RoomTidy
                 if (component is EditionOnly editionOnly) {
                     if (editionOnly.transform != root.transform) continue;
                     SerializedObject serialized = new SerializedObject(editionOnly);
-                    GameEdition edition = (GameEdition)serialized.FindProperty("edition").enumValueIndex;
+                    GameEdition edition = ShownIn(serialized);
                     SerializedProperty objects = serialized.FindProperty("objects");
                     for (int i = 0; i < objects.arraySize; i++)
                         if (objects.GetArrayElementAtIndex(i).objectReferenceValue is GameObject shown) listed[shown] = edition;
@@ -196,18 +193,6 @@ public static class RoomTidy
                     }
             }
         }
-
-        private void RenameLegacyGroups() {
-            foreach (Transform child in root.transform.Cast<Transform>().ToList()) {
-                if (!LegacyGroups.TryGetValue(child.name, out string name) || root.transform.Find(name) != null) continue;
-                if (Owned(child.gameObject)) Rename(child.gameObject, name);
-                else Notes.Add($"{child.name} belongs to the base prefab: tidy the base first, to name it {name}");
-            }
-        }
-
-        // A group of the root, under its name or, in a variant whose base isn't tidied yet, its legacy name
-        private Transform TopGroup(string name) =>
-            root.transform.Find(name) ?? root.transform.Cast<Transform>().FirstOrDefault(t => LegacyGroups.TryGetValue(t.name, out string n) && n == name);
 
         // Sorts the objects under a transform: tiles and objects are items, empty objects are containers walked through. A
         // group kept whole (inactive, or referenced by a component) is an item, and its content is tidied inside it
@@ -234,8 +219,7 @@ public static class RoomTidy
         // (an object named like its category, a water named Water, is not its group)
         private bool IsGroup(Transform transform) {
             if (transform.parent == root.transform)
-                return transform.name is RoomLayoutBaker.BoardName or Shared or nameof(GameEdition.Anniversary) or nameof(GameEdition.Classic)
-                    || LegacyGroups.ContainsKey(transform.name);
+                return transform.name is RoomLayoutBaker.BoardName or Shared or nameof(GameEdition.Anniversary) or nameof(GameEdition.Classic);
             return transform.parent.parent == root.transform && IsGroup(transform.parent) && SubGroups.Contains(transform.name) && IsPlain(transform);
         }
 
@@ -260,7 +244,7 @@ public static class RoomTidy
             if (gameObject.TryGetComponent(out Tile tile)) {
                 RoomLayout.Cell type = terrain[tile];
                 item.group = RoomLayoutBaker.BoardName + "/" + RoomLayoutBaker.GroupOf(type);
-                if (room.Layout != null) item.name = RoomLayoutBaker.TileName(room.Layout.LocalToCell(room.transform.InverseTransformPoint(tile.transform.position)));
+                if (room.Layout != null) item.name = RoomLayoutBaker.TileName(room.CellOf(tile));
                 return item;
             }
             string source = SourcePath(gameObject);
@@ -330,7 +314,7 @@ public static class RoomTidy
         private Transform Group(string path, Transform scope = null) {
             Transform parent = scope != null ? scope : root.transform;
             foreach (string name in path.Split('/')) {
-                Transform group = parent == root.transform ? TopGroup(name) : parent.Cast<Transform>().FirstOrDefault(t => t.name == name && IsPlain(t));
+                Transform group = parent == root.transform ? root.transform.Find(name) : parent.Cast<Transform>().FirstOrDefault(t => t.name == name && IsPlain(t));
                 if (group == null) {
                     group = new GameObject(name).transform;
                     group.SetParent(parent, false);
@@ -364,7 +348,7 @@ public static class RoomTidy
             foreach (GameEdition edition in new[] { GameEdition.Anniversary, GameEdition.Classic }) {
                 Transform group = root.transform.Find(edition.ToString());
                 EditionOnly[] components = root.GetComponents<EditionOnly>()
-                    .Where(c => (GameEdition)new SerializedObject(c).FindProperty("edition").enumValueIndex == edition).ToArray();
+                    .Where(c => ShownIn(new SerializedObject(c)) == edition).ToArray();
                 if (group == null && components.Length == 0) continue;
                 EditionOnly editionOnly = components.FirstOrDefault();
                 if (editionOnly == null) {
@@ -395,7 +379,7 @@ public static class RoomTidy
                 }
                 foreach (EditionOnly duplicate in components.Skip(1)) {
                     SerializedObject other = new SerializedObject(duplicate);
-                    bool empty = new[] { "objects", "behaviours", "renderers", "particleSystems" }.All(f => other.FindProperty(f).arraySize == 0);
+                    bool empty = EditionOnlyLists.All(f => other.FindProperty(f).arraySize == 0);
                     if (!empty) Notes.Add($"a second EditionOnly {edition} on the root still lists objects");
                 }
                 if (group == null && kept.Count == 0 && Owned(editionOnly) && NothingElse(serialized)) {
@@ -406,7 +390,7 @@ public static class RoomTidy
         }
 
         private static bool NothingElse(SerializedObject editionOnly) =>
-            new[] { "behaviours", "renderers", "particleSystems" }.All(f => editionOnly.FindProperty(f).arraySize == 0);
+            EditionOnlyLists.Skip(1).All(f => editionOnly.FindProperty(f).arraySize == 0);
 
         // The containers and groups left empty go; a referenced one stays
         private void RemoveEmptyContainers() {
@@ -414,7 +398,7 @@ public static class RoomTidy
                 .SelectMany(t => t.Cast<Transform>().Where(IsEmptyGroup).Append(t));
             foreach (Transform transform in containers.AsEnumerable().Reverse().Concat(groups.ToList()).Distinct().ToList()) {
                 if (transform == null || transform.childCount > 0 || !IsEmptyGroup(transform)) continue;
-                if (transform.parent == root.transform && (transform.name is RoomLayoutBaker.BoardName or Shared || LegacyGroups.ContainsKey(transform.name))) continue;
+                if (transform.parent == root.transform && transform.name is RoomLayoutBaker.BoardName or Shared) continue;
                 if (referenced.Contains(transform.gameObject)) {
                     Notes.Add($"{PathOf(transform)} is empty but referenced");
                     continue;
@@ -483,6 +467,9 @@ public static class RoomTidy
             return names.Count > 0 ? string.Join("/", names) : "the root";
         }
     }
+
+    // The edition an EditionOnly shows its lists in
+    private static GameEdition ShownIn(SerializedObject editionOnly) => (GameEdition)editionOnly.FindProperty("edition").enumValueIndex;
 
     private static string PascalCase(string field) {
         field = Regex.Replace(field, "^m_", "");
@@ -562,8 +549,8 @@ public static class RoomTidy
         Dictionary<Object, bool> enabled = new Dictionary<Object, bool>();
         foreach (EditionOnly editionOnly in root.GetComponentsInChildren<EditionOnly>(true)) {
             SerializedObject serialized = new SerializedObject(editionOnly);
-            bool shown = (GameEdition)serialized.FindProperty("edition").enumValueIndex == edition;
-            foreach (string field in new[] { "objects", "behaviours", "renderers", "particleSystems" }) {
+            bool shown = ShownIn(serialized) == edition;
+            foreach (string field in EditionOnlyLists) {
                 SerializedProperty list = serialized.FindProperty(field);
                 for (int i = 0; i < list.arraySize; i++) {
                     Object target = list.GetArrayElementAtIndex(i).objectReferenceValue;

@@ -146,6 +146,9 @@
     --duration-piece-turn: 0.24s;
     /* A piece's quarter turn in the hand */
     --duration-turn: 0.14s;
+    /* A second click awaited (the menus' and results' buttons, the chest's warning), and between two ticks of a value moving (a slider, the score counting up) */
+    --duration-confirm: 3s;
+    --duration-tick: 0.08s;
 
     -unity-font-definition: var(--font-body);
     color: var(--color-text);
@@ -211,6 +214,15 @@
 
 .loading-diamond--shown {
     opacity: 1;
+}
+
+/* A key in a chip: on the corner of the HUD's buttons (key-hint, hud-bag__key), beside the options' tabs (options__page-key) */
+.key-cap {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    border-width: 1px;
+    border-color: var(--color-line-faint);
+    border-radius: 3px;
 }
 
 /* A hint for a first-time player (HintCard), shown once ever: above the skills bar in the HUD, at the top of the inventory */
@@ -481,7 +493,7 @@
     transition-duration: var(--duration-slide), var(--duration-slide), var(--duration-fast);
     transition-timing-function: ease-out-cubic;
     /* The second click must come within this delay, when it asks for one (SecondClick) */
-    --confirm-duration: 3s;
+    --confirm-duration: var(--duration-confirm);
 }
 
 .menu-button__text {
@@ -569,7 +581,7 @@
     --backdrop-blur: var(--panel-blur-button);
     text-shadow: 2px 2px 0 var(--sharp-shadow);
     /* The second click must come within this delay, when it asks for one (SecondClick) */
-    --confirm-duration: 3s;
+    --confirm-duration: var(--duration-confirm);
 }
 
 .outline-button:focus {
@@ -664,7 +676,7 @@
     /* As tall as its setting's row, so that the whole row's height grabs it; its track runs through the middle, level with the name */
     align-self: stretch;
     /* Between two ticks as it moves, in real time (MenuScreen) */
-    --tick-interval: 0.08s;
+    --tick-interval: var(--duration-tick);
 }
 
 /* The drag container takes the slider's height, else it has none and only the 2 px track and the dragger take the pointer */

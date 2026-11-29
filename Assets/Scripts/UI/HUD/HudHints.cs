@@ -14,13 +14,11 @@ public class HudHints : IDisposable
     private readonly HintCard card;
     private readonly PlayerTurn player;
 
-    /// <param name="wipe">The room wipe, drawn over the card</param>
-    public HudHints(SlantedWipe wipe, PlayerTurn player)
+    /// <param name="card">The card of Hud.uxml, under the room wipe</param>
+    public HudHints(HintCard card, PlayerTurn player)
     {
+        this.card = card;
         this.player = player;
-        card = new HintCard();
-        card.AddToClassList("hint--hud");
-        wipe.parent.Insert(wipe.parent.IndexOf(wipe), card);
         GameEvents.DeployChoiceShown += OnDeployChoiceShown;
         GameEvents.CombatStarted += OnCombatStarted;
         GameEvents.CombatEnded += OnCombatEnded;

@@ -10,7 +10,7 @@ using UnityEngine.Rendering.Universal;
 /// mask, through everything, then a full-screen pass draws the outline color around the mask on the camera color.
 /// It also draws the <see cref="HitFlash"/>es: the hit entities' meshes in the flash color over themselves, and the
 /// <see cref="Silhouette"/>s: the entities' parts hidden by the scenery in their color (their meshes drawn through everything,
-/// minus where they are seen).
+/// erased where they are seen).
 /// </summary>
 public class OutlineFeature : ScriptableRendererFeature
 {
@@ -58,7 +58,6 @@ public class OutlineFeature : ScriptableRendererFeature
         private static readonly int StepId = Shader.PropertyToID("_OutlineStep");
         private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
         private static readonly int SilhouetteColorId = Shader.PropertyToID("_SilhouetteColor");
-        private static readonly int SilhouetteSeenId = Shader.PropertyToID("_SilhouetteSeen");
         private const int MaskPass = 0, OutlinePassIndex = 1, FlashPass = 2, SilhouetteAllPass = 3, SilhouetteSeenPass = 4, SilhouettePass = 5;
 
         private readonly Material material;
@@ -68,7 +67,6 @@ public class OutlineFeature : ScriptableRendererFeature
         {
             public Material material;
             public TextureHandle mask;
-            public TextureHandle seen;
         }
 
         public OutlinePass(Material material) => this.material = material;
@@ -139,21 +137,14 @@ public class OutlineFeature : ScriptableRendererFeature
             }
         }
 
-        // The silhouettes' colors drawn through everything, then where they are seen (against the scene's depth), then
-        // their colors where they are not seen, over the camera color
+        // The silhouettes' colors drawn through everything, then erased where they are seen (against the scene's depth):
+        // what is left, their colors where they are not seen, is laid over the camera color
         private void RecordSilhouettes(RenderGraph renderGraph, UniversalResourceData resources, RenderTextureDescriptor descriptor)
         {
-            TextureHandle all = renderGraph.CreateTexture(new TextureDesc(descriptor.width, descriptor.height)
+            TextureHandle hidden = renderGraph.CreateTexture(new TextureDesc(descriptor.width, descriptor.height)
             {
-                name = "_SilhouetteAll",
+                name = "_SilhouetteHidden",
                 format = UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm,
-                clearBuffer = true,
-                clearColor = Color.clear
-            });
-            TextureHandle seen = renderGraph.CreateTexture(new TextureDesc(descriptor.width, descriptor.height)
-            {
-                name = "_SilhouetteSeen",
-                format = UnityEngine.Experimental.Rendering.GraphicsFormat.R8_UNorm,
                 clearBuffer = true,
                 clearColor = Color.clear
             });
@@ -161,7 +152,8 @@ public class OutlineFeature : ScriptableRendererFeature
             using (var builder = renderGraph.AddRasterRenderPass<PassData>("Silhouettes", out PassData data))
             {
                 data.material = material;
-                builder.SetRenderAttachment(all, 0, AccessFlags.Write);
+                builder.SetRenderAttachment(hidden, 0, AccessFlags.Write);
+                builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
                 // Each silhouette sets its color before drawing its meshes
                 builder.AllowGlobalStateModification(true);
                 builder.SetRenderFunc(static (PassData data, RasterGraphContext context) =>
@@ -172,17 +164,7 @@ public class OutlineFeature : ScriptableRendererFeature
                         context.cmd.SetGlobalColor(SilhouetteColorId, silhouettes[s].Color);
                         DrawMeshes(context.cmd, silhouettes[s].Meshes, data.material, SilhouetteAllPass);
                     }
-                });
-            }
-
-            using (var builder = renderGraph.AddRasterRenderPass<PassData>("Silhouettes Seen", out PassData data))
-            {
-                data.material = material;
-                builder.SetRenderAttachment(seen, 0, AccessFlags.Write);
-                builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
-                builder.SetRenderFunc(static (PassData data, RasterGraphContext context) =>
-                {
-                    IReadOnlyList<Silhouette> silhouettes = Silhouette.Shown;
+                    // Once all are drawn: an entity seen in front of another one erases it too
                     for (int s = 0; s < silhouettes.Count; s++)
                         DrawMeshes(context.cmd, silhouettes[s].Meshes, data.material, SilhouetteSeenPass);
                 });
@@ -191,17 +173,11 @@ public class OutlineFeature : ScriptableRendererFeature
             using (var builder = renderGraph.AddRasterRenderPass<PassData>("Silhouettes Hidden", out PassData data))
             {
                 data.material = material;
-                data.mask = all;
-                data.seen = seen;
-                builder.UseTexture(all);
-                builder.UseTexture(seen);
+                data.mask = hidden;
+                builder.UseTexture(hidden);
                 builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
-                builder.AllowGlobalStateModification(true);
                 builder.SetRenderFunc(static (PassData data, RasterGraphContext context) =>
-                {
-                    context.cmd.SetGlobalTexture(SilhouetteSeenId, data.seen);
-                    Blitter.BlitTexture(context.cmd, data.mask, new Vector4(1, 1, 0, 0), data.material, SilhouettePass);
-                });
+                    Blitter.BlitTexture(context.cmd, data.mask, new Vector4(1, 1, 0, 0), data.material, SilhouettePass));
             }
         }
 

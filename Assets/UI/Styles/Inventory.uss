@@ -53,22 +53,10 @@
     margin-top: 8px;
 }
 
-/* The controls, at the bottom of the artifact's panel */
-.inventory-hint {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 22px;
-    margin: 0;
-    padding: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    -unity-text-align: middle-center;
-    white-space: normal;
-}
-
-/* The player's grid filling, under it: the piece in hand counted brighter, the accent once full */
-.grid-count {
+/* The captions at the bottom of the panels, centered across them */
+.inventory-hint,
+.grid-count,
+.chest-warning {
     position: absolute;
     left: 0;
     right: 0;
@@ -80,6 +68,14 @@
     -unity-text-align: middle-center;
 }
 
+/* The controls, at the bottom of the artifact's panel */
+.inventory-hint {
+    bottom: 22px;
+    font-size: var(--font-size-xs);
+    white-space: normal;
+}
+
+/* The player's grid filling, under it: the piece in hand counted brighter, the accent once full */
 .grid-count--preview {
     color: var(--color-text);
 }
@@ -90,19 +86,11 @@
 
 /* A first closing with artifacts left in the chest: the warning, until the second closing or its --confirm-duration */
 .chest-warning {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 28px;
-    margin: 0;
-    padding: 0;
-    font-size: var(--font-size-md);
     color: var(--color-warning);
-    -unity-text-align: middle-center;
     opacity: 0;
     transition-property: opacity;
     transition-duration: var(--duration-fast);
-    --confirm-duration: 3s;
+    --confirm-duration: var(--duration-confirm);
 }
 
 .chest-warning--shown {

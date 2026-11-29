@@ -18,20 +18,7 @@ public class TurnTowardsAction : GameAction
 
     public override void Apply()
     {
-        if (turned == null)
-        {
-            isDone = true;
-            return;
-        }
-        Vector3 towards = point - turned.position;
-        towards.y = 0;
-        if (towards.sqrMagnitude < 1e-4f)
-        {
-            isDone = true;
-            return;
-        }
-        Quaternion facing = Quaternion.LookRotation(towards);
-        turned.rotation = Quaternion.RotateTowards(turned.rotation, facing, speed * Time.deltaTime);
-        isDone = Quaternion.Angle(turned.rotation, facing) < 0.5f;
+        // Done once it faces the point, or with nothing to face: the entity is gone, or stands on the point
+        isDone = turned == null || Facing.TurnTowards(turned, point - turned.position, speed * Time.deltaTime, 1e-4f) < 0.5f;
     }
 }

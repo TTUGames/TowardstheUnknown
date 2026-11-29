@@ -37,7 +37,7 @@ public class VFXInfo
 
         //Faces the target, or the source's facing on its own tile
         Vector3 VFXRotation = sourceTile != targetTile
-            ? Vector3.up * ((-Vector3.SignedAngle(sourceTile.transform.position - targetTile.transform.position, Vector3.forward, Vector3.up) + rotationOffset) % 360)
+            ? Vector3.up * ((Facing.Yaw(targetTile.transform.position, sourceTile.transform.position) + rotationOffset) % 360)
             : (alive ? source.transform.rotation.eulerAngles : Vector3.zero) + Vector3.up * rotationOffset;
 
         action.AddVFX(vfx);

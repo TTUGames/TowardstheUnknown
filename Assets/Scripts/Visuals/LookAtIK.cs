@@ -46,6 +46,12 @@ public class LookAtIK : MonoBehaviour
         [Range(0, 1)] public float share;
     }
 
+    // The enabled looks by entity, for the others to find its eyes without searching its hierarchy at each frame
+    private static readonly Dictionary<EntityStats, LookAtIK> looks = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => looks.Clear();
+
     private Animator animator;
     private EntityTurn turn;
     private EntityStats stats;
@@ -76,6 +82,7 @@ public class LookAtIK : MonoBehaviour
 
     private void OnEnable()
     {
+        if (stats != null) looks[stats] = this;
         if (turn is PlayerTurn && turn.TryGetComponent(out playerAttack))
             playerAttack.TargetsPreviewed += OnTargetsPreviewed;
     }
@@ -83,6 +90,8 @@ public class LookAtIK : MonoBehaviour
     // Turned off (the Classic edition), the animation keeps the head: start again from nothing
     private void OnDisable()
     {
+        // By reference: its entity may be going away with it
+        if (stats is not null && looks.TryGetValue(stats, out LookAtIK listed) && ReferenceEquals(listed, this)) looks.Remove(stats);
         if (playerAttack != null) playerAttack.TargetsPreviewed -= OnTargetsPreviewed;
         playerAttack = null;
         aimed = null;
@@ -207,8 +216,7 @@ public class LookAtIK : MonoBehaviour
 
     private static Vector3 EyesOf(EntityStats other)
     {
-        LookAtIK look = other.GetComponentInChildren<LookAtIK>();
-        return look != null ? look.Eyes : other.transform.position + Vector3.up;
+        return looks.TryGetValue(other, out LookAtIK look) ? look.Eyes : other.transform.position + Vector3.up;
     }
 
     // The head bone, found again when the avatar changes (Drareg's second phase)

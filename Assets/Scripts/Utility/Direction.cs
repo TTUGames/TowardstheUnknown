@@ -9,6 +9,11 @@ public enum Direction {
 /// </summary>
 public static class DirectionConverter
 {
+    /// <summary>
+    /// The four sides, in the order a room is looked for around another (<see cref="Map.JumpTo"/>)
+    /// </summary>
+    public static readonly Direction[] All = { Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.WEST };
+
     public static Vector2Int DirToVect(Direction direction) => direction switch {
         Direction.NORTH => Vector2Int.up,
         Direction.SOUTH => Vector2Int.down,

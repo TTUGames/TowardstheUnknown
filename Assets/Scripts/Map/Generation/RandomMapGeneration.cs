@@ -44,18 +44,17 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 				throw new System.Exception($"No combat room has an enemy layout of difficulty {difficulty}");
 	}
 
-	private void Init() {
-		mapLayout = MapGeneration.Grid(maxSize.x, maxSize.y, RoomType.UNDEFINED);
-	}
-
 	private bool IsFilled(Vector2Int position) {
 		RoomType type = mapLayout[position.x][position.y];
 		return type != RoomType.EMPTY && type != RoomType.UNDEFINED;
 	}
 
+	// The order the neighbours are listed in is part of the generation: changing it changes the map of a seed
+	private static readonly Vector2Int[] adjacentDirections = { Vector2Int.right, Vector2Int.left, Vector2Int.down, Vector2Int.up };
+
 	private List<Vector2Int> GetAdjacentPositions(Vector2Int position) {
 		List<Vector2Int> adjacentPositions = new List<Vector2Int>();
-		foreach (Vector2Int direction in new List<Vector2Int> { Vector2Int.right, Vector2Int.left, Vector2Int.down, Vector2Int.up }) {
+		foreach (Vector2Int direction in adjacentDirections) {
 			Vector2Int adjacentPosition = position + direction;
 			if (adjacentPosition.x < 0 || adjacentPosition.x >= maxSize.x) continue;
 			if (adjacentPosition.y < 0 || adjacentPosition.y >= maxSize.y) continue;
@@ -133,19 +132,20 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 		spawnPosition = currentPosition;
 	}
 
-	private bool AddRemainingCombatRooms() {
-		List<Vector2Int> availablePositions = new List<Vector2Int>();
+	// The undefined cells with a number of filled neighbours the rule accepts, by x then y
+	private List<Vector2Int> UndefinedCells(System.Func<int, bool> filledNeighbours) {
+		List<Vector2Int> cells = new List<Vector2Int>();
 		for (int x = 0; x < maxSize.x; ++x) {
 			for (int y = 0; y < maxSize.y; ++y) {
 				if (mapLayout[x][y] != RoomType.UNDEFINED) continue;
-				foreach (Vector2Int adjPos in GetAdjacentPositions(new Vector2Int(x, y))) {
-					if (IsFilled(adjPos)) {
-						availablePositions.Add(new Vector2Int(x, y));
-						break;
-					}
-				}
+				if (filledNeighbours(GetAdjacentPositions(new Vector2Int(x, y)).Count(IsFilled))) cells.Add(new Vector2Int(x, y));
 			}
 		}
+		return cells;
+	}
+
+	private bool AddRemainingCombatRooms() {
+		List<Vector2Int> availablePositions = UndefinedCells(filled => filled > 0);
 
 		for (int i = 0; i < combatRoomQuantity - distanceToBossRoom; ++i) {
 			if (availablePositions.Count == 0) return false;
@@ -163,13 +163,7 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 	}
 
 	private bool AddTreasureRooms() {
-		List<Vector2Int> availablePositions = new List<Vector2Int>();
-		for (int x = 0; x < maxSize.x; ++x) {
-			for (int y = 0; y < maxSize.y; ++y) {
-				if (mapLayout[x][y] != RoomType.UNDEFINED) continue;
-				if (GetAdjacentPositions(new Vector2Int(x, y)).Count(IsFilled) == 1) availablePositions.Add(new Vector2Int(x, y));
-			}
-		}
+		List<Vector2Int> availablePositions = UndefinedCells(filled => filled == 1);
 		int addedTreasureRooms = 0;
 		while (addedTreasureRooms < treasureRoomQuantity) {
 			if (availablePositions.Count == 0) return false;
@@ -279,7 +273,7 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 		int attempt = 0;
 		bool success;
 		do {
-			Init();
+			mapLayout = MapGeneration.Grid(maxSize.x, maxSize.y, RoomType.UNDEFINED);
 			SetCriticalPath();
 			success = AddRemainingCombatRooms() && AddTreasureRooms();
 		} while (!success && ++attempt < maxAttempts);

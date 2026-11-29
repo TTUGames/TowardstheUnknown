@@ -17,7 +17,7 @@ public class InventoryDrag
     private readonly UISounds sounds;
 
     private Vector2? pressPosition;
-    private VisualElement itemInHandImage;
+    private ArtifactPiece itemInHandImage;
     private TetrisInventory originInventory;
     private TetrisInventoryItem itemInHand;
     private Vector2Int originSlot;
@@ -26,6 +26,10 @@ public class InventoryDrag
     private int originIndex;
     // From the center of the item's first slot to the pointer, kept while the item is in hand
     private Vector2 grabOffset;
+    // The placement last previewed for the item in hand: a move of the pointer over the same slot previews nothing new
+    private TetrisInventory previewInventory;
+    private Vector2Int previewSlot;
+    private int previewRotation;
 
     /// <summary>
     /// The item taken in hand, out of its grid while it is held; null when none
@@ -65,7 +69,7 @@ public class InventoryDrag
         TetrisInventory.SetRotation(itemInHandImage, itemInHand);
         Follow(PointerPanelPosition);
         // Placed and turned at once, it swings there from its former orientation (the original's didn't swing)
-        if (Edition.Profile.pieceTurnAnimation) (itemInHandImage as ArtifactPiece)?.PlayTurn();
+        if (Edition.Profile.pieceTurnAnimation) itemInHandImage.PlayTurn();
     }
 
     /// <summary>
@@ -117,12 +121,12 @@ public class InventoryDrag
             if (inventory != from) to = inventory;
         if (to == null) return false;
         pressPosition = null;
-        int rotation = item.rotation, index = from.IndexOf(item);
-        from.RemoveItem(item);
+        int rotation = item.rotation, index = from.Data.IndexOf(item);
+        from.Data.RemoveItem(item);
         for (int turn = 0; turn < 4; turn++)
         {
             item.rotation = (rotation + 90 * turn) % 360;
-            if (to.FindSlotForItem(item, out Vector2Int slot))
+            if (to.Data.FindSlotForItem(item, out Vector2Int slot))
             {
                 sounds.artifactDrop.Post(soundEmitter);
                 to.AddItem(slot, item);
@@ -177,14 +181,14 @@ public class InventoryDrag
         itemInHand = item;
         originSlot = item.slot;
         originRotation = item.rotation;
-        originIndex = inventory.IndexOf(item);
+        originIndex = inventory.Data.IndexOf(item);
         // The original's piece jumped to hold its first slot's center under the pointer
         grabOffset = Edition.Profile.grabWhereClicked ? pressedAt - inventory.SlotCenter(item.slot) : Vector2.zero;
-        inventory.RemoveItem(item);
+        inventory.Data.RemoveItem(item);
         inventory.SetHoveredItem(null);
 
         itemInHandImage = inventory.CreateItemImage(item);
-        (itemInHandImage as ArtifactPiece)?.Hold(GrabbedPoint(item));
+        itemInHandImage.Hold(GrabbedPoint(item));
         hand.Add(itemInHandImage);
         Follow(pointer);
         HandChanged?.Invoke();
@@ -192,7 +196,7 @@ public class InventoryDrag
 
     private void Drop(Vector2 pointer)
     {
-        if (TryGetHoveredSlot(pointer - grabOffset, out TetrisInventory inventory, out Vector2Int slot) && inventory.CanPlace(slot, itemInHand))
+        if (TryGetHoveredSlot(pointer - grabOffset, out TetrisInventory inventory, out Vector2Int slot) && inventory.Data.CanPlace(slot, itemInHand))
         {
             sounds.artifactDrop.Post(soundEmitter);
             inventory.AddItem(slot, itemInHand, false, inventory == originInventory ? originIndex : -1);
@@ -213,6 +217,7 @@ public class InventoryDrag
             inventory.ClearPreview();
         itemInHand = null;
         originInventory = null;
+        previewInventory = null;
         itemInHandImage.RemoveFromHierarchy();
         itemInHandImage = null;
         HandChanged?.Invoke();
@@ -230,6 +235,10 @@ public class InventoryDrag
 
         // The slots the item would fill light up, green if it fits
         TryGetHoveredSlot(firstSlotCenter, out TetrisInventory hovered, out Vector2Int slot);
+        if (hovered == previewInventory && slot == previewSlot && itemInHand.rotation == previewRotation) return;
+        previewInventory = hovered;
+        previewSlot = slot;
+        previewRotation = itemInHand.rotation;
         foreach (TetrisInventory inventory in openInventories())
         {
             if (inventory == hovered) inventory.PreviewPlacement(slot, itemInHand);
@@ -267,7 +276,7 @@ public class InventoryDrag
     private bool TryGetHoveredItem(Vector2 panelPosition, out TetrisInventory inventory, out TetrisInventoryItem item)
     {
         item = null;
-        return TryGetHoveredSlot(panelPosition, out inventory, out Vector2Int slot) && inventory.SlotToItem(slot, out item);
+        return TryGetHoveredSlot(panelPosition, out inventory, out Vector2Int slot) && inventory.Data.SlotToItem(slot, out item);
     }
 
     private Vector2 PointerPanelPosition

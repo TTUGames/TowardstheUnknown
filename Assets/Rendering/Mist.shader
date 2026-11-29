@@ -47,6 +47,7 @@ Shader "Towards the Unknown/Mist"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/Rendering/Noise.hlsl"
+            #include "Assets/Rendering/LightLoop.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
@@ -116,18 +117,7 @@ Shader "Towards the Unknown/Mist"
             {
                 half3 light = 0;
                 #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = positionWS;
-                inputData.normalizedScreenSpaceUV = screenUV;
-                uint count = GetAdditionalLightsCount();
-                #if USE_CLUSTER_LIGHT_LOOP
-                // Forward+: the additional directional lights come first, out of the clusters
-                for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
-                    { Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); light += additional.color * additional.distanceAttenuation * additional.shadowAttenuation; }
-                #endif
-                LIGHT_LOOP_BEGIN(count)
-                    { Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); light += additional.color * additional.distanceAttenuation * additional.shadowAttenuation; }
-                LIGHT_LOOP_END
+                FOR_EACH_ADDITIONAL_LIGHT(positionWS, screenUV, Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); light += additional.color * additional.distanceAttenuation * additional.shadowAttenuation)
                 #endif
                 return light;
             }

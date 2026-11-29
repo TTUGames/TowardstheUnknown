@@ -43,7 +43,15 @@ public class DraregAI : EnemyAI
     {
         if (introPlayed || !Edition.Profile.bossIntro || !System.Linq.Enumerable.Contains(TurnSystem.Instance.Turns, this)) return;
         introPlayed = true;
-        ActionManager.AddToBottom(new BossIntroAction(GetComponent<DraregStats>(), introClip, introDuration));
+        // Its entrance holds the queue, which the first turn waits for: the gesture starts with it, and what is left of it once
+        // the time has passed plays out, cut by a move
+        EntityAnimator animator = GetComponent<EntityAnimator>();
+        ActionManager.AddToBottom(() => {
+            GameEvents.StartBossIntro(stats, introDuration);
+            if (introClip != null) animator.PlayAttack(introClip);
+        });
+        ActionManager.AddToBottom(new WaitAction(introDuration));
+        ActionManager.AddToBottom(() => { if (animator != null) animator.EndAttack(); });
     }
 
     public GameObject PhaseTransitionVFX => phaseTransitionVFX;

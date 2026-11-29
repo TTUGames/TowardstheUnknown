@@ -35,7 +35,7 @@ public class EnemyMove : TacticsMove
 
         Tile bestTile = null;
         int bestScore = int.MinValue;
-        foreach (Tile reachableTile in selectableTiles.GetTiles()) {
+        foreach (Tile reachableTile in selectableTiles.Tiles) {
             if (reachableTile == objectiveTile) {
                 bestTile = objectiveTile;
                 break;
@@ -66,7 +66,7 @@ public class EnemyMove : TacticsMove
         List<Tile> objectiveTiles = new List<Tile>();
         int bestDistanceMargin = int.MaxValue;
 
-        foreach (Tile tile in attackRange.GetTiles()) {
+        foreach (Tile tile in attackRange.Tiles) {
             if (!TileConstraints.Empty(null, tile)) continue;
             int distanceMargin = Mathf.Abs(objectiveDistance - attackRange.GetDistance(tile));
             if (distanceMargin < bestDistanceMargin) {

@@ -20,7 +20,7 @@ public class TetrisInventory
     private TetrisInventoryData data = new(TetrisInventoryData.DefaultGridSize);
     private VisualElement grid;
     private RarityPalette palette;
-    private readonly Dictionary<TetrisInventoryItem, VisualElement> itemImages = new();
+    private readonly Dictionary<TetrisInventoryItem, ArtifactPiece> itemImages = new();
     private VisualElement[,] slots;
     // The pieces' reveals still to come, stopped by a change of the grid
     private readonly List<(ArtifactPiece piece, IVisualElementScheduledItem reveal)> reveals = new();
@@ -56,20 +56,13 @@ public class TetrisInventory
     }
 
     /// <summary>
-    /// The artifacts of the grid shown
+    /// The grid shown
     /// </summary>
-    public IReadOnlyList<Artifact> Artifacts => data.Artifacts;
+    public TetrisInventoryData Data => data;
 
-    public bool SlotToItem(Vector2Int slot, out TetrisInventoryItem item) => data.SlotToItem(slot, out item);
-
-    public bool CanPlace(Vector2Int slot, TetrisInventoryItem item) => data.CanPlace(slot, item);
-
-    public bool FindSlotForItem(TetrisInventoryItem item, out Vector2Int slot) => data.FindSlotForItem(item, out slot);
-
-    public void RemoveItem(TetrisInventoryItem item) => data.RemoveItem(item);
-
-    public int IndexOf(TetrisInventoryItem item) => data.IndexOf(item);
-
+    /// <summary>
+    /// Adds the item to the grid shown; its piece plays its landing once drawn
+    /// </summary>
     /// <param name="refused">It comes back from a place it didn't fit: it shakes as it lands</param>
     /// <param name="index">Its place in the order of the artifacts, the end by default</param>
     public void AddItem(Vector2Int slot, TetrisInventoryItem item, bool refused = false, int index = -1)
@@ -90,9 +83,9 @@ public class TetrisInventory
     {
         long time = delay;
         ArtifactRarity? previous = null;
-        foreach (KeyValuePair<TetrisInventoryItem, VisualElement> pair in itemImages.OrderBy(pair => pair.Key.itemData.Data.rarity).ToList())
+        foreach (KeyValuePair<TetrisInventoryItem, ArtifactPiece> pair in itemImages.OrderBy(pair => pair.Key.itemData.Data.rarity).ToList())
         {
-            if (pair.Value is not ArtifactPiece piece) continue;
+            ArtifactPiece piece = pair.Value;
             Artifact artifact = pair.Key.itemData;
             if (previous != null && artifact.Data.rarity > previous) time += interval;
             previous = artifact.Data.rarity;
@@ -131,7 +124,7 @@ public class TetrisInventory
     /// <summary>
     /// Creates the element showing an item (its generated piece), placed from the bottom left corner of its slot
     /// </summary>
-    public VisualElement CreateItemImage(TetrisInventoryItem item)
+    public ArtifactPiece CreateItemImage(TetrisInventoryItem item)
     {
         var image = new ArtifactPiece(item.itemData, cellSize, palette);
         image.AddToClassList("inventory-item");
@@ -165,10 +158,10 @@ public class TetrisInventory
     public void SetHoveredItem(TetrisInventoryItem item)
     {
         if (item == hoveredItem) return;
-        if (hoveredItem != null && itemImages.TryGetValue(hoveredItem, out VisualElement previous))
+        if (hoveredItem != null && itemImages.TryGetValue(hoveredItem, out ArtifactPiece previous))
             previous.RemoveFromClassList("inventory-item--hovered");
         hoveredItem = item;
-        if (item != null && itemImages.TryGetValue(item, out VisualElement image))
+        if (item != null && itemImages.TryGetValue(item, out ArtifactPiece image))
             image.AddToClassList("inventory-item--hovered");
     }
 
@@ -179,7 +172,7 @@ public class TetrisInventory
     {
         ClearPreview();
         if (slots == null) return;
-        bool valid = CanPlace(slot, item);
+        bool valid = data.CanPlace(slot, item);
         foreach (Vector2Int itemSlot in item.RotatedSlots())
         {
             int x = slot.x + itemSlot.x, y = slot.y + itemSlot.y;
@@ -249,16 +242,13 @@ public class TetrisInventory
     private void AddItemImage(TetrisInventoryItem item)
     {
         if (grid == null) return;
-        VisualElement image = CreateItemImage(item);
+        ArtifactPiece image = CreateItemImage(item);
         PlaceItemImage(image, item, new Vector2(item.slot.x * cellSize, GridSize.y - item.slot.y * cellSize), cellSize);
         grid.Add(image);
         itemImages.Add(item, image);
         if (item != landingItem) return;
-        if (image is ArtifactPiece piece)
-        {
-            if (landingRefused && Edition.Profile.refusalFeedback) piece.LandRefused();
-            else piece.Land();
-        }
+        if (landingRefused && Edition.Profile.refusalFeedback) image.LandRefused();
+        else image.Land();
         landingItem = null;
     }
 }

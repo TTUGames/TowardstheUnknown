@@ -121,14 +121,9 @@ public class DevCheats : MonoBehaviour
     {
         Map map = GameScene.Map;
         if (map == null || map.CurrentRoom == null || TurnSystem.Instance.IsCombat) return;
-        for (int x = 0; x < map.Rooms.Count; x++)
-            for (int y = 0; y < map.Rooms[x].Count; y++)
-                if (map.Rooms[x][y] != null && map.Rooms[x][y].GetRoomType() == RoomType.BOSS)
-                {
-                    Debug.Log($"Dev - Going to the boss room ({x}, {y})");
-                    map.JumpTo(new Vector2Int(x, y));
-                    return;
-                }
+        if (!map.TryFindRoom(RoomType.BOSS, out Vector2Int boss)) return;
+        Debug.Log($"Dev - Going to the boss room {boss}");
+        map.JumpTo(boss);
     }
 
     private void OnDevOverlay(InputAction.CallbackContext context)

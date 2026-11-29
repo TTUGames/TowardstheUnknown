@@ -21,21 +21,14 @@ public class ZoneIntro : IDisposable
     private bool covered;
     private (string title, string text)? pending;
 
+    /// <param name="card">The card of Hud.uxml, under the room wipe</param>
     /// <param name="wipe">The room wipe, drawn over the card</param>
-    public ZoneIntro(VisualElement root, SlantedWipe wipe)
+    public ZoneIntro(VisualElement card, SlantedWipe wipe)
     {
+        this.card = card;
         this.wipe = wipe;
-        card = new SlantedPanel { pickingMode = PickingMode.Ignore, corners = Corners.TopLeft | Corners.BottomRight };
-        card.AddToClassList("zone-intro");
-        card.AddToClassList("panel");
-        title = new Label { pickingMode = PickingMode.Ignore };
-        title.AddToClassList("zone-intro__title");
-        title.AddToClassList("caps");
-        text = new Label { pickingMode = PickingMode.Ignore };
-        text.AddToClassList("zone-intro__text");
-        card.Add(title);
-        card.Add(text);
-        wipe.parent.Insert(wipe.parent.IndexOf(wipe), card);
+        title = card.Q<Label>("ZoneIntroTitle");
+        text = card.Q<Label>("ZoneIntroText");
         wipe.Covering += OnCovering;
         wipe.Revealing += OnRevealing;
         GameEvents.RoomEntered += OnRoomEntered;

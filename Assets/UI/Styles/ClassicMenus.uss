@@ -223,7 +223,8 @@
 
 /* The options' footer buttons: the original's return and default settings sprites at their own size (Return 219 by 55, its
    4:1 aspect; Default settings 306 by 73), Kallisto Medium 20 upright */
-.classic .options__footer > .outline-button {
+.classic .options__footer > .outline-button,
+.classic .results__buttons > .outline-button {
     --fill-color: var(--color-clear);
     --line-color: var(--color-clear);
     --cut-size: 0;
@@ -233,8 +234,11 @@
     font-size: 20px;
     -unity-font-style: normal;
     -unity-text-align: middle-center;
-    background-image: url("/Assets/Art/Classic/UI/Menus/Options/ReturnButton.png");
     -unity-background-scale-mode: stretch-to-fill;
+}
+
+.classic .options__footer > .outline-button {
+    background-image: url("/Assets/Art/Classic/UI/Menus/Options/ReturnButton.png");
 }
 
 .classic .options__footer > #Back {
@@ -257,18 +261,22 @@
     background-color: var(--color-clear);
 }
 
-.classic #OptionsScreen > .side-panel {
+.classic #OptionsScreen > .side-panel,
+.classic #Credits > .side-panel {
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
     width: auto;
-    padding: 84px 130px 0 130px;
     align-items: center;
     justify-content: flex-start;
     translate: 0 0;
     --fill-color: var(--color-clear);
     --line-color: var(--color-clear);
+}
+
+.classic #OptionsScreen > .side-panel {
+    padding: 84px 130px 0 130px;
 }
 
 .classic #OptionsScreen .options {
@@ -316,8 +324,7 @@
     background-color: var(--classic-line);
 }
 
-/* The original's section titles had no keys turning them, its luminosity no calibration */
-.classic .options__page-key,
+/* The original's luminosity had no calibration (nor its section titles keys turning them: key-cap, Classic.uss) */
 .classic .calibration {
     display: none;
 }
@@ -437,19 +444,10 @@
     background-color: var(--color-clear);
 }
 
+/* Over the whole screen as the options' panel, above */
 .classic #Credits > .side-panel {
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
     padding: 0;
-    align-items: center;
-    justify-content: flex-start;
-    translate: 0 0;
     transition-duration: 0s;
-    --fill-color: var(--color-clear);
-    --line-color: var(--color-clear);
 }
 
 .classic #Credits .title {
@@ -694,7 +692,8 @@
     width: 800px;
 }
 
-#Pause.classic .pause {
+#Pause.classic .pause,
+#Pause.classic .pause__list {
     position: absolute;
     left: 0;
     top: 0;
@@ -709,11 +708,6 @@
 }
 
 #Pause.classic .pause__list {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
     margin: 0;
 }
 
@@ -988,23 +982,14 @@
     text-shadow: 0 0 0 var(--color-clear);
 }
 
+/* On the sprite buttons' reset shared with the options' footer, above */
 .classic .results__buttons > .outline-button {
-    min-width: 0;
     width: 250px;
     height: 70px;
     margin: 0;
-    padding: 0;
-    font-size: 20px;
     -unity-font-definition: var(--classic-font-bold-italic);
-    -unity-font-style: normal;
-    -unity-text-align: middle-center;
     text-shadow: 0 0 0 var(--color-clear);
-    --fill-color: var(--color-clear);
-    --line-color: var(--color-clear);
-    --cut-size: 0;
-    --backdrop-blur: 0;
     background-image: url("/Assets/Art/Classic/UI/Menus/DeathScreenButton.png");
-    -unity-background-scale-mode: stretch-to-fill;
 }
 
 /* The screens and the main menu's side panels show at once (the pause keeps its slide, #Pause.classic being more specific) */

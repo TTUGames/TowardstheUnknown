@@ -190,11 +190,6 @@
     margin: 0 24px 0 0;
     padding: 0 6px;
     -unity-font-definition: var(--font-body);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    border-width: 1px;
-    border-color: var(--color-line-faint);
-    border-radius: 3px;
 }
 
 .options__page-key:hover {
@@ -306,7 +301,7 @@
 .results__score {
     transition-delay: var(--duration-fast);
     --count-delay: var(--duration-results);
-    --tick-interval: 0.08s;
+    --tick-interval: var(--duration-tick);
 }
 
 /* The best score under the score (and its world rank), or the new record in the victory's color, punching in once the score counted up */

@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public abstract class EntityTurn : MonoBehaviour
 {
-    [HideInInspector] public EntityStats stats;
+    [System.NonSerialized] public EntityStats stats;
     protected TurnSystem turnSystem;
 
 	private void Awake() {

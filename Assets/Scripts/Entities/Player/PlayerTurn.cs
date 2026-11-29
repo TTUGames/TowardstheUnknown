@@ -92,7 +92,7 @@ public class PlayerTurn : EntityTurn
     /// </summary>
     public void RefuseClick(Tile tile)
     {
-        if (!Edition.Profile.refusalFeedback || mode == null || !turnSystem.IsCombat || !turnSystem.IsPlayerTurn || GameScene.IsGameplayBlocked) return;
+        if (!Edition.Profile.refusalFeedback || mode == null || !CanAct) return;
         if (ActionManager.IsBusy && !CanQueue) return;
         tile.BlinkRefused();
         ClickRefused?.Invoke();
@@ -100,6 +100,9 @@ public class PlayerTurn : EntityTurn
 
     // A cast plays and the edition queues the next ones: the player can aim meanwhile
     private bool CanQueue => playerAttack.IsCasting && Edition.Profile.castQueue;
+
+    // The player's combat turn, with no menu over the game
+    private bool CanAct => turnSystem.IsCombat && turnSystem.IsPlayerTurn && !GameScene.IsGameplayBlocked;
 
     /// <summary>
     /// Leaves the current mode and enters the next one, none if null
@@ -128,7 +131,7 @@ public class PlayerTurn : EntityTurn
     /// </summary>
     private void OnCancel(InputAction.CallbackContext context)
     {
-        if (!turnSystem.IsCombat || !turnSystem.IsPlayerTurn || GameScene.IsGameplayBlocked) return;
+        if (!CanAct) return;
         playerAttack.CancelQueuedCasts();
         Move();
     }
@@ -138,7 +141,7 @@ public class PlayerTurn : EntityTurn
     /// </summary>
     private void OnSkillKey(int artifact)
     {
-        if (!turnSystem.IsCombat || !turnSystem.IsPlayerTurn || GameScene.IsGameplayBlocked) return;
+        if (!CanAct) return;
         var artifacts = Inventory.GetPlayerArtifacts();
         bool hasArtifact = artifact < artifacts.Count;
         if (hasArtifact) SkillKeyPressed?.Invoke(artifact);

@@ -20,19 +20,7 @@ public class GardenWeather : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.RoomEntered += OnRoomEntered;
-        Apply();
-        //Turned back on with the edition, whose EditionOnly plays the snowfall again after: stop it once more
-        StartCoroutine(ApplyNextFrame());
-    }
-
-    private System.Collections.IEnumerator ApplyNextFrame()
-    {
-        yield return null;
-        Apply();
-    }
-
-    private void Apply()
-    {
+        // Turned back on with the edition, whose EditionOnly played the snowfall again just before: stopped here in the garden
         Map map = GameScene.Map;
         if (map != null && map.CurrentRoom != null) OnRoomEntered(map.CurrentRoom, false);
     }
@@ -47,7 +35,7 @@ public class GardenWeather : MonoBehaviour
 
     private void OnRoomEntered(Room room, bool firstVisit)
     {
-        bool garden = room.type is RoomType.ANTECHAMBER or RoomType.BOSS;
+        bool garden = room.type.IsGarden();
         Sheltered = garden;
         Shader.SetGlobalFloat(SuppressedId, garden ? 1 : 0);
         foreach (ParticleSystem snowfall in snowfalls)

@@ -8,7 +8,6 @@ using UnityEngine.UIElements;
 /// </summary>
 public class ControlsPage
 {
-    private const string ValueClassName = "setting__key";
     private const string WaitingClassName = "outline-button--selected";
 
     // The keyboard binding rebound for each action: its index in the action's bindings
@@ -48,7 +47,6 @@ public class ControlsPage
             var button = new SlantedButton { corners = Corners.TopLeft | Corners.BottomRight };
             button.AddToClassList("outline-button");
             button.AddToClassList("panel");
-            button.AddToClassList(ValueClassName);
             int index = i;
             button.clicked += () => Rebind(index);
             line.Add(button);

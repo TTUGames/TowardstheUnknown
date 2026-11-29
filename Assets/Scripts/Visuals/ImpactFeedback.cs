@@ -28,8 +28,10 @@ public class ImpactFeedback : MonoBehaviour
     [BoxGroup("Shake"), SerializeField, Tooltip("Trauma of a kill, when stronger than the lethal hit's")] private float killTrauma = 0.65f;
     [BoxGroup("Shake"), SerializeField] private float bossPhaseTrauma = 0.8f;
 
-    [BoxGroup("Hit weight"), SerializeField, Min(1), Tooltip("Health lost by a heavy hit: the shake and hit stop grow with the health lost up to it")] private float heavyHitHealth = 40;
-    [BoxGroup("Hit weight"), SerializeField, Min(0), Tooltip("Hits on the player weigh this much more: the player feels the hits taken")] private float playerHitWeight = 1.5f;
+    // The scale of the hits every feedback shares (HitWeight), in both editions: the health lost by a heavy hit, up to which
+    // the shake and the hit stop grow, and how much more the hits on the player weigh, so that the player feels the hits taken
+    private const float HeavyHitHealth = 40;
+    private const float PlayerHitWeight = 1.5f;
 
     [BoxGroup("Hit stop"), SerializeField, SuffixLabel("s"), Tooltip("Of a hit taking the least health, in real seconds: about two frames")] private float lightHitStop = 0.035f;
     [BoxGroup("Hit stop"), SerializeField, SuffixLabel("s"), Tooltip("Of a heavy hit")] private float heavyHitStop = 0.09f;
@@ -61,16 +63,8 @@ public class ImpactFeedback : MonoBehaviour
     /// <summary>A hit taking health, with its weight (0 to 1, see <see cref="HitWeight"/>)</summary>
     public static event System.Action<EntityStats, float> HitWeighed;
 
-    // The scale of the hits every feedback shares (HitWeight), from the rig's fields: read in Awake, which runs in both editions
-    private static float heavyHealth = 40, playerWeight = 1.5f;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
-    {
-        HitWeighed = null;
-        heavyHealth = 40;
-        playerWeight = 1.5f;
-    }
+    private static void ResetStatics() => HitWeighed = null;
 
     private float trauma;
     // The last hit's jolt: its direction in the camera parent's space, its distance and zoom, and its start in real time
@@ -92,8 +86,6 @@ public class ImpactFeedback : MonoBehaviour
 
     private void Awake()
     {
-        heavyHealth = heavyHitHealth;
-        playerWeight = playerHitWeight;
         startPosition = shakenCamera.localPosition;
         startRotation = shakenCamera.localRotation;
         seed = Random.value * 100;
@@ -141,14 +133,14 @@ public class ImpactFeedback : MonoBehaviour
     private void RaiseTrauma(float amount) => trauma = Mathf.Clamp01(Mathf.Max(trauma, amount));
 
     /// <summary>
-    /// How heavy a hit is, from 0 (the least health, or none) to 1 (<c>heavyHitHealth</c> or more, weighted on the player): the one
+    /// How heavy a hit is, from 0 (the least health, or none) to 1 (<c>HeavyHitHealth</c> or more, weighted on the player): the one
     /// scale of the hit stop, the shake, the hit animations and the enemies' flare, in both editions
     /// </summary>
     public static float HitWeight(EntityStats entity, int healthLost)
     {
         if (healthLost <= 0) return 0;
-        float weight = (healthLost - 1) / Mathf.Max(1, heavyHealth - 1);
-        if (entity != null && entity.type == EntityType.PLAYER) weight *= playerWeight;
+        float weight = (healthLost - 1) / (HeavyHitHealth - 1);
+        if (entity != null && entity.type == EntityType.PLAYER) weight *= PlayerHitWeight;
         return Mathf.Clamp01(weight);
     }
 

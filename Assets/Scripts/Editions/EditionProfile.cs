@@ -88,8 +88,6 @@ public class EditionProfile : ScriptableObject
     public float arrivalDuration = 0.6f;
     [BoxGroup("Camera"), Tooltip("Damage an entity deals itself (HitBuff, ExplosiveSacrifice) reads as a cost: a light shake, no hit stop, blood, hit spark, flinch nor muffled music, its number in the pale health color; otherwise a hit like any other, as the original")]
     public bool lightSelfDamage = true;
-    [BoxGroup("Camera"), Tooltip("A push stopped short by a wall or an entity jolts: a puff of dust and a small shake; otherwise it just stops, as the original's")]
-    public bool blockedPushShock = true;
     [BoxGroup("Camera"), Tooltip("The hits and kills shake the camera and jolt it along the hit (scaled by the screen shake setting)")]
     public bool impactShake = true;
     [BoxGroup("Camera"), Tooltip("The hits and kills freeze the time an instant")]

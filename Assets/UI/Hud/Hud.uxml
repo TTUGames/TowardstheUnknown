@@ -37,9 +37,15 @@
             <EnergyGauge />
         </SlantedPanel>
 
-        <SlantedButton name="Action" focusable="false" class="hud-panel hud-action panel caps" corners="BottomLeft, BottomRight" dots="TopLeft, TopRight" />
+        <SlantedButton name="Action" focusable="false" class="hud-panel hud-action panel caps" corners="BottomLeft, BottomRight" dots="TopLeft, TopRight">
+            <!-- The key ending the turn, written by Hud -->
+            <ui:Label name="ActionKey" class="key-cap key-hint" picking-mode="Ignore" />
+        </SlantedButton>
 
-        <SlantedPanel name="Timeline" class="hud-panel hud-timeline panel" corners="TopRight, BottomLeft" dots="TopLeft" />
+        <SlantedPanel name="Timeline" class="hud-panel hud-timeline panel" corners="TopRight, BottomLeft" dots="TopLeft">
+            <!-- The place and the room, while the player is alone in the timeline (TimelinePanel) -->
+            <ui:Label name="TimelineZone" class="hud-timeline__zone" picking-mode="Ignore" />
+        </SlantedPanel>
 
         <ui:VisualElement name="Skills" class="skills" picking-mode="Ignore" />
         <HudTooltip name="Tooltip" class="tooltip tooltip--skill panel fade-in" corners="All" picking-mode="Ignore" />
@@ -48,7 +54,7 @@
 
         <SlantedButton name="Bag" focusable="false" class="hud-bag panel caps" key="BagButton">
             <ui:VisualElement class="hud-bag__icon" picking-mode="Ignore" />
-            <ui:Label name="BagKey" class="hud-bag__key" picking-mode="Ignore" />
+            <ui:Label name="BagKey" class="key-cap hud-bag__key" picking-mode="Ignore" />
         </SlantedButton>
 
         <SlantedPanel name="Minimap" class="minimap panel" picking-mode="Ignore">
@@ -57,6 +63,13 @@
             </ui:VisualElement>
             <ui:VisualElement class="dot dot--left dot--bottom" />
         </SlantedPanel>
+
+        <!-- Under the room wipe: a zone's title and first sentence at its first entry (ZoneIntro), the first combat's hints (HudHints) -->
+        <SlantedPanel name="ZoneIntro" class="zone-intro panel" corners="TopLeft, BottomRight" picking-mode="Ignore">
+            <ui:Label name="ZoneIntroTitle" class="zone-intro__title caps" picking-mode="Ignore" />
+            <ui:Label name="ZoneIntroText" class="zone-intro__text" picking-mode="Ignore" />
+        </SlantedPanel>
+        <HintCard name="Hint" class="hint--hud" picking-mode="Ignore" />
 
         <SlantedWipe name="Fade" class="slanted-wipe stretch" />
     </ui:VisualElement>

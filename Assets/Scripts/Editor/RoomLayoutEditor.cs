@@ -42,6 +42,8 @@ public class RoomLayoutEditor : OdinEditor
     private GUIStyle cellLabel;
     private GUIStyle holeLabel;
     private string report;
+    // The rooms using the layout, found once (a search through every room prefab) and again after a bake or an import
+    private List<string> rooms;
 
     private RoomLayout Layout => (RoomLayout)target;
 
@@ -62,21 +64,48 @@ public class RoomLayoutEditor : OdinEditor
     }
 
     private void DrawRoomButtons() {
-        List<string> rooms = RoomLayoutBaker.RoomsUsing(Layout);
+        rooms ??= RoomLayoutBaker.RoomsUsing(Layout);
         SirenixEditorGUI.BeginBox();
         EditorGUILayout.LabelField(rooms.Count == 0 ? "No room uses this layout (set it on a Room)"
             : "Rooms: " + string.Join(", ", rooms.Select(System.IO.Path.GetFileNameWithoutExtension)), EditorStyles.wordWrappedMiniLabel);
         using (new EditorGUI.DisabledScope(rooms.Count == 0)) {
             EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button(new GUIContent("Bake terrain into the room", "Adds, removes and reconfigures the tiles of the cells whose terrain changed; the decor is left as it is")))
+            if (GUILayout.Button(new GUIContent("Bake terrain into the room", "Adds, removes and reconfigures the tiles of the cells whose terrain changed; the decor is left as it is"))) {
                 report = string.Join("\n", rooms.Select(path => RoomLayoutBaker.EditRoom(path, root => RoomLayoutBaker.Bake(root, Layout))));
+                rooms = null;
+            }
             if (GUILayout.Button(new GUIContent("Import from the room", "Reads the terrain and the exits back from the room's tiles (after editing them by hand); the deploy cells and the enemies are kept"))
-                && EditorUtility.DisplayDialog("Import the room", "Replace this layout's terrain and exits with the room's tiles?", "Import", "Cancel"))
+                && EditorUtility.DisplayDialog("Import the room", "Replace this layout's terrain and exits with the room's tiles?", "Import", "Cancel")) {
                 report = RoomLayoutBaker.EditRoom(rooms[0], root => RoomLayoutBaker.Import(root, Layout));
+                rooms = null;
+            }
             EditorGUILayout.EndHorizontal();
         }
         if (!string.IsNullOrEmpty(report)) EditorGUILayout.HelpBox(report, MessageType.Info);
         SirenixEditorGUI.EndBox();
+    }
+
+    // The tabs of the layouts and a + adding one; returns the tab selected
+    private int DrawLayoutTabs<T>(List<T> layouts, int selected, System.Func<T, string> label, System.Func<T> create, string undoName) {
+        EditorGUILayout.BeginHorizontal();
+        for (int i = 0; i < layouts.Count; i++)
+            if (GUILayout.Toggle(selected == i, label(layouts[i]), EditorStyles.miniButton)) selected = i;
+        if (GUILayout.Button("+", EditorStyles.miniButton, GUILayout.Width(22))) {
+            Record(undoName);
+            layouts.Add(create());
+            selected = layouts.Count - 1;
+        }
+        EditorGUILayout.EndHorizontal();
+        return Mathf.Clamp(selected, 0, Mathf.Max(0, layouts.Count - 1));
+    }
+
+    // Deletes the selected layout once confirmed; the last tab deleted, the one before it is shown
+    private int DrawDeleteLayout<T>(List<T> layouts, int selected, string name, string undoName) {
+        if (!GUILayout.Button("Delete", EditorStyles.miniButton, GUILayout.Width(50))
+            || !EditorUtility.DisplayDialog("Delete the layout", $"Delete {name}?", "Delete", "Cancel")) return selected;
+        Record(undoName);
+        layouts.RemoveAt(selected);
+        return Mathf.Clamp(selected, 0, Mathf.Max(0, layouts.Count - 1));
     }
 
     private void DrawBrushes() {
@@ -98,19 +127,8 @@ public class RoomLayoutEditor : OdinEditor
     private void DrawEnemyLayouts() {
         List<RoomLayout.EnemyLayout> layouts = Layout.enemyLayouts;
         SirenixEditorGUI.BeginBox();
-        EditorGUILayout.BeginHorizontal();
-        for (int i = 0; i < layouts.Count; i++) {
-            if (GUILayout.Toggle(enemyLayoutIndex == i, $"{layouts[i].name} · ★{layouts[i].difficulty}", EditorStyles.miniButton))
-                enemyLayoutIndex = i;
-        }
-        if (GUILayout.Button("+", EditorStyles.miniButton, GUILayout.Width(22))) {
-            Record("Add Enemy Layout");
-            layouts.Add(new RoomLayout.EnemyLayout { name = "Layout " + (layouts.Count + 1) });
-            enemyLayoutIndex = layouts.Count - 1;
-        }
-        EditorGUILayout.EndHorizontal();
-
-        enemyLayoutIndex = Mathf.Clamp(enemyLayoutIndex, 0, Mathf.Max(0, layouts.Count - 1));
+        enemyLayoutIndex = DrawLayoutTabs(layouts, enemyLayoutIndex, l => $"{l.name} · ★{l.difficulty}",
+            () => new RoomLayout.EnemyLayout { name = "Layout " + (layouts.Count + 1) }, "Add Enemy Layout");
         if (layouts.Count > 0) {
             RoomLayout.EnemyLayout layout = layouts[enemyLayoutIndex];
             EditorGUILayout.BeginHorizontal();
@@ -130,13 +148,7 @@ public class RoomLayoutEditor : OdinEditor
                 });
                 enemyLayoutIndex++;
             }
-            if (GUILayout.Button("Delete", EditorStyles.miniButton, GUILayout.Width(50))
-                && EditorUtility.DisplayDialog("Delete the layout", $"Delete {layout.name}?", "Delete", "Cancel")) {
-                Record("Delete Enemy Layout");
-                layouts.RemoveAt(enemyLayoutIndex);
-                //The last tab deleted, the one before it is shown
-                enemyLayoutIndex = Mathf.Clamp(enemyLayoutIndex, 0, Mathf.Max(0, layouts.Count - 1));
-            }
+            enemyLayoutIndex = DrawDeleteLayout(layouts, enemyLayoutIndex, layout.name, "Delete Enemy Layout");
             EditorGUILayout.EndHorizontal();
         }
 
@@ -149,17 +161,8 @@ public class RoomLayoutEditor : OdinEditor
     private void DrawTreasureLayouts() {
         List<RoomLayout.TreasureLayout> layouts = Layout.treasureLayouts;
         SirenixEditorGUI.BeginBox();
-        EditorGUILayout.BeginHorizontal();
-        for (int i = 0; i < layouts.Count; i++)
-            if (GUILayout.Toggle(treasureLayoutIndex == i, layouts[i].name, EditorStyles.miniButton)) treasureLayoutIndex = i;
-        if (GUILayout.Button("+", EditorStyles.miniButton, GUILayout.Width(22))) {
-            Record("Add Treasure Layout");
-            layouts.Add(new RoomLayout.TreasureLayout { name = "Treasures " + (layouts.Count + 1) });
-            treasureLayoutIndex = layouts.Count - 1;
-        }
-        EditorGUILayout.EndHorizontal();
-
-        treasureLayoutIndex = Mathf.Clamp(treasureLayoutIndex, 0, Mathf.Max(0, layouts.Count - 1));
+        treasureLayoutIndex = DrawLayoutTabs(layouts, treasureLayoutIndex, l => l.name,
+            () => new RoomLayout.TreasureLayout { name = "Treasures " + (layouts.Count + 1) }, "Add Treasure Layout");
         if (layouts.Count > 0) {
             RoomLayout.TreasureLayout layout = layouts[treasureLayoutIndex];
             EditorGUILayout.BeginHorizontal();
@@ -169,12 +172,7 @@ public class RoomLayoutEditor : OdinEditor
                 Record("Edit Treasure Layout");
                 layout.name = newName;
             }
-            if (GUILayout.Button("Delete", EditorStyles.miniButton, GUILayout.Width(50))
-                && EditorUtility.DisplayDialog("Delete the layout", $"Delete {layout.name}?", "Delete", "Cancel")) {
-                Record("Delete Treasure Layout");
-                layouts.RemoveAt(treasureLayoutIndex);
-                treasureLayoutIndex = Mathf.Clamp(treasureLayoutIndex, 0, Mathf.Max(0, layouts.Count - 1));
-            }
+            treasureLayoutIndex = DrawDeleteLayout(layouts, treasureLayoutIndex, layout.name, "Delete Treasure Layout");
             EditorGUILayout.EndHorizontal();
         }
         treasurePool = (ArtifactPool)EditorGUILayout.ObjectField("Pool", treasurePool, typeof(ArtifactPool), false);
@@ -325,7 +323,7 @@ public class RoomLayoutEditor : OdinEditor
             }
             if (layout.treasures.Count == 0) warnings.Add($"{layout.name} has no treasure");
         }
-        foreach (Direction direction in new[] { Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST })
+        foreach (Direction direction in DirectionConverter.All)
             if (Layout.exits.Count(e => e.direction == direction) > 1) warnings.Add($"More than one exit to the {direction}");
         foreach (string warning in warnings) EditorGUILayout.HelpBox(warning, MessageType.Warning);
     }

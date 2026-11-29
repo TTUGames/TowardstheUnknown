@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 /// A parallelogram bar showing health and armor over a dark track of the full health: the health just lost fades behind the bar, which flashes when hit,
 /// and the health an action would take blinks at the end of the bar. A filter animates the health and the armor lightly
 /// (UI/Filters/HealthBar.shader): a current and a sheen on the health, drifting stripes and a livelier sheen on the armor.
-/// An inherited <c>--ui-effects</c> of 0 (the Classic edition's style) leaves the filter out. The text is also written in
+/// A <c>--ui-effects</c> of 0 set on the bar itself (the Classic edition's style) leaves the filter out. The text is also written in
 /// three labels (health and armor, slash, maximum), hidden unless a style places them apart, as the original's. The armor
 /// is written only while there is some, unless <c>--zero-armor</c> is 1 (the Classic's "100 (0) / 100")
 /// </summary>
@@ -14,8 +14,6 @@ public partial class HealthBar : VisualElement
 {
     private const long FlashDuration = 120;
     private const long PreviewBlink = 350;
-    private const long EffectInterval = 33;
-    private static readonly CustomStyleProperty<float> effectsProperty = new("--ui-effects");
     private static readonly CustomStyleProperty<float> zeroArmorProperty = new("--zero-armor");
 
     private readonly SlantedPanel trail;
@@ -29,8 +27,7 @@ public partial class HealthBar : VisualElement
     private int health = -1;
     private int maxHealth = 1;
     private int previewed;
-    private IVisualElementScheduledItem blinking;
-    private bool effects = true;
+    private readonly ClassBeat blinking;
     private bool zeroArmor;
     private int armorShown, maxShown;
 
@@ -65,10 +62,10 @@ public partial class HealthBar : VisualElement
         foreach (VisualElement part in split.Children()) part.pickingMode = PickingMode.Ignore;
         Add(split);
         foreach (VisualElement child in Children()) child.pickingMode = PickingMode.Ignore;
-        // Redrawn about 30 times a second while shown
-        schedule.Execute(Animate).Every(EffectInterval);
+        blinking = new ClassBeat(this, dim => preview.EnableInClassList("health-bar__preview--dim", dim));
+        // Redrawn while shown (not the boss bar out of a boss fight)
+        FilterStyle.Run(this, Animate, fillFilter, shieldFilter);
         RegisterCallback<CustomStyleResolvedEvent>(_ => {
-            effects = !customStyle.TryGetValue(effectsProperty, out float value) || value > 0;
             bool zero = customStyle.TryGetValue(zeroArmorProperty, out float shown) && shown > 0;
             if (zero == zeroArmor) return;
             zeroArmor = zero;
@@ -79,14 +76,7 @@ public partial class HealthBar : VisualElement
     private void Animate()
     {
         FilterFunctionDefinition effect = GameAssets.Instance.healthBarEffect;
-        if (!effects)
-        {
-            fillFilter.Clear();
-            shieldFilter.Clear();
-            return;
-        }
-        // Paused while hidden (the boss bar out of a boss fight)
-        if (effect == null || !this.IsShown()) return;
+        if (effect == null) return;
         SetEffect(fill, fillFilter, effect, 0);
         SetEffect(shield, shieldFilter, effect, 1);
     }
@@ -128,19 +118,14 @@ public partial class HealthBar : VisualElement
     }
 
     /// <summary>
-    /// Blinks the health an action would take at the end of the bar, none if 0
+    /// Blinks the health an action would take at the end of the bar (still with the reduced animations), none if 0
     /// </summary>
     public void Preview(int healthLost)
     {
         previewed = healthLost;
         PlacePreview();
-        if (previewed > 0) blinking ??= schedule.Execute(() => preview.ToggleInClassList("health-bar__preview--dim")).Every(PreviewBlink);
-        else
-        {
-            blinking?.Pause();
-            blinking = null;
-            preview.RemoveFromClassList("health-bar__preview--dim");
-        }
+        if (previewed > 0) blinking.Start(PreviewBlink);
+        else blinking.Stop();
     }
 
     private void PlacePreview()

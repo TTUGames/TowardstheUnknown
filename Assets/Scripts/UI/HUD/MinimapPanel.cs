@@ -25,7 +25,7 @@ public class MinimapPanel
     private bool hidden;
     private Vector2Int? targetRoom;
     // Beats the targeted room, toggling its targeted--beat class
-    private IVisualElementScheduledItem beat;
+    private ClassBeat beat;
     private const long BeatMilliseconds = 420;
 
     public void Bind(VisualElement root)
@@ -69,18 +69,16 @@ public class MinimapPanel
         targetRoom = position;
         Refresh();
         if (root == null) return;
-        beat ??= root.schedule.Execute(Beat).Every(BeatMilliseconds);
-        if (position != null) beat.Resume();
-        else beat.Pause();
+        // The reduced animations keep the targeted room still, filled and grown
+        beat ??= new ClassBeat(root, Beat);
+        if (position != null) beat.Start(BeatMilliseconds);
+        else beat.Stop();
     }
 
-    private void Beat()
+    private void Beat(bool on)
     {
         if (rooms == null || targetRoom is not Vector2Int target) return;
-        VisualElement room = rooms[target.x, target.y];
-        // The reduced animations keep the targeted room still, filled and grown
-        if (GameSettings.ReducedMotion) room?.RemoveFromClassList("targeted--beat");
-        else room?.ToggleInClassList("targeted--beat");
+        rooms[target.x, target.y]?.EnableInClassList("targeted--beat", on);
     }
 
     private void SetMap(IReadOnlyList<IReadOnlyList<RoomInfo>> roomInfos)
@@ -90,9 +88,8 @@ public class MinimapPanel
         visited.Clear();
         targetRoom = null;
         // A suspended run's map starts with the rooms visited before it was saved
-        for (int x = 0; x < roomInfos.Count; x++)
-            for (int y = 0; y < roomInfos[x].Count; y++)
-                if (roomInfos[x][y] != null && roomInfos[x][y].IsAlreadyVisited()) Visit(new Vector2Int(x, y));
+        foreach ((Vector2Int position, RoomInfo room) in Map.All(roomInfos))
+            if (room.IsAlreadyVisited()) Visit(position);
         Build();
     }
 
@@ -118,9 +115,7 @@ public class MinimapPanel
     public void RevealAll()
     {
         if (roomInfos == null) return;
-        for (int x = 0; x < roomInfos.Count; x++)
-            for (int y = 0; y < roomInfos[x].Count; y++)
-                if (roomInfos[x][y] != null) revealed.Add(new Vector2Int(x, y));
+        foreach (var (position, _) in Map.All(roomInfos)) revealed.Add(position);
         Refresh();
     }
 
@@ -148,14 +143,12 @@ public class MinimapPanel
 
         Vector2Int mapSize = new Vector2Int(roomInfos.Count, roomInfos[0].Count);
         rooms = new VisualElement[mapSize.x, mapSize.y];
-        for (int x = 0; x < mapSize.x; x++)
-            for (int y = 0; y < mapSize.y; y++)
+        foreach ((Vector2Int cell, RoomInfo info) in Map.All(roomInfos))
             {
-                if (roomInfos[x][y] == null) continue;
                 var room = new VisualElement { pickingMode = PickingMode.Ignore };
                 room.AddToClassList("minimap-room");
-                room.AddToClassList("minimap-room--" + roomInfos[x][y].GetRoomType().ToString().ToLowerInvariant());
-                Vector2 position = DisplayPosition(new Vector2Int(x, y));
+                room.AddToClassList("minimap-room--" + info.GetRoomType().ToString().ToLowerInvariant());
+                Vector2 position = DisplayPosition(cell);
                 float size = Edition.Profile.minimapCentered ? RoomSize : OriginalRoomSize;
                 room.style.left = position.x - size / 2;
                 room.style.top = position.y - size / 2;
@@ -167,7 +160,7 @@ public class MinimapPanel
                 loot.AddToClassList("minimap-room__loot");
                 room.Add(loot);
                 grid.Add(room);
-                rooms[x, y] = room;
+                rooms[cell.x, cell.y] = room;
             }
         Refresh();
     }

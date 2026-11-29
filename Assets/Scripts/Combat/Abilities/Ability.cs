@@ -28,29 +28,21 @@ public abstract class Ability
     public TileSearch Range => range;
 
     /// <summary>
-    /// Whether the ability hits an area around the targeted tile, rather than the entity on it
+    /// The data asset the ability was made from
     /// </summary>
-    public bool IsAreaOfEffect => data.isAreaOfEffect;
-
-    public IEnumerable<GameObject> VFXPrefabs => data.VFXPrefabs;
-
-    /// <summary>
-    /// The kind of entity the ability hits
-    /// </summary>
-    public EntityType Target => data.target;
+    public AbilityData Data => data;
 
     public bool IsTargetable(TacticsMove entity) => entity != null && entity.Stats.type == data.target;
 
     /// <summary>
     /// Adds to <paramref name="into"/> the tiles of the range from <paramref name="casterTile"/> that its line of sight can't
-    /// reach: none for a range without one. Searches the range again: call it after reading <see cref="Range"/>
+    /// reach: none for a range without one. Reads <see cref="Range"/> as last searched: search it from that tile first
     /// </summary>
     public void GetOutOfSightTiles(Tile casterTile, List<Tile> into)
     {
         if (rangeInSightOrNot == null) return;
-        range.SearchFrom(casterTile);
         rangeInSightOrNot.SearchFrom(casterTile);
-        foreach (Tile tile in rangeInSightOrNot.GetTiles())
+        foreach (Tile tile in rangeInSightOrNot.Tiles)
             if (!range.Contains(tile)) into.Add(tile);
     }
 
@@ -82,7 +74,7 @@ public abstract class Ability
         if (data.isAreaOfEffect)
         {
             area.SearchFrom(targetedTile);
-            area.GetTiles(targetedTiles);
+            targetedTiles.AddRange(area.Tiles);
             return targetedTiles;
         }
         if (CanTarget(targetedTile)) targetedTiles.Add(targetedTile);
@@ -113,9 +105,8 @@ public abstract class Ability
             }
             else if (effect is DamageEffect damage && damage.on == EffectTarget.Target)
             {
-                // Same rounding as EntityStats.DamageTo
-                min += Mathf.CeilToInt(damage.minDamage * dealt * received);
-                max += Mathf.CeilToInt(damage.maxDamage * dealt * received);
+                min += EntityStats.Scale(damage.minDamage, dealt, received);
+                max += EntityStats.Scale(damage.maxDamage, dealt, received);
             }
         }
         return (min, max);
@@ -149,8 +140,7 @@ public abstract class Ability
         foreach (CombatEffect effect in data.castEffects)
         {
             if (effect is not DamageEffect damage) continue;
-            // Same rounding as EntityStats.DamageTo
-            int low = Mathf.CeilToInt(damage.minDamage * multiplier), high = Mathf.CeilToInt(damage.maxDamage * multiplier);
+            int low = EntityStats.Scale(damage.minDamage, multiplier), high = EntityStats.Scale(damage.maxDamage, multiplier);
             if (!damage.ignoreArmor)
             {
                 low = Mathf.Max(0, low - armor);
@@ -201,8 +191,7 @@ public abstract class Ability
         Tile casterTile = caster.Tile;
         if (casterTile != targetedTile)
         {
-            float rotation = -Vector3.SignedAngle(targetedTile.transform.position - casterTile.transform.position, Vector3.forward, Vector3.up);
-            Quaternion facing = Quaternion.Euler(0, rotation, 0);
+            Quaternion facing = Quaternion.Euler(0, Facing.Yaw(casterTile.transform.position, targetedTile.transform.position), 0);
             //A short pivot over the start of the windup, which it doesn't delay (EditionProfile.attackPivot); the original snapped
             float pivot = Edition.Profile.attackPivot;
             //A newer cast takes the caster's turn over: the pivot under way stops
@@ -233,7 +222,7 @@ public abstract class Ability<TData> : Ability where TData : AbilityData
     protected Ability(TData data) : base(data) { }
 
     /// <summary>
-    /// The data asset the ability was made from
+    /// The data asset, with its own type
     /// </summary>
-    public TData Data => (TData)data;
+    public new TData Data => (TData)data;
 }

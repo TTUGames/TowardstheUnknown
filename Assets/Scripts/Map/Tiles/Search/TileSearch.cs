@@ -75,19 +75,9 @@ public abstract class TileSearch
     }
 
     /// <summary>
-    /// Gets the tiles found by the TileSearch
+    /// The tiles found by the last search, in the order it found them: read them before the next search, or copy them
     /// </summary>
-    public List<Tile> GetTiles() {
-        return new List<Tile>(tiles.Keys);
-    }
-
-    /// <summary>
-    /// Fills the list with the tiles found, without allocating one
-    /// </summary>
-    public void GetTiles(List<Tile> into) {
-        into.Clear();
-        into.AddRange(tiles.Keys);
-    }
+    public IReadOnlyCollection<Tile> Tiles => tiles.Keys;
 
     /// <summary>
     /// Tells if the tile was found by the TileSearch

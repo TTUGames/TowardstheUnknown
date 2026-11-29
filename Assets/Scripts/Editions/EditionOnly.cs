@@ -26,8 +26,6 @@ public class EditionOnly : MonoBehaviour
         bool shown = current == edition;
         foreach (GameObject shownObject in objects)
             if (shownObject != null) shownObject.SetActive(shown);
-        foreach (Behaviour behaviour in behaviours)
-            if (behaviour != null) behaviour.enabled = shown;
         foreach (Renderer shownRenderer in renderers)
             if (shownRenderer != null) shownRenderer.enabled = shown;
         foreach (ParticleSystem system in particleSystems)
@@ -36,5 +34,8 @@ public class EditionOnly : MonoBehaviour
             if (!shown) system.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             else if (!system.isPlaying) system.Play(false);
         }
+        // Last: a behaviour turned back on has the final word on the systems played above (GardenWeather stops the snowfall)
+        foreach (Behaviour behaviour in behaviours)
+            if (behaviour != null) behaviour.enabled = shown;
     }
 }

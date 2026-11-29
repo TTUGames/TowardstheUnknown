@@ -9,7 +9,7 @@ using UnityEngine.UIElements.Experimental;
 /// running only inside it, and the icon laid on the shape's largest rectangle (whole, or covering it and cut by the shape, never stretched).
 /// Transparent cells cut the icon to the shape. Sized in cells of the unrotated shape, the y axis going up as in the grid.
 /// A filter (UI/Filters/ArtifactPiece.shader) animates it by its rarity, like the relics on the floor: redrawn about 30
-/// times a second while it is shown. Held in the hand, it shrinks a little, as if pressed; put down, it grows back to its
+/// times a second while it is shown (<see cref="FilterStyle.Run"/>). Held in the hand, it shrinks a little, as if pressed; put down, it grows back to its
 /// size, overshooting a little, or shakes in the accent color when it comes back from a place it didn't fit. Turned in
 /// the hand, it swings to its new orientation instead of snapping. The piece itself is placed and turned
 /// around its corner by the grid: the shrinking happens on an inner body, scaled around its center, and the swing on a
@@ -18,7 +18,6 @@ using UnityEngine.UIElements.Experimental;
 public class ArtifactPiece : VisualElement
 {
     private const float LineWidth = 2;
-    private const long UpdateInterval = 33;
     private const string HeldClass = "artifact-piece--held";
     private const string LandingClass = "artifact-piece--landing";
     private const string RefusedClass = "artifact-piece--refused";
@@ -27,15 +26,12 @@ public class ArtifactPiece : VisualElement
 
     // The outline's color, set by Inventory.uss (tinted while the piece is hovered)
     private static readonly CustomStyleProperty<Color> lineColorProperty = new("--piece-line-color");
-    // 0 (the Classic edition's style) leaves the rarity's animated filter out
-    private static readonly CustomStyleProperty<float> effectsProperty = new("--ui-effects");
     // 0 leaves the drawn surface and outline out: the Classic shows the original's sprite of the piece instead
     private static readonly CustomStyleProperty<float> drawnProperty = new("--piece-drawn");
     // The swing of a quarter turn (UssTime), easing out without overshooting
     private static readonly CustomStyleProperty<string> turnDurationProperty = new("--turn-duration");
     // The rarity's flash of a piece coming into a chest, fading out (UssTime)
     private static readonly CustomStyleProperty<string> flashDurationProperty = new("--flash-duration");
-    private bool effects = true;
     private bool drawn = true;
 
     private readonly List<List<Vector2>> outline;
@@ -130,7 +126,7 @@ public class ArtifactPiece : VisualElement
         // The seed keeps the pieces from sweeping together
         rarityAndSeed = (int)artifact.Data.rarity + 10 * Random.Range(0, 1000);
         aspect = (float)size.x / size.y;
-        schedule.Execute(Tick).Every(UpdateInterval);
+        FilterStyle.Run(this, Tick, filter);
     }
 
     /// <summary>
@@ -244,7 +240,6 @@ public class ArtifactPiece : VisualElement
     /// </summary>
     private void ReadStyle()
     {
-        effects = !customStyle.TryGetValue(effectsProperty, out float effectsValue) || effectsValue > 0;
         bool draw = !customStyle.TryGetValue(drawnProperty, out float drawnValue) || drawnValue > 0;
         if (draw != drawn)
         {
@@ -257,17 +252,11 @@ public class ArtifactPiece : VisualElement
     }
 
     /// <summary>
-    /// Advances the rarity's animation: a new filter with the time, which redraws the piece. Paused while detached or
-    /// hidden (the inventory closed): the time picks it up where it would have been
+    /// Advances the rarity's animation: a new filter with the time, which redraws the piece
     /// </summary>
     private void Tick()
     {
-        if (!effects)
-        {
-            filter.Clear();
-            return;
-        }
-        if (effect == null || !this.IsShown()) return;
+        if (effect == null) return;
         filter.Animate(effect, new FilterParameter(glow), new FilterParameter(rarityAndSeed), new FilterParameter(aspect));
     }
 }

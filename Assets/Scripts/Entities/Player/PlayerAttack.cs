@@ -119,10 +119,8 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
     private void Update()
     {
         if (!aiming || aimedTile == null || !Edition.Profile.aimFacing || ActionManager.IsBusy) return;
-        Vector3 towards = aimedTile.transform.position - transform.position;
-        towards.y = 0;
-        if (towards.sqrMagnitude < 0.25f) return;
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(towards), AimTurnSpeed * Time.deltaTime);
+        // Not towards its own tile
+        Facing.TurnTowards(transform, aimedTile.transform.position - transform.position, AimTurnSpeed * Time.deltaTime, 0.25f);
     }
 
     private void StopPreview()
@@ -155,7 +153,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
         if (IsCasting)
         {
             //An area keeps its tile, a single target is followed if it moves
-            TacticsMove target = currentArtifact.IsAreaOfEffect ? null : tile.GetEntity();
+            TacticsMove target = currentArtifact.Data.isAreaOfEffect ? null : tile.GetEntity();
             queuedCasts.Add(new QueuedCast(currentArtifact, tile, target));
             QueueChanged?.Invoke();
             return;
@@ -167,7 +165,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
     private void Cast(Artifact artifact, Tile tile)
     {
         // Recorded as it launches, a queued cast too: on the tile it ends up on
-        CommandLog.Record(new GameCommand { type = CommandType.Cast, artifact = System.Linq.Enumerable.ToList(inventory.Data.Artifacts).IndexOf(artifact),
+        CommandLog.Record(new GameCommand { type = CommandType.Cast, artifact = IndexOf(inventory.Data.Artifacts, artifact),
             cell = GameScene.Map.CurrentRoom.CellOf(tile) });
         if (holdSword != null)
         {
@@ -175,10 +173,12 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
             holdSword = null;
         }
         glow.Colorize(artifact.Data.playerColor);
-        if (artifact.Data.weapon != Weapon.None) glow.Charge(artifact.StrikeDelay);
+        // Read once: it plays the attack's clock out
+        float strikeDelay = artifact.Data.weapon != Weapon.None ? artifact.StrikeDelay : 0;
+        if (artifact.Data.weapon != Weapon.None) glow.Charge(strikeDelay);
         dissolving.Draw(artifact.Data.weapon);
         if ((artifact.Data.weapon == Weapon.Gun || artifact.Data.weapon == Weapon.Both) && tile != CurrentTile)
-            hold.Aim(tile, artifact.Data.gunInRightHand, artifact.StrikeDelay);
+            hold.Aim(tile, artifact.Data.gunInRightHand, strikeDelay);
         //A chained cast without the gun lowers the previous one's aim
         else hold.StopAim();
         artifact.Cast(playerStats, tile, HasQueuedCasts, chainedRecovery);
@@ -186,6 +186,13 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
     }
 
     private bool HasQueuedCasts() => queuedCasts.Count > 0;
+
+    private static int IndexOf(System.Collections.Generic.IReadOnlyList<Artifact> artifacts, Artifact artifact)
+    {
+        for (int i = 0; i < artifacts.Count; i++)
+            if (artifacts[i] == artifact) return i;
+        return -1;
+    }
 
     /// <summary>
     /// Launches the next queued cast still valid, refunding the others, else ends the chain
@@ -300,7 +307,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
 
         TileSearch range = currentArtifact.Range;
         range.SearchFrom(CurrentTile);
-        foreach (Tile tile in range.GetTiles()) tile.Selection = Tile.SelectionType.ATTACK;
+        foreach (Tile tile in range.Tiles) tile.Selection = Tile.SelectionType.ATTACK;
         //The tiles an obstacle hides from the player, in grey: it sees why it can't aim there
         if (Edition.Profile.outOfSightTiles)
         {
