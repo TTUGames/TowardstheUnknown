@@ -47,7 +47,7 @@ public class RiftVolumetricsFeature : ScriptableRendererFeature
     {
         if (pass == null) return;
         CameraType cameraType = renderingData.cameraData.cameraType;
-        // Not in the water's mirror camera: its reflection gets no air
+        // Only the game and the scene view (the water's mirror camera has its own renderer, without this feature)
         if (cameraType != CameraType.Game && cameraType != CameraType.SceneView) return;
         pass.Scale = settings.scale;
         renderer.EnqueuePass(pass);
