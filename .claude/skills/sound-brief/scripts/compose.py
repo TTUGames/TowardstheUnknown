@@ -26,10 +26,10 @@ os.makedirs(TMP, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 
 # The game's fonts (escaped for ffmpeg's filter syntax)
-FONTS = (REPO + '/Assets/TextMesh Pro/Resources/Fonts & Materials').replace(':', '\\:')
-DISPLAY = FONTS + '/Kallisto/Source/Kallisto Bold Italic.otf'
-BODY = FONTS + '/Bicyclette/Source/Bicyclette-Bold.ttf'
-BODY_REGULAR = FONTS + '/Bicyclette/Source/Bicyclette-Regular.ttf'
+FONTS = (REPO + '/Assets/UI/Fonts').replace(':', '\\:')
+DISPLAY = FONTS + '/Kallisto Bold Italic.otf'
+BODY = FONTS + '/Bicyclette-Bold.ttf'
+BODY_REGULAR = FONTS + '/Bicyclette-Regular.ttf'
 ACCENT = '0xE82A65'
 INFO = '0x5252EF'
 HEAD = 0.5      # seconds cut at the start (the sync click)

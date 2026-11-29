@@ -7,11 +7,13 @@
 
 .classic {
     /* The original's fonts: Kallisto Medium for the titles and buttons, Bicyclette for the texts */
-    --font-display: url("/Assets/TextMesh Pro/Resources/Fonts & Materials/Kallisto/Source/Kallisto Medium.otf");
-    --font-body: url("/Assets/TextMesh Pro/Resources/Fonts & Materials/Bicyclette/Source/Bicyclette.ttf");
+    --font-display: url("/Assets/UI/Fonts/Kallisto Medium.otf");
+    --font-body: url("/Assets/UI/Fonts/Bicyclette.ttf");
     /* The original's "Kallisto Bold SDF" texts. Its localized texts lost their serialized tags (<i>, <font-weight>):
        only the component's font and style flags showed */
-    --classic-font-bold: url("/Assets/TextMesh Pro/Resources/Fonts & Materials/Kallisto/Source/Kallisto Bold.otf");
+    --classic-font-bold: url("/Assets/UI/Fonts/Kallisto Bold.otf");
+    --classic-font-bold-italic: url("/Assets/UI/Fonts/Kallisto Bold Italic.otf");
+    --classic-font-light: url("/Assets/UI/Fonts/Bicyclette-Light.ttf");
     -unity-font-definition: var(--font-body);
 
     /* The original's hover lilac (also the hovered inventory piece); the accent stays the original's pink.
