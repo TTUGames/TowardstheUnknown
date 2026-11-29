@@ -35,4 +35,5 @@ Together about 25 to 30 % less GPU at 4K in the heaviest rooms (CombatRoom12 abo
 - **Snow Lit**: its shading costs next to nothing; its depth normals pass about 0.36 ms. Early-outs in the shader saved nothing.
 - **Water**: the reflection costs 0.07 to 0.21 ms; turning every part of the water shader off saved nothing measurable.
 - **The background decor's shadows**: about fifty decor renderers cast shadows per room (the board's tiles, which must, about eighty); turning them all off saved nothing.
+- **The silhouettes** (`OutlineFeature`): about 0.05 to 0.1 ms with three entities on screen, under the noise, measured on alpha 22 with them on and off in turn. Drawing them into one target in one pass instead of two (kept: less code) changed nothing measurable, so a stencil version without a target would not either.
 - **Draw calls and a smaller shadow atlas** (1024 instead of 2048): nothing.
