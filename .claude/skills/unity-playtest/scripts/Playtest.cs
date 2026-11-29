@@ -208,6 +208,40 @@ public static class Menus
 }
 
 /// <summary>
+/// The settings file (Prefs), which the editor reads once per launch and keeps across Play modes
+/// </summary>
+public static class Settings
+{
+    const BindingFlags Static = BindingFlags.NonPublic | BindingFlags.Static;
+
+    /// <summary>
+    /// Forgets the settings in memory: the next read loads the file again, as a new launch does. Call it out of Play mode,
+    /// after editing, replacing or deleting the file (the editor's is settings-editor.json in the persistent data folder)
+    /// </summary>
+    public static string Reload()
+    {
+        foreach (string name in new[] { "ints", "floats", "strings" })
+            ((IDictionary)typeof(Prefs).GetField(name, Static).GetValue(null)).Clear();
+        typeof(Prefs).GetField("loaded", Static).SetValue(null, false);
+        typeof(Prefs).GetField("dirty", Static).SetValue(null, false);
+        return "settings forgotten: read again from " + Application.persistentDataPath;
+    }
+
+    /// <summary>
+    /// Marks the hints as never seen (false) or all seen (true), in memory and in the file at the next save: a first-time
+    /// player's hints without touching the other settings
+    /// </summary>
+    public static string Hints(bool seen)
+    {
+        string[] ids = { "Deploy", "Turn", "EndTurn", "Chest" };
+        foreach (string id in ids)
+            if (seen) Prefs.SetInt(Prefs.HintPrefix + id, 1);
+            else Prefs.DeleteKey(Prefs.HintPrefix + id);
+        return string.Join(" ", ids.Select(id => id + "=" + (HintCard.IsSeen(id) ? "seen" : "new")));
+    }
+}
+
+/// <summary>
 /// The edition shown: Anniversary or Classic
 /// </summary>
 public static class Editions
