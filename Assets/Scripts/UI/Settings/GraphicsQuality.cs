@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
@@ -118,9 +119,8 @@ public static class GraphicsQuality
                     break;
                 case GameSetting.ShadowQuality:
                     bool high = value > 0;
-                    pipeline.shadowDistance = high ? authored.shadowDistance : Mathf.Min(authored.shadowDistance, LowShadowDistance);
+                    SetShadows(pipeline, high ? authored.shadowDistance : Mathf.Min(authored.shadowDistance, LowShadowDistance), high ? authored.cascades : 1);
                     pipeline.additionalLightsShadowmapResolution = high ? authored.additionalAtlas : Mathf.Min(authored.additionalAtlas, LowShadowAtlas);
-                    pipeline.shadowCascadeCount = high ? authored.cascades : 1;
                     Shader.SetKeyword(AirWithoutShadows, !high);
                     break;
             }
@@ -136,13 +136,28 @@ public static class GraphicsQuality
 #endif
         if (pipelines.TryGetValue(pipeline, out Authored authored)) return authored;
 #pragma warning disable CS0618
-        authored = new Authored { shadowDistance = pipeline.shadowDistance, additionalAtlas = pipeline.additionalLightsShadowmapResolution,
-            cascades = pipeline.shadowCascadeCount, renderScale = pipeline.renderScale, upscalingFilter = (int)pipeline.upscalingFilter };
+        ShadowsVolumeOverride shadows = Shadows(pipeline);
+        authored = new Authored { shadowDistance = shadows != null ? shadows.maxShadowDistance.value : 0, additionalAtlas = pipeline.additionalLightsShadowmapResolution,
+            cascades = shadows != null ? shadows.cascadeCount.value : 1, renderScale = pipeline.renderScale, upscalingFilter = (int)pipeline.upscalingFilter };
 #pragma warning restore CS0618
         pipelines[pipeline] = authored;
         foreach (ScriptableRendererFeature feature in Features(pipeline))
             features[feature] = (feature.isActive, feature is RiftVolumetricsFeature air ? air.Scale : 0);
         return authored;
+    }
+
+    // The pipeline's shadow distance and cascades: since Unity 7 an override of its own volume profile (URP ignores the
+    // asset's properties), which the volume manager reads again once told of the change
+    private static ShadowsVolumeOverride Shadows(UniversalRenderPipelineAsset pipeline) =>
+        pipeline.volumeProfile != null && pipeline.volumeProfile.TryGet(out ShadowsVolumeOverride shadows) ? shadows : null;
+
+    private static void SetShadows(UniversalRenderPipelineAsset pipeline, float distance, int cascades)
+    {
+        ShadowsVolumeOverride shadows = Shadows(pipeline);
+        if (shadows == null) return;
+        shadows.maxShadowDistance.value = distance;
+        shadows.cascadeCount.value = cascades;
+        VolumeManager.instance.OnVolumeProfileChanged(pipeline.volumeProfile);
     }
 
     private static IEnumerable<ScriptableRendererFeature> Features(UniversalRenderPipelineAsset pipeline)
@@ -161,9 +176,8 @@ public static class GraphicsQuality
         if (state != UnityEditor.PlayModeStateChange.ExitingPlayMode) return;
         foreach (var (pipeline, authored) in pipelines)
         {
-            pipeline.shadowDistance = authored.shadowDistance;
+            SetShadows(pipeline, authored.shadowDistance, authored.cascades);
             pipeline.additionalLightsShadowmapResolution = authored.additionalAtlas;
-            pipeline.shadowCascadeCount = authored.cascades;
             pipeline.renderScale = authored.renderScale;
 #pragma warning disable CS0618
             pipeline.upscalingFilter = (UpscalingFilterSelection)authored.upscalingFilter;

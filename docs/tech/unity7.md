@@ -18,6 +18,8 @@ Vendored code that broke under Unity 7 carries a patch marked `TTU:`, neutral in
 
 Since alpha 22 the built-in pipeline's surface shaders no longer parse (`#pragma surface`, `Parse error: syntax error, unexpected '}'`). The project has none left: delete those a new pack brings (they were magenta under URP anyway).
 
+Since alpha 20 URP reads the shadow distance and the main light's cascades from a `ShadowsVolumeOverride`, not from the pipeline asset, whose properties (`shadowDistance`, `shadowCascadeCount`) still compile but do nothing. Each pipeline has the override in its own volume profile (`UniversalRP-HighQuality_VolumeProfile`, 35 m, and `UniversalRP-HighQuality_Classic_VolumeProfile`, 50 m, two cascades each), which `GraphicsQuality` writes for the shadow quality. A player only creates the volume component types of `Rendering/DefaultVolumeProfile`: it holds a `ShadowsVolumeOverride` too (URP's defaults), without which a build would ignore both profiles and draw 50 m of shadows in one cascade.
+
 Hot Reload works in Unity 7 (its `UAL0010` warnings ask for static cleanup attributes, harmless). Wwise, Odin, the Addressables and the IL2CPP build needed nothing.
 
 ## Measured against Unity 6.6
