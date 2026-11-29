@@ -19,6 +19,7 @@ python3 room_diff.py --json out.json     # level art of each room: Anniversary-o
 python3 organize.py [--dry-run]          # file Assets/Art/Classic by the Anniversary's layout (after each restore or new pair)
 python3 build_skin.py [--check]          # write ClassicSkin.asset from ../pairs.json, then SkinGroup.cs fills the ClassicSkin Addressables group
 python3 coverage.py                      # the Anniversary's materials, clips and visual scripts without a Classic answer, and the broken EditionOnly / ClassicSkin references (exit 1)
+python3 coverage.py --broken             # those broken references only, in a fraction of a second (what the commit hook runs)
 ```
 
 ## Restoring

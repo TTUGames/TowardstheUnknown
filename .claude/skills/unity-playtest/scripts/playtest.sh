@@ -27,10 +27,9 @@ case "$1" in
     touch "$STAMP"
     python3 "$HERE/run.py" "$HERE/ReloadStyles.cs" ReloadStyles.Run "[\"$sheets\"]" ;;
   errors)
-    unity --json command console get --level error --tail 300 | python3 -c '
+    unity --json command console get --level error --tail 300 | python3 "$HERE/run.py" - | python3 -c '
 import json, sys
-d = json.load(sys.stdin)
-entries = (d["data"]["result"] if "data" in d else d)["entries"]
+entries = json.load(sys.stdin)["entries"]
 seen = {}
 for e in entries:
     if "WwiseUnity" in e["message"]: continue

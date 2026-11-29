@@ -2,6 +2,7 @@
 # Imports the new and changed files, recompiles the scripts in the open editor and prints the status and the errors.
 # Exit code: 0 compiled, 1 compilation failed, 2 editor not reachable.
 cd "$(git rev-parse --show-toplevel)" || exit 2
+run=.claude/skills/unity-playtest/scripts/run.py
 if ! unity --json command editor status >/dev/null 2>&1; then
   echo "The Unity editor is not reachable: open the project in Unity (com.unity.pipeline listens on port 7800)." >&2
   exit 2
@@ -16,13 +17,10 @@ fi
 unity command script recompile >/dev/null 2>&1
 sleep 3
 for _ in $(seq 1 150); do
-  status=$(unity --json command script recompile_status 2>/dev/null | python3 -c '
+  status=$(unity --json command script recompile_status 2>/dev/null | python3 "$run" - 2>/dev/null | python3 -c '
 import json, sys
 try:
     result = json.load(sys.stdin)
-    # The CLI before 1.0 wrapped the result in data.result; com.unity.pipeline before 0.8 returned it as a JSON string
-    if "data" in result: result = result["data"]["result"]
-    if isinstance(result, str): result = json.loads(result)
 except Exception:
     sys.exit(0)
 if result.get("status") in ("completed", "up_to_date"):
@@ -35,13 +33,6 @@ done
 echo "${status:-timed out waiting for the compilation}"
 # recompile_status can report a failure without its errors (vendored assemblies, an alpha): read them from the console then
 if [ "$status" = "completed FAILED" ] || [ "$status" = "up_to_date FAILED" ]; then
-  unity --json command script eval --code 'var t = System.Type.GetType("UnityEditor.LogEntries,UnityEditor"); var et = System.Type.GetType("UnityEditor.LogEntry,UnityEditor"); var e = System.Activator.CreateInstance(et); var seen = new System.Collections.Generic.HashSet<string>(); var sb = new System.Text.StringBuilder(); int n = (int)t.GetMethod("StartGettingEntries").Invoke(null, null); for (int i = 0; i < n; i++) { t.GetMethod("GetEntryInternal").Invoke(null, new object[] { i, e }); var line = ((string)et.GetField("message").GetValue(e)).Split((char)10)[0]; if (line.Contains(": error CS") && seen.Add(line)) sb.Append(line).Append((char)10); } t.GetMethod("EndGettingEntries").Invoke(null, null); return sb.ToString();' 2>/dev/null | python3 -c '
-import json, sys
-try:
-    result = json.load(sys.stdin)["data"]["result"]
-except Exception:
-    sys.exit(0)
-print(str(result).strip())
-'
+  unity --json command script eval --code 'var t = System.Type.GetType("UnityEditor.LogEntries,UnityEditor"); var et = System.Type.GetType("UnityEditor.LogEntry,UnityEditor"); var e = System.Activator.CreateInstance(et); var seen = new System.Collections.Generic.HashSet<string>(); var sb = new System.Text.StringBuilder(); int n = (int)t.GetMethod("StartGettingEntries").Invoke(null, null); for (int i = 0; i < n; i++) { t.GetMethod("GetEntryInternal").Invoke(null, new object[] { i, e }); var line = ((string)et.GetField("message").GetValue(e)).Split((char)10)[0]; if (line.Contains(": error CS") && seen.Add(line)) sb.Append(line).Append((char)10); } t.GetMethod("EndGettingEntries").Invoke(null, null); return sb.ToString();' 2>/dev/null | python3 "$run" -
 fi
 if unity --json command console status 2>/dev/null | grep -Eq '"compilationFailed": ?true'; then exit 1; fi

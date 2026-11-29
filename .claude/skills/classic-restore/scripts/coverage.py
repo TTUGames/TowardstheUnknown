@@ -1,6 +1,7 @@
 """Checks that the Anniversary's visuals say what they become in the Classic edition (docs/features/editions.md).
 
-    python3 coverage.py
+    python3 coverage.py            the three lists below, then the broken edition references
+    python3 coverage.py --broken   the broken edition references only (the commit hook: a fraction of a second)
 
 Lists:
 - the materials used by the prefabs (rooms, entities, environment, VFX) that the Classic would show with their Anniversary
@@ -73,8 +74,9 @@ def same_clip(main_path, dev_path):
         return strip(f.read()) == strip(git('show', f'main:{main_path}', binary=True))
 
 
-def main():
-    main_idx, dev_idx = main_index(), dev_index()
+def unpaired(dev_idx, script_guid, edition_only):
+    """The materials, clips and visual scripts the Classic would show as the Anniversary's"""
+    main_idx = main_index()
     pairs = json.load(open(os.path.join(SKILL, 'pairs.json'), encoding='utf-8'))
     paired = {a.partition('#')[0] for a, _ in pairs['materials']}
     used = {}
@@ -128,8 +130,6 @@ def main():
 
     print('New visual scripts not turned off by an EditionOnly:')
     only = set()
-    script_guid = {p: g for g, p in dev_idx.items() if p.startswith('Assets/Scripts/')}
-    edition_only = script_guid.get('Assets/Scripts/Editions/EditionOnly.cs')
     for guid, path in dev_idx.items():
         if not path.endswith(('.prefab', '.unity')):
             continue
@@ -150,6 +150,13 @@ def main():
             continue
         print(f'  {path}')
 
+
+def main():
+    dev_idx = dev_index()
+    script_guid = {p: g for g, p in dev_idx.items() if p.startswith('Assets/Scripts/')}
+    edition_only = script_guid.get('Assets/Scripts/Editions/EditionOnly.cs')
+    if '--broken' not in sys.argv:
+        unpaired(dev_idx, script_guid, edition_only)
     # A lost reference fails silently at runtime (EditionOnly and ClassicSkin skip it): the Anniversary's look comes back
     print('Broken edition references:')
     broken = 0

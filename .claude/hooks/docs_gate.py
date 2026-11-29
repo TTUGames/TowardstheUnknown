@@ -18,12 +18,13 @@ if not re.search(r'(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*git\s+(?:-C\s+\S+\s+)?commit(?!
 root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip()
 # A lost EditionOnly or ClassicSkin entry shows the Anniversary's look in the Classic without any error: never committed
 coverage = os.path.join(root, '.claude', 'skills', 'classic-restore', 'scripts', 'coverage.py')
-# Only an asset change can lose one (about 10 s): a commit of docs or tools skips it
+# Only an asset change can lose one: a commit of docs or tools skips it
+# A command staging files itself (git add ... && git commit, commit -a) is judged on the working tree against HEAD
 stages = re.search(r'\bgit\s+add\b|\bcommit\b[^&|;]*\s-(a|am|[a-z]*a[a-z]*)\b', command)
-changed = subprocess.run(['git', 'diff', '--name-only'] + ([] if stages else ['--cached']), cwd=root, capture_output=True, text=True).stdout.split()
+changed = subprocess.run(['git', 'diff', '--name-only'] + (['HEAD'] if stages else ['--cached']), cwd=root, capture_output=True, text=True).stdout.splitlines()
 if stages:
-    changed += subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=root, capture_output=True, text=True).stdout.split()
-editions = subprocess.CompletedProcess([], 0, '', '') if not any(path.startswith('Assets/') for path in changed) else subprocess.run([sys.executable, coverage], cwd=os.path.dirname(coverage), capture_output=True, text=True, encoding='utf-8')
+    changed += subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=root, capture_output=True, text=True).stdout.splitlines()
+editions = subprocess.CompletedProcess([], 0, '', '') if not any(path.startswith('Assets/') for path in changed) else subprocess.run([sys.executable, coverage, '--broken'], cwd=os.path.dirname(coverage), capture_output=True, text=True, encoding='utf-8')
 if editions.returncode != 0:
     print(editions.stdout[editions.stdout.find('Broken edition references:'):]
           + '\nFix them before committing (docs/features/editions.md).', file=sys.stderr)
@@ -31,8 +32,7 @@ if editions.returncode != 0:
 if 'DOCS_REVIEWED=1' in command:
     sys.exit(0)
 check = os.path.join(root, '.claude', 'skills', 'docs-sync', 'scripts', 'doc_check.py')
-# A command staging files itself (git add ... && git commit, commit -a) is judged on the working tree
-mode = 'impacted' if re.search(r'\bgit\s+add\b|\bcommit\b[^&|;]*\s-(a|am|[a-z]*a[a-z]*)\b', command) else 'staged'
+mode = 'impacted' if stages else 'staged'
 result = subprocess.run([sys.executable, check, mode], cwd=root, capture_output=True, text=True, encoding='utf-8')
 if result.returncode == 0:
     sys.exit(0)
