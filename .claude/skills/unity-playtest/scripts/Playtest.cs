@@ -34,10 +34,7 @@ public static class Probe
     }
 
     /// <summary>
-    /// The player's tile, mode and the tiles shown on the board
-    /// </summary>
-    /// <summary>
-    /// The combat readability layer: the grid (shown, fade, tiles) and each entity's ring (shown, fade, turn, hover, target)
+    /// The combat readability layer: the grid (shown, fade, tiles) and each entity's ring (<see cref="Rings"/>)
     /// </summary>
     public static string Overlays()
     {
@@ -51,15 +48,24 @@ public static class Probe
             gridState = $"shown={typeof(CombatGrid).GetField("shown", Private).GetValue(grid)} fade={(float)typeof(CombatGrid).GetField("fade", Private).GetValue(grid):0.00} " +
                 $"rendered={renderer.enabled} tiles={tiles}";
         }
-        FieldInfo current = typeof(EntityRing).GetField("current", Private);
-        FieldInfo ringRenderer = typeof(EntityRing).GetField("ringRenderer", Private);
-        string rings = string.Join(" | ", Object.FindObjectsByType<EntityRing>(FindObjectsInactive.Exclude).Select(r => {
-            float[] v = (float[])current.GetValue(r);
-            return $"{r.name}: rendered={((MeshRenderer)ringRenderer.GetValue(r)).enabled} fade={v[0]:0.00} active={v[1]:0.00} hover={v[2]:0.00} targeted={v[3]:0.00}";
-        }));
-        return $"grid: {gridState} || rings: {rings}";
+        return $"grid: {gridState} || rings: {Rings()}";
     }
 
+    // Each entity's ring: whether it renders, its fade, and its turn (active), hover and target states as aimed, with their
+    // current value
+    static string Rings()
+    {
+        FieldInfo target = typeof(EntityRing).GetField("target", Private), current = typeof(EntityRing).GetField("current", Private);
+        FieldInfo ringRenderer = typeof(EntityRing).GetField("ringRenderer", Private);
+        return string.Join(" | ", Object.FindObjectsByType<EntityRing>(FindObjectsInactive.Exclude).Select(r => {
+            float[] t = (float[])target.GetValue(r), c = (float[])current.GetValue(r);
+            return $"{r.name}: rendered={((MeshRenderer)ringRenderer.GetValue(r)).enabled} fade={c[0]:0.00} active={t[1]:0}({c[1]:0.00}) hover={t[2]:0}({c[2]:0.00}) target={t[3]:0}({c[3]:0.00})";
+        }));
+    }
+
+    /// <summary>
+    /// The player's tile, mode and the tiles shown on the board
+    /// </summary>
     public static string Player()
     {
         PlayerTurn player = GameScene.Player;
@@ -67,35 +73,6 @@ public static class Probe
             .Select(g => g.Key + "=" + g.Count());
         return $"tile={Pointer.Describe(player.GetComponent<TacticsMove>().CurrentTile)} attacking={player.IsAttacking} energy={player.Stats.CurrentEnergy} " +
             $"statuses=[{string.Join(",", player.Stats.StatusEffects.Select(s => s.Data.name + ":" + s.Duration))}] shown=[{string.Join(",", shown)}]";
-    }
-
-    /// <summary>
-    /// Each FootIK: the animation playing, the pelvis offset, and per foot its IK weight, then the heights above the ground
-    /// under it (raycast on Terrain) of its sole (ankle minus the avatar's feet bottom height) and toes after the IK. A planted
-    /// foot's sole should read about minus the sink
-    /// </summary>
-    public static string Feet()
-    {
-        int terrain = 1 << LayerMask.NameToLayer("Terrain");
-        string Height(Vector3 point)
-        {
-            return Physics.Raycast(point + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 2, terrain)
-                ? (point.y - hit.point.y).ToString("+0.000;-0.000") : "no ground";
-        }
-        return string.Join("\n", Object.FindObjectsByType<FootIK>(FindObjectsInactive.Exclude).Where(ik => ik.enabled).Select(ik => {
-            Animator a = ik.GetComponent<Animator>();
-            float scale = ik.transform.lossyScale.y;
-            string Describe(string side, FootIK.Foot foot, HumanBodyBones ankle, HumanBodyBones toes, float bottom)
-            {
-                Transform ankleBone = a.GetBoneTransform(ankle), toesBone = a.GetBoneTransform(toes);
-                return $"{side}: weight={foot.weight:0.00} sole={Height(ankleBone.position - Vector3.up * bottom * scale)} toes={(toesBone != null ? Height(toesBone.position) : "none")}";
-            }
-            int layer = a.GetLayerWeight(2) > 0 ? 2 : a.GetLayerWeight(1) > 0 ? 1 : 0;
-            AnimatorClipInfo[] clips = a.GetCurrentAnimatorClipInfo(layer);
-            return $"{ik.name}: clip={(clips.Length > 0 ? clips[0].clip.name : "none")} pelvis={ik.PelvisOffset:+0.000;-0.000} | " +
-                Describe("left", ik.Left, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, a.leftFeetBottomHeight) + " | " +
-                Describe("right", ik.Right, HumanBodyBones.RightFoot, HumanBodyBones.RightToes, a.rightFeetBottomHeight);
-        }));
     }
 
     /// <summary>
@@ -110,15 +87,10 @@ public static class Probe
         string infoState = info.ClassListContains("shown") ? "shown " + root.Q<Label>("EntityName").text : "hidden";
         var previews = root.Query<Label>(className: "damage-preview").ToList()
             .Where(l => l.style.display == DisplayStyle.Flex).Select(l => l.text.Replace('\n', ' '));
-        FieldInfo target = typeof(EntityRing).GetField("target", Private);
-        string rings = string.Join(" ", Object.FindObjectsByType<EntityRing>(FindObjectsInactive.Exclude).Select(r => {
-            float[] t = (float[])target.GetValue(r);
-            return $"{r.name}:hover={t[2]:0} target={t[3]:0}";
-        }));
         return $"tile={Pointer.Describe(BoardPointer.HoveredTile)} entity={(BoardPointer.HoveredEntity != null ? BoardPointer.HoveredEntity.name : "none")} " +
             $"attacking={GameScene.Player.IsAttacking} targetTiles={tiles.Count(t => t.IsTarget)} threatTiles={tiles.Count(t => t.IsThreat)} " +
             $"attackTiles={tiles.Count(t => t.Selection == Tile.SelectionType.ATTACK)} info={infoState} previews=[{string.Join(",", previews)}] " +
-            $"outlined=[{string.Join(",", EntityOutline.Shown.Select(o => o.name))}] rings: {rings}";
+            $"outlined=[{string.Join(",", EntityOutline.Shown.Select(o => o.name))}] rings: {Rings()}";
     }
 }
 
@@ -181,9 +153,7 @@ public static class Keys
     public static string Hold(string key, bool down)
     {
         Key k = (Key)System.Enum.Parse(typeof(Key), key, true);
-        // The map hosts the write in the game; the menus' scenes have none, but a UIDocument
-        MonoBehaviour host = GameScene.Map != null ? GameScene.Map : Object.FindAnyObjectByType<UIDocument>();
-        host.StartCoroutine(WriteNextFrame(k, down));
+        Pointer.Host.StartCoroutine(WriteNextFrame(k, down));
         return (down ? "holding " : "released ") + k;
     }
 
@@ -214,7 +184,7 @@ public static class Menus
     }
 
     /// <summary>
-    /// Opens the pause menu on its options, at a page (0 Game, 1 Video, 2 Audio)
+    /// Opens the pause menu on its options, at a page (0 Game, 1 Video, 2 Quality, 3 Audio, 4 Controls)
     /// </summary>
     public static string Options(int page)
     {
@@ -349,52 +319,18 @@ public static class Combat
     }
 
     /// <summary>
-    /// Casts artifact n like <c>Cast</c> and logs, as "[timeline] +seconds event", the damage, deaths, removed entities and the end of the queue.
-    /// Read them with <c>unity command console get --level log</c> after the actions played
-    /// </summary>
-    public static string CastTimed(int index)
-    {
-        float start = Time.time;
-        void Log(string message) => Debug.Log($"[timeline] +{Time.time - start:0.00}s {message}");
-        System.Action<EntityStats, int, int> onDamage = (entity, amount, healthLost) => Log($"damage {amount} (health lost {healthLost}) on {entity.name}");
-        System.Action<EntityStats> onDied = entity => Log($"died {entity.name}");
-        GameEvents.DamageTaken += onDamage;
-        GameEvents.EntityDied += onDied;
-        List<GameObject> enemies = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude).Select(e => e.gameObject).ToList();
-        string result = Cast(index);
-        ActionManager.Run(Watch());
-        return result;
-
-        System.Collections.IEnumerator Watch()
-        {
-            bool queueEnded = false;
-            while (Time.time - start < 10)
-            {
-                for (int i = enemies.Count - 1; i >= 0; i--)
-                    if (enemies[i] == null) { Log("removed an enemy"); enemies.RemoveAt(i); }
-                if (!queueEnded && !ActionManager.IsBusy) { Log("queue free"); queueEnded = true; }
-                yield return null;
-            }
-            GameEvents.DamageTaken -= onDamage;
-            GameEvents.EntityDied -= onDied;
-        }
-    }
-
-    /// <summary>
     /// Replaces the player's artifacts with the named ones (asset names of Data/Artifacts, comma-separated: "Push,Rush"), in order
     /// </summary>
-    public static string Give(string names)
+    public static string Give(string names) => TryGive(names) ? Artifacts() : "unknown artifact in " + names;
+
+    // The artifacts come from the player's catalog (InventoryManager.Create), which holds every ArtifactData by asset name
+    internal static bool TryGive(string names)
     {
-#if UNITY_EDITOR
-        var datas = names.Split(',').Select(n => n.Trim()).Select(n => UnityEditor.AssetDatabase.FindAssets($"t:ArtifactData {n}")
-            .Select(UnityEditor.AssetDatabase.GUIDToAssetPath).Select(UnityEditor.AssetDatabase.LoadAssetAtPath<ArtifactData>)
-            .FirstOrDefault(a => a != null && a.name == n)).ToList();
-        if (datas.Any(d => d == null)) return "unknown artifact in " + names;
-        GameScene.Player.Inventory.Data.Replace(datas.Select(d => d.CreateArtifact()));
-        return Artifacts();
-#else
-        return "editor only";
-#endif
+        InventoryManager inventory = GameScene.Player.Inventory;
+        List<Artifact> artifacts = names.Split(',').Select(n => inventory.Create(n.Trim())).ToList();
+        if (artifacts.Any(a => a == null)) return false;
+        inventory.Data.Replace(artifacts);
+        return true;
     }
 
     /// <summary>
@@ -403,8 +339,7 @@ public static class Combat
     public static string Place(string id, int x, int z)
     {
         EntityStats entity = Object.FindObjectsByType<EntityStats>(FindObjectsInactive.Exclude).FirstOrDefault(e => e.name.StartsWith(id));
-        Tile tile = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude)
-            .FirstOrDefault(t => Pointer.Describe(t) == $"({x},{z})");
+        Tile tile = Pointer.TileAt(x, z);
         if (entity == null || tile == null) return $"no {(entity == null ? "entity " + id : $"tile ({x},{z})")}";
         TacticsMove move = entity.GetComponent<TacticsMove>();
         if (move == null) return entity.name + " has no TacticsMove";
@@ -420,8 +355,7 @@ public static class Combat
     public static string Clone(string id, int x, int z)
     {
         EnemyStats source = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude).FirstOrDefault(e => e.name.StartsWith(id));
-        Tile tile = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude)
-            .FirstOrDefault(t => Pointer.Describe(t) == $"({x},{z})");
+        Tile tile = Pointer.TileAt(x, z);
         if (source == null || tile == null) return $"no {(source == null ? "enemy " + id : $"tile ({x},{z})")}";
         if (!tile.isWalkable || tile.GetEntity() != null) return $"tile ({x},{z}) is {(tile.isWalkable ? "taken" : "not walkable")}";
         GameObject copy = Object.Instantiate(source.gameObject, source.transform.parent);
@@ -483,7 +417,7 @@ public static class Combat
 /// </summary>
 public static class Pointer
 {
-    static void Raise(string eventName, Tile tile)
+    internal static void Raise(string eventName, Tile tile)
     {
         var field = typeof(BoardPointer).GetField(eventName, BindingFlags.NonPublic | BindingFlags.Static);
         (field.GetValue(null) as System.Action<Tile>)?.Invoke(tile);
@@ -491,23 +425,57 @@ public static class Pointer
 
     public static string Describe(Tile tile) => tile == null ? "none" : $"({tile.transform.position.x:0},{tile.transform.position.z:0})";
 
+    // The tile at (x, z), as Describe prints it
+    internal static Tile TileAt(int x, int z) =>
+        Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude).FirstOrDefault(t => Describe(t) == $"({x},{z})");
+
+    // The tiles of a selection, the nearest to the player first
+    internal static List<Tile> Tiles(Tile.SelectionType type)
+    {
+        Vector3 player = GameScene.Player.transform.position;
+        return Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude).Where(t => t.Selection == type)
+            .OrderBy(t => Vector3.Distance(t.transform.position, player)).ToList();
+    }
+
+    // The center of a tile's top
+    internal static Vector3 TileTop(Tile tile)
+    {
+        Vector3 top = tile.transform.position;
+        top.y = tile.GetComponent<Collider>().bounds.max.y;
+        return top;
+    }
+
+    internal static Vector2 TileScreen(Tile tile) => Camera.main.WorldToScreenPoint(TileTop(tile));
+
+    // An exit of the current room by its direction (NORTH, EAST, SOUTH, WEST), or any of them ("ANY")
+    internal static TransitionTile Exit(string direction) =>
+        Object.FindObjectsByType<TransitionTile>(FindObjectsInactive.Exclude).FirstOrDefault(e => direction == "ANY" || e.direction.ToString() == direction);
+
     internal static VisualElement HudRoot() =>
         ((UIDocument)typeof(Hud).GetField("document", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(GameScene.UI.Hud)).rootVisualElement;
+
+    // The elements under a root matching a query: an element name, ".class" or a type name such as "HealthBar"
+    internal static List<VisualElement> Find(VisualElement root, string query) =>
+        query.StartsWith(".") ? root.Query(className: query.Substring(1)).ToList()
+            : root.Query().Where(e => e.name == query || e.GetType().Name == query).ToList();
 
     // The mouse is written on the game's next frame, as if the real mouse moved there: the game and the UI Toolkit panels
     // (pointer enter and leave) see it on that frame. The probes run in the editor's input update, where
     // GameInput.PointerPosition doesn't read the game's mouse, and events queued from there land in the editor's buffer
-    // while the Game view is unfocused: the state changes from a coroutine of the map, in the Dynamic update (as Studio.cs)
+    // while the Game view is unfocused: the state changes from a coroutine of the map, in the Dynamic update
     static void MoveMouse(Vector2 screen) => Write(screen, ButtonDown);
 
-    // The last position and button the probes gave the mouse, kept across the probes' assemblies (shared with Studio.cs)
-    static Vector2 CursorPosition
+    // The map runs the probes' coroutines in the game; a UI document in the menus' scenes, which have no map
+    internal static MonoBehaviour Host => GameScene.Map != null ? GameScene.Map : Object.FindAnyObjectByType<UIDocument>();
+
+    // The last position and button the probes gave the mouse, kept across the probes' assemblies
+    internal static Vector2 CursorPosition
     {
         get => System.AppDomain.CurrentDomain.GetData("ttu.cursor") is Vector2 v ? v : new Vector2(Screen.width / 2f, Screen.height / 2f);
         set => System.AppDomain.CurrentDomain.SetData("ttu.cursor", value);
     }
 
-    static bool ButtonDown
+    internal static bool ButtonDown
     {
         get => System.AppDomain.CurrentDomain.GetData("ttu.button") is bool b && b;
         set => System.AppDomain.CurrentDomain.SetData("ttu.button", value);
@@ -520,19 +488,31 @@ public static class Pointer
         set => System.AppDomain.CurrentDomain.SetData("ttu.rbutton", value);
     }
 
-    // The whole mouse state (the buttons are bits, which a single control can't change)
+    // From a probe (the editor's update): the mouse state is written on the game's next frame
     static void Write(Vector2 screen, bool down)
     {
         CursorPosition = screen;
         ButtonDown = down;
-        // The map runs the coroutine in the game; a UI document in the main menu, which has no map
-        MonoBehaviour host = GameScene.Map != null ? GameScene.Map : Object.FindAnyObjectByType<UIDocument>();
-        host.StartCoroutine(WriteNextFrame(screen, down, RightDown));
+        Host.StartCoroutine(WriteNextFrame(screen, down, RightDown));
     }
 
     static IEnumerator WriteNextFrame(Vector2 screen, bool down, bool right)
     {
         yield return null;
+        Change(screen, down, right);
+    }
+
+    // From a coroutine of the game (Studio's mouse steps), already on one of its frames: the mouse state is written at once
+    internal static void WriteNow(Vector2 screen, bool down)
+    {
+        CursorPosition = screen;
+        ButtonDown = down;
+        Change(screen, down, RightDown);
+    }
+
+    // The whole mouse state (the buttons are bits, which a single control can't change)
+    static void Change(Vector2 screen, bool down, bool right)
+    {
         var state = new MouseState { position = screen };
         if (down) state = state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left);
         if (right) state = state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right);
@@ -559,11 +539,9 @@ public static class Pointer
     /// </summary>
     public static string HoverTile(int x, int z)
     {
-        Tile tile = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude)
-            .FirstOrDefault(t => Describe(t) == $"({x},{z})");
+        Tile tile = TileAt(x, z);
         if (tile == null) return "no tile " + x + "," + z;
-        Vector3 top = tile.transform.position; top.y = tile.GetComponent<Collider>().bounds.max.y;
-        MoveMouse(Camera.main.WorldToScreenPoint(top));
+        MoveMouse(TileScreen(tile));
         return "mouse on tile " + Describe(tile);
     }
 
@@ -585,11 +563,10 @@ public static class Pointer
     /// </summary>
     public static string HoverExit(string direction)
     {
-        var exit = Object.FindObjectsByType<TransitionTile>(FindObjectsInactive.Exclude).FirstOrDefault(e => direction == "ANY" || e.direction.ToString() == direction);
+        TransitionTile exit = Exit(direction);
         if (exit == null) return "no exit " + direction;
         Tile tile = exit.GetComponent<Tile>();
-        Vector3 top = tile.transform.position; top.y = tile.GetComponent<Collider>().bounds.max.y;
-        MoveMouse(Camera.main.WorldToScreenPoint(top));
+        MoveMouse(TileScreen(tile));
         return $"mouse on exit {exit.direction} {Describe(tile)}";
     }
 
@@ -607,7 +584,7 @@ public static class Pointer
     /// <summary>
     /// Moves the mouse over the nth HUD element matching <paramref name="query"/> (an element name, ".class" or a type
     /// name such as "HealthBar"), at <paramref name="x"/> (0 to 1) of its width, mid height; "none" moves it to the
-    /// middle of the screen. Read the tooltips with <c>Probe.Tooltips</c> after the tooltip delay
+    /// middle of the screen. Read the tooltips with <c>Tooltips.Show</c> after the tooltip delay
     /// </summary>
     public static string HoverHud(string query, int n, float x)
     {
@@ -616,10 +593,7 @@ public static class Pointer
             MoveMouse(new Vector2(Screen.width / 2f, Screen.height / 2f));
             return "mouse in the middle of the screen";
         }
-        VisualElement root = HudRoot();
-        List<VisualElement> matches = query.StartsWith(".") ? root.Query(className: query.Substring(1)).ToList()
-            : root.Query().Where(e => e.name == query || e.GetType().Name == query).ToList();
-        VisualElement element = matches.ElementAtOrDefault(n);
+        VisualElement element = Find(HudRoot(), query).ElementAtOrDefault(n);
         if (element == null) return "no HUD element " + query + " " + n;
         Vector2 screen = MoveMouseTo(element, x);
         return $"mouse on {query} {n} at {x:0.00} of its width, screen ({screen.x:0},{screen.y:0}), picked {HudRoot().panel.Pick(new Vector2(element.worldBound.xMin + element.worldBound.width * x, element.worldBound.center.y))?.GetType().Name}";
@@ -633,9 +607,7 @@ public static class Pointer
     {
         var matches = Object.FindObjectsByType<UIDocument>(FindObjectsInactive.Exclude).OrderByDescending(d => d.sortingOrder)
             .Where(d => d.rootVisualElement != null)
-            .SelectMany(d => (query.StartsWith(".") ? d.rootVisualElement.Query(className: query.Substring(1)).ToList()
-                : d.rootVisualElement.Query().Where(e => e.name == query || e.GetType().Name == query).ToList())
-                .Where(e => e.resolvedStyle.display == DisplayStyle.Flex && e.resolvedStyle.visibility == Visibility.Visible && e.worldBound.width > 0))
+            .SelectMany(d => Find(d.rootVisualElement, query).Where(e => e.resolvedStyle.display == DisplayStyle.Flex && e.resolvedStyle.visibility == Visibility.Visible && e.worldBound.width > 0))
             .ToList();
         VisualElement element = matches.ElementAtOrDefault(n);
         if (element == null) return $"no shown element {query} {n} ({matches.Count} found)";
@@ -646,18 +618,24 @@ public static class Pointer
     // Moves the mouse over a UI Toolkit element, at x (0 to 1) of its width and mid height
     static Vector2 MoveMouseTo(VisualElement element, float x)
     {
+        Vector2 screen = ElementScreen(element, x, 0.5f);
+        MoveMouse(screen);
+        return screen;
+    }
+
+    // The screen position of a point of a UI Toolkit element, at x and y (0 to 1, y from its top) of its size
+    internal static Vector2 ElementScreen(VisualElement element, float x, float y)
+    {
         IPanel panel = element.panel;
         // ScreenToPanel is affine (y from the top): invert it from two points
         Vector2 origin = RuntimePanelUtils.ScreenToPanel(panel, Vector2.zero);
         Vector2 scale = RuntimePanelUtils.ScreenToPanel(panel, Vector2.one) - origin;
         Rect bound = element.worldBound;
-        var point = new Vector2(bound.xMin + bound.width * x, bound.center.y);
-        // The game's screen height, from the panel (it covers the screen): the editor's Screen.height, read here, is the
-        // editor window's, not the Game view's on a high density display
+        var point = new Vector2(bound.xMin + bound.width * x, bound.yMin + bound.height * y);
+        // The game's screen height, from the panel (it covers the screen): the editor's Screen.height, read from a probe, is
+        // the editor window's, not the Game view's on a high density display
         float height = panel.visualTree.worldBound.height / scale.y;
-        var screen = new Vector2((point.x - origin.x) / scale.x, height - (point.y - origin.y) / scale.y);
-        MoveMouse(screen);
-        return screen;
+        return new Vector2((point.x - origin.x) / scale.x, height - (point.y - origin.y) / scale.y);
     }
 
     /// <summary>
@@ -685,9 +663,7 @@ public static class Pointer
     public static string Click(string selection, int n)
     {
         var type = (Tile.SelectionType)System.Enum.Parse(typeof(Tile.SelectionType), selection);
-        Vector3 player = GameScene.Player.transform.position;
-        var tiles = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude).Where(t => t.Selection == type)
-            .OrderBy(t => Vector3.Distance(t.transform.position, player)).ToList();
+        List<Tile> tiles = Tiles(type);
         if (tiles.Count == 0) return "no " + selection + " tile";
         Tile tile = n >= 0 ? tiles[Mathf.Min(n, tiles.Count - 1)] : tiles[Mathf.Max(0, tiles.Count + n)];
         Raise("TileHovered", tile);
@@ -700,7 +676,7 @@ public static class Pointer
     /// </summary>
     public static string ClickExit(string direction)
     {
-        var exit = Object.FindObjectsByType<TransitionTile>(FindObjectsInactive.Exclude).FirstOrDefault(e => direction == "ANY" || e.direction.ToString() == direction);
+        TransitionTile exit = Exit(direction);
         if (exit == null) return "no exit " + direction;
         Tile tile = exit.GetComponent<Tile>();
         Raise("TileHovered", tile);
@@ -714,15 +690,12 @@ public static class Pointer
 /// </summary>
 public static class Bag
 {
-    static TetrisInventoryData Shown(TetrisInventory view) =>
-        (TetrisInventoryData)typeof(TetrisInventory).GetField("data", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(view);
-
     static string Grid(TetrisInventoryData data) => $"{data.Items.Count} items [{string.Join(",", data.Items.Select(i => i.itemData.ID + "@" + i.slot))}]";
 
     public static string Show()
     {
         InventoryScreen screen = GameScene.UI.Inventory;
-        return $"open={screen.IsOpen} player: {Grid(Shown(screen.PlayerInventory))} chest: {Grid(Shown(screen.Chest))}";
+        return $"open={screen.IsOpen} player: {Grid(screen.PlayerInventory.Data)} chest: {Grid(screen.Chest.Data)}";
     }
 
     public static string Toggle()
@@ -738,23 +711,36 @@ public static class Bag
     {
         var collectable = Object.FindAnyObjectByType<Collectable>();
         if (collectable == null) return "no collectable";
-        typeof(Collectable).GetMethod("TryPickUp", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(collectable, null);
+        Open(collectable);
         return Show();
     }
 
+    internal static void Open(Collectable collectable) =>
+        typeof(Collectable).GetMethod("TryPickUp", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(collectable, null);
+
     /// <summary>
-    /// Moves the first item of the chest to the first free slot of the player's grid, as a drag and drop would
+    /// Moves the first item of the chest that fits to the first free slot of the player's grid, as a drag and drop would
     /// </summary>
     public static string TakeFromChest()
     {
+        TetrisInventoryData chest = GameScene.UI.Inventory.Chest.Data;
+        if (chest == null || chest.Items.Count == 0) return "empty chest";
+        return Take() != null ? Show() : "no room for " + string.Join(",", chest.Items.Select(i => i.itemData.ID));
+    }
+
+    // The item moved, null when the chest is empty or nothing of it fits
+    internal static TetrisInventoryItem Take()
+    {
         InventoryScreen screen = GameScene.UI.Inventory;
-        TetrisInventoryData chest = Shown(screen.Chest);
-        if (chest.Items.Count == 0) return "empty chest";
-        TetrisInventoryItem item = chest.Items[0];
-        if (!GameScene.Player.Inventory.Data.FindSlotForItem(item, out Vector2Int slot)) return "no room for " + item.itemData.ID;
-        screen.Chest.RemoveItem(item);
-        screen.PlayerInventory.AddItem(slot, item);
-        return Show();
+        if (screen.Chest.Data == null) return null;
+        foreach (TetrisInventoryItem item in screen.Chest.Data.Items.ToList())
+            if (GameScene.Player.Inventory.Data.FindSlotForItem(item, out Vector2Int slot))
+            {
+                screen.Chest.Data.RemoveItem(item);
+                screen.PlayerInventory.AddItem(slot, item);
+                return item;
+            }
+        return null;
     }
 }
 
@@ -808,60 +794,6 @@ public static class Feel
     {
         var focus = Object.FindAnyObjectByType<TurnCameraFocus>();
         return focus != null ? focus.Offset : Vector3.zero;
-    }
-
-    static string Rings()
-    {
-        FieldInfo target = typeof(EntityRing).GetField("target", Private);
-        FieldInfo current = typeof(EntityRing).GetField("current", Private);
-        return string.Join(" ", Object.FindObjectsByType<EntityRing>(FindObjectsInactive.Exclude).Select(r => {
-            float[] t = (float[])target.GetValue(r), c = (float[])current.GetValue(r);
-            return $"{r.name}:active={t[1]:0}({c[1]:0.00}) hover={t[2]:0} target={t[3]:0} fade={c[0]:0.00}";
-        }));
-    }
-
-    /// <summary>
-    /// Watches for real seconds and logs, as "[turns] ...", each TurnChanged (the entity playing, the rings' turn, hover and
-    /// target states), the camera's turn focus when it settles, and whether the camera is back exactly at its rest at the end
-    /// </summary>
-    public static string Turns(float seconds)
-    {
-        float start = Time.unscaledTime;
-        void Log(string message) => Debug.Log($"[turns] +{Time.unscaledTime - start:0.000}s {message}");
-        TurnSystem turnSystem = TurnSystem.Instance;
-        System.Action onTurn = () =>
-        {
-            EntityTurn current = turnSystem.Current;
-            Log($"turn {(current != null ? current.name : "none")} combat={turnSystem.IsCombat} rings: {Rings()}");
-        };
-        turnSystem.TurnChanged += onTurn;
-        ActionManager.Run(Run());
-        return $"watching turns {seconds}s";
-
-        System.Collections.IEnumerator Run()
-        {
-            Vector3 last = FocusOffset();
-            bool moving = false;
-            float movingSince = 0;
-            while (Time.unscaledTime - start < seconds)
-            {
-                Vector3 focus = FocusOffset();
-                if (focus != last)
-                {
-                    if (!moving) movingSince = Time.unscaledTime;
-                    moving = true;
-                }
-                else if (moving)
-                {
-                    moving = false;
-                    Log($"  focus settled at {focus.magnitude * 100:0.00}cm ({focus.x:0.000},{focus.y:0.000},{focus.z:0.000}) after {Time.unscaledTime - movingSince:0.00}s, {Camera(out _)}");
-                }
-                last = focus;
-                yield return null;
-            }
-            turnSystem.TurnChanged -= onTurn;
-            Log($"end: {Camera(out _)} rings: {Rings()}");
-        }
     }
 
     static string Flashes() => $"flashes shown {HitFlash.Shown.Count} [{string.Join(",", HitFlash.Shown.Select(f => f.Amount.ToString("0.00")))}]";
@@ -966,65 +898,6 @@ public static class Transition
     /// The wipe's phase, progress, display, picking mode, duration, colors, and what the pointer picks at the middle of the screen
     /// </summary>
     public static string Show() => $"{State(Wipe)}; picked at center: {PickedAtCenter(Wipe)}";
-
-    /// <summary>
-    /// Changes room (NORTH, EAST, SOUTH, WEST; "" waits for the next room change, e.g. from Pointer.ClickExit) and logs, as "[wipe] ...", the wipe's phases with their real durations, the room
-    /// and player at the covered moment and at the end, and what the pointer picks once revealed. With a folder, saves game view
-    /// screenshots mid-cover, at the covered moment (the first frame after the cover) and mid-reveal (wipe-*.png). Read the lines with unity --json command console get --level log
-    /// </summary>
-    public static string Watch(string direction, string folder)
-    {
-        SlantedWipe wipe = Wipe;
-        if (wipe == null) return "no wipe";
-        float start = Time.unscaledTime;
-        void Log(string message) => Debug.Log($"[wipe] +{Time.unscaledTime - start:0.000}s {message}");
-        FieldInfo phaseField = typeof(SlantedWipe).GetField("phase", Private), progressField = typeof(SlantedWipe).GetField("progress", Private);
-        int shot = 0;
-        void Capture(string name)
-        {
-            if (string.IsNullOrEmpty(folder)) return;
-            System.IO.Directory.CreateDirectory(folder);
-            string path = $"{folder}/wipe-{++shot}-{name}.png";
-            ScreenCapture.CaptureScreenshot(path);
-            Log($"  captured {path}");
-        }
-        string Where() => $"room {(GameScene.Map.CurrentRoom != null ? GameScene.Map.CurrentRoom.name : "none (changing)")} player {GameScene.Player.transform.position}";
-        Log($"start {Where()}");
-        // Without a direction, waits for the next room change (Pointer.ClickExit)
-        if (!string.IsNullOrEmpty(direction)) GameScene.Map.MoveToAdjacentRoom((Direction)System.Enum.Parse(typeof(Direction), direction));
-        ActionManager.Run(Run());
-        return string.IsNullOrEmpty(direction) ? "watching the next wipe" : $"watching the wipe towards {direction}";
-
-        System.Collections.IEnumerator Run()
-        {
-            string last = null;
-            float since = Time.unscaledTime;
-            bool midCover = false, midReveal = false, seen = false;
-            while (Time.unscaledTime - start < 15)
-            {
-                string phase = phaseField.GetValue(wipe).ToString();
-                float progress = (float)progressField.GetValue(wipe);
-                if (phase != last)
-                {
-                    if (last != null) Log($"  {last} lasted {Time.unscaledTime - since:0.000}s");
-                    Log($"{phase} {Where()}");
-                    // The map reveals the new room as soon as it is loaded, often in the frame that ends the cover: this first
-                    // reveal frame is the covered moment
-                    if (phase == "Covered" || (phase == "Revealing" && last == "Covering")) Capture("covered");
-                    since = Time.unscaledTime;
-                    last = phase;
-                }
-                if (phase != "Hidden") seen = true;
-                if (phase == "Covering" && !midCover && progress >= 0.5f) { midCover = true; Capture("covering"); }
-                if (phase == "Revealing" && !midReveal && progress >= 0.5f) { midReveal = true; Capture("revealing"); }
-                if (seen && phase == "Hidden") break;
-                yield return null;
-            }
-            // The next frame, once the layout has hidden the wipe
-            yield return null;
-            Log($"end {Where()} {Show()}");
-        }
-    }
 }
 
 /// <summary>
@@ -1056,18 +929,8 @@ public static class Seeds
     public static string Show()
     {
         string streams = string.Join(",", GameRandom.Save().Select(state => ((ulong)state).ToString("x16")));
-        string rooms = "";
         Map map = GameScene.Map;
-        if (map != null)
-            for (int x = 0; x < map.Rooms.Count; x++)
-                for (int y = 0; y < map.Rooms[x].Count; y++)
-                {
-                    RoomInfo info = map.Rooms[x][y];
-                    if (info == null) continue;
-                    var prefab = (Room)typeof(RoomInfo).GetField("roomPrefab", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(info);
-                    var layout = (int)typeof(RoomInfo).GetField("layoutIndex", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(info);
-                    rooms += $" ({x},{y}){prefab.name}#{layout}";
-                }
+        string rooms = map == null ? "" : string.Concat(map.AllRooms.Select(r => $" ({r.position.x},{r.position.y}){r.room.PrefabName}#{r.room.GetLayoutIndex()}"));
         return $"seed={GameRandom.Seed} streams={streams} name={GameScene.Run?.PlayerName} rooms:{rooms}";
     }
 }
@@ -1133,4 +996,401 @@ public static class State
         if (journal == null) return "no journal";
         return $"{journal.checkpoints.Count} states | " + string.Join(" | ", journal.checkpoints.Skip(Mathf.Max(0, journal.checkpoints.Count - last)).Select(c => c.ToString()));
     }
+}
+
+/// <summary>
+/// To film the game (the sound-brief skill): a visible cursor drawn over everything, a mouse that glides and clicks like a
+/// hand would, inventory drags, a relic of a given rarity
+/// </summary>
+public static class Studio
+{
+    const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+
+    // ---------- Mouse
+    // Its steps run in a coroutine of the game, on its frames: each one writes the mouse state at once (Pointer.WriteNow)
+
+    static IEnumerator Glide(Vector2 to, float seconds)
+    {
+        Vector2 from = Pointer.CursorPosition;
+        for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            Pointer.WriteNow(Vector2.Lerp(from, to, Mathf.SmoothStep(0, 1, t / seconds)), Pointer.ButtonDown);
+            yield return null;
+        }
+        Pointer.WriteNow(to, Pointer.ButtonDown);
+        yield return null;
+    }
+
+    static void Button(bool down) => Pointer.WriteNow(Pointer.CursorPosition, down);
+
+    static IEnumerator ClickHere()
+    {
+        Button(true);
+        yield return null;
+        yield return null;
+        Button(false);
+        yield return null;
+    }
+
+    /// <summary>
+    /// A sequence of mouse steps run on the game's frames: "tile x z seconds", "hud query n x seconds", "exit direction seconds",
+    /// "piece n seconds", "slot x y seconds", "screen x y seconds" (fractions of the screen), "click", "down", "up",
+    /// "wait seconds", separated by ';'
+    /// </summary>
+    public static string Mouse_(string steps)
+    {
+        Pointer.Host.StartCoroutine(Run(steps));
+        return "running " + steps;
+    }
+
+    static IEnumerator Run(string steps)
+    {
+        foreach (string raw in steps.Split(';'))
+        {
+            string[] p = raw.Trim().Split(' ');
+            switch (p[0])
+            {
+                case "tile":
+                    Tile tile = Pointer.TileAt(int.Parse(p[1]), int.Parse(p[2]));
+                    if (tile != null) yield return Glide(Pointer.TileScreen(tile), F(p[3]));
+                    break;
+                case "hud":
+                    VisualElement element = Pointer.Find(Pointer.HudRoot(), p[1]).ElementAtOrDefault(int.Parse(p[2]));
+                    if (element != null) yield return Glide(Pointer.ElementScreen(element, F(p[3]), 0.5f), F(p[4]));
+                    break;
+                case "exit":
+                    // exit <NORTH|EAST|SOUTH|WEST|ANY> <seconds>: an exit of the room
+                    TransitionTile exit = Pointer.Exit(p[1]);
+                    if (exit != null) yield return Glide(Pointer.TileScreen(exit.GetComponent<Tile>()), F(p[2]));
+                    break;
+                case "screen":
+                    yield return Glide(new Vector2(Screen.width * F(p[1]), Screen.height * F(p[2])), F(p[3]));
+                    break;
+                case "piece":
+                    // piece <n> <seconds>: the nth piece of the player's grid
+                    VisualElement piece = PlayerPieces().Select(pair => pair.piece).ElementAtOrDefault(int.Parse(p[1]));
+                    if (piece != null) yield return Glide(Pointer.ElementScreen(piece, 0.3f, 0.5f), F(p[2]));
+                    break;
+                case "slot":
+                    // slot <x> <y> <seconds>: a slot of the player's grid, by its column and row
+                    yield return Glide(Pointer.ElementScreen(Slots()[int.Parse(p[1]), int.Parse(p[2])], 0.5f, 0.5f), F(p[3]));
+                    break;
+                case "click": yield return ClickHere(); break;
+                case "down": Button(true); yield return null; break;
+                case "up": Button(false); yield return null; break;
+                case "wait": yield return new WaitForSecondsRealtime(F(p[1])); break;
+            }
+        }
+    }
+
+    static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+
+    // The pieces of the player's grid with their items, row by row. Read as a plain dictionary: its values are the
+    // inventory's own element type
+    static List<(TetrisInventoryItem item, VisualElement piece)> PlayerPieces()
+    {
+        var images = (IDictionary)typeof(TetrisInventory).GetField("itemImages", Private).GetValue(GameScene.UI.Inventory.PlayerInventory);
+        return images.Keys.Cast<TetrisInventoryItem>().OrderBy(item => item.slot.y).ThenBy(item => item.slot.x)
+            .Select(item => (item, piece: (VisualElement)images[item])).ToList();
+    }
+
+    static VisualElement[,] Slots() =>
+        (VisualElement[,])typeof(TetrisInventory).GetField("slots", Private).GetValue(GameScene.UI.Inventory.PlayerInventory);
+
+    public static string Pieces()
+    {
+        VisualElement[,] slots = Slots();
+        return $"grid {slots.GetLength(0)}x{slots.GetLength(1)}: " + string.Join(" ", PlayerPieces().Select(pair => $"{pair.item.itemData.ID}@{pair.item.slot}"));
+    }
+
+    // ---------- Cursor drawn over every panel, following the probes' mouse
+    public static string Cursor(bool on)
+    {
+        GameObject existing = GameObject.Find("StudioCursor");
+        if (existing != null) Object.Destroy(existing);
+        if (!on) return "cursor off";
+        var go = new GameObject("StudioCursor");
+        go.SetActive(false);
+        var document = go.AddComponent<UIDocument>();
+        document.panelSettings = GameAssets.Instance.panelSettings;
+        document.sortingOrder = 2000;
+        go.SetActive(true);
+        var arrow = new VisualElement { pickingMode = PickingMode.Ignore };
+        arrow.style.position = Position.Absolute;
+        arrow.style.width = 40;
+        arrow.style.height = 40;
+        arrow.generateVisualContent += context =>
+        {
+            Painter2D p = context.painter2D;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(new Vector2(0, 0)); p.LineTo(new Vector2(0, 26)); p.LineTo(new Vector2(7, 20)); p.LineTo(new Vector2(12, 31));
+            p.LineTo(new Vector2(17, 29)); p.LineTo(new Vector2(12, 18)); p.LineTo(new Vector2(21, 18)); p.ClosePath();
+            p.fillColor = Color.white; p.Fill();
+            p.strokeColor = Color.black; p.lineWidth = 2; p.Stroke();
+        };
+        document.rootVisualElement.pickingMode = PickingMode.Ignore;
+        document.rootVisualElement.Add(arrow);
+        go.AddComponent<CursorFollower>().Init(arrow);
+        return "cursor on";
+    }
+
+    class CursorFollower : MonoBehaviour
+    {
+        VisualElement arrow;
+        public void Init(VisualElement arrow) => this.arrow = arrow;
+        void LateUpdate()
+        {
+            if (arrow?.panel == null) return;
+            Vector2 screen = Pointer.CursorPosition;
+            Vector2 panel = RuntimePanelUtils.ScreenToPanel(arrow.panel, new Vector2(screen.x, Screen.height - screen.y));
+            arrow.style.left = panel.x;
+            arrow.style.top = panel.y;
+        }
+    }
+
+    // ---------- Game state
+    public static string Tiles(string selection)
+    {
+        var type = (Tile.SelectionType)System.Enum.Parse(typeof(Tile.SelectionType), selection);
+        return string.Join(" ", Pointer.Tiles(type).Select(Pointer.Describe)) + " | player on " + Pointer.Describe(GameScene.Player.GetComponent<TacticsMove>().CurrentTile);
+    }
+
+    /// <summary>
+    /// Spawns a relic holding one artifact of the rarity (COMMON, RARE, EPIC, LEGENDARY) on a tile of the room
+    /// </summary>
+    public static string SpawnOrb(string rarity, int x, int z)
+    {
+#if UNITY_EDITOR
+        var r = (ArtifactRarity)System.Enum.Parse(typeof(ArtifactRarity), rarity);
+        ArtifactData data = UnityEditor.AssetDatabase.FindAssets("t:ArtifactData", new[] { "Assets/Data/Artifacts" })
+            .Select(g => UnityEditor.AssetDatabase.LoadAssetAtPath<ArtifactData>(UnityEditor.AssetDatabase.GUIDToAssetPath(g)))
+            .FirstOrDefault(d => d.rarity == r);
+        Tile tile = Pointer.TileAt(x, z);
+        if (data == null || tile == null) return "no artifact or tile";
+        var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<Collectable>("Assets/Prefabs/Collectables/Collectable.prefab");
+        Collectable collectable = Object.Instantiate(prefab);
+        collectable.SetArtifacts(new List<Artifact> { new Artifact(data) });
+        collectable.transform.SetParent(GameScene.Map.CurrentRoom.transform);
+        collectable.transform.position = Pointer.TileTop(tile);
+        return $"{data.name} ({r}) on {Pointer.Describe(tile)}";
+#else
+        return "editor only";
+#endif
+    }
+
+    public static string Orbs() => string.Join(" ", Object.FindObjectsByType<Collectable>(FindObjectsInactive.Exclude)
+        .Select(c => $"{typeof(Collectable).GetField("bestRarity", Private).GetValue(c)}@({c.transform.position.x:0},{c.transform.position.z:0})"));
+
+    public static string ClearOrbs()
+    {
+        foreach (Collectable c in Object.FindObjectsByType<Collectable>(FindObjectsInactive.Exclude)) Object.Destroy(c.gameObject);
+        return "cleared";
+    }
+
+    /// <summary>
+    /// The type of the room behind each exit of the current room (and whether it was visited): to pick the exit a shot needs
+    /// </summary>
+    public static string Neighbours()
+    {
+        Map map = GameScene.Map;
+        var result = new List<string>();
+        foreach (Direction d in new[] { Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST })
+        {
+            Vector2Int p = map.CurrentRoomPosition + DirectionConverter.DirToVect(d);
+            if (p.x < 0 || p.y < 0 || p.x >= map.Rooms.Count || p.y >= map.Rooms[p.x].Count || map.Rooms[p.x][p.y] == null) continue;
+            RoomInfo room = map.Rooms[p.x][p.y];
+            result.Add($"{d}:{room.GetRoomType()}{(room.IsAlreadyVisited() ? "(visited)" : "")}");
+        }
+        return string.Join(" ", result);
+    }
+
+    public static string EnemyHealth(int health)
+    {
+        FieldInfo field = typeof(EntityStats).GetField("currentHealth", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public);
+        EnemyStats[] enemies = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude);
+        foreach (EnemyStats enemy in enemies) field.SetValue(enemy, health);
+        return string.Join(" ", enemies.Select(e => $"{e.name}:{e.CurrentHealth}"));
+    }
+}
+
+/// <summary>
+/// Plays a run by itself through the game's own entry points, so that every decision lands in the command journal and the
+/// run replays (CommandReplay): deploys, casts the first artifact that reaches an enemy, shields itself (Shield, Bastion,
+/// Barrier) when an enemy is close, keeps about 4 m from the nearest enemy, ends its turn, empties the chests into the grid,
+/// takes exits, then F8's jump to Drareg (Map.JumpTo). Ticks in EditorApplication.update; its state lives in the AppDomain,
+/// each script run being a new assembly. Start(rooms, goBoss, give) ; Status ; Stop. "give" replaces the grid at the start
+/// (asset names, recorded as an Inventory command): a weak kit dies before Drareg
+/// </summary>
+public static class Bot
+{
+    static System.AppDomain D => System.AppDomain.CurrentDomain;
+
+    class Memory
+    {
+        public int roomsWanted; public bool goBoss; public string give;
+        public int roomsDone; public bool given; public bool jumped;
+        public double waitUntil; public int movedTurn = -1; public int castsThisTurn; public int turnSeen = -1;
+        public Direction cameFrom = Direction.NULL; public string lastRoom = "";
+        public HashSet<string> looted = new HashSet<string>();
+        public List<string> log = new List<string>(); public string status = "starting"; public bool done;
+        public System.Random rng = new System.Random(7);
+        public double started;
+    }
+
+    public static string Start(int rooms, bool goBoss, string give)
+    {
+        Stop();
+        var s = new Memory { roomsWanted = rooms, goBoss = goBoss, give = give, started = Now };
+        UnityEditor.EditorApplication.CallbackFunction tick = null;
+        tick = () =>
+        {
+            if (!UnityEditor.EditorApplication.isPlaying || s.done) { UnityEditor.EditorApplication.update -= tick; if (!s.done) { s.status = "stopped: play mode left"; s.done = true; } return; }
+            try { Tick(s); } catch (System.Exception e) { s.log.Add("exception " + e.GetType().Name + ": " + e.Message); s.waitUntil = Now + 1; }
+        };
+        D.SetData("bot.state", s); D.SetData("bot.tick", tick);
+        UnityEditor.EditorApplication.update += tick;
+        return "bot started";
+    }
+
+    // The state is read by its fields' names: it belongs to the assembly of the run that started the bot
+    public static string Status()
+    {
+        if (!(D.GetData("bot.state") is object o)) return "no bot";
+        var t = o.GetType();
+        var log = (List<string>)t.GetField("log").GetValue(o);
+        return $"{t.GetField("status").GetValue(o)} | rooms {t.GetField("roomsDone").GetValue(o)} | {(Now - (double)t.GetField("started").GetValue(o)):F0}s | last: {string.Join(" / ", log.Skip(Mathf.Max(0, log.Count - 6)))}";
+    }
+
+    public static string Stop()
+    {
+        if (D.GetData("bot.tick") is UnityEditor.EditorApplication.CallbackFunction tick) UnityEditor.EditorApplication.update -= tick;
+        if (D.GetData("bot.state") is object o) o.GetType().GetField("done").SetValue(o, true);
+        D.SetData("bot.tick", null);
+        return "stopped";
+    }
+
+    static double Now => UnityEditor.EditorApplication.timeSinceStartup;
+
+    static void Log(Memory s, string line) { s.log.Add(line); if (s.log.Count > 200) s.log.RemoveAt(0); }
+
+    static void Tick(Memory s)
+    {
+        if (Now < s.waitUntil) return;
+        s.waitUntil = Now + 0.3;
+        Map map = GameScene.Map; PlayerTurn player = GameScene.Player; TurnSystem turns = TurnSystem.Instance;
+        if (map == null || turns == null || map.CurrentRoom == null) { s.status = "waiting for the game"; return; }
+        if (player == null || player.Stats.CurrentHealth <= 0) { Finish(s, "player dead"); return; }
+        if (ActionManager.IsBusy) return;
+        Room room = map.CurrentRoom;
+        if (room.name != s.lastRoom) { s.lastRoom = room.name; Log(s, "room " + room.name + " " + room.type); s.waitUntil = Now + 3; return; }
+        var enemies = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude).Where(e => e.CurrentHealth > 0).ToList();
+
+        if (!s.given && !string.IsNullOrEmpty(s.give) && !turns.IsCombat)
+        {
+            Log(s, (Combat.TryGive(s.give) ? "given " : "unknown artifact in ") + s.give);
+            s.given = true;
+            return;
+        }
+
+        if (!turns.IsCombat)
+        {
+            if (enemies.Count > 0)
+            {
+                var deploy = Object.FindAnyObjectByType<PlayerDeploy>();
+                if (deploy != null) { deploy.EndDeployPhase(); Log(s, "deployed"); s.waitUntil = Now + 2; }
+                s.status = "deploy";
+                return;
+            }
+            if (room.type == RoomType.BOSS && s.jumped) { Finish(s, "victory: Drareg dead"); return; }
+            if (GameScene.UI.Inventory.IsOpen) { GameScene.UI.Inventory.Toggle(); s.waitUntil = Now + 1; return; }
+            var collectable = Object.FindAnyObjectByType<Collectable>();
+            if (collectable != null && s.looted.Add(room.name + collectable.transform.position.GetHashCode()))
+            {
+                Bag.Open(collectable);
+                s.waitUntil = Now + 1.5; Log(s, "chest opened");
+                return;
+            }
+            if (GameScene.UI.Inventory.IsOpen && Bag.Take() is TetrisInventoryItem taken) { Log(s, "took " + taken.itemData.ID); s.waitUntil = Now + 0.5; return; }
+            if (s.roomsDone < s.roomsWanted)
+            {
+                var exits = room.Exits.Select(e => e.direction).ToList();
+                if (exits.Count == 0) { Finish(s, "no exit"); return; }
+                var forward = exits.Where(d => d != s.cameFrom).ToList();
+                if (forward.Count == 0) forward = exits;
+                Direction to = forward[s.rng.Next(forward.Count)];
+                s.cameFrom = DirectionConverter.GetOppositeDirection(to); s.roomsDone++;
+                map.MoveToAdjacentRoom(to); Log(s, "exit " + to); s.waitUntil = Now + 8; s.status = "moving";
+                return;
+            }
+            if (s.goBoss && !s.jumped)
+            {
+                if (!map.TryFindRoom(RoomType.BOSS, out Vector2Int boss)) { Finish(s, "no boss room"); return; }
+                s.jumped = true; map.JumpTo(boss); Log(s, $"JumpTo boss ({boss.x},{boss.y})"); s.waitUntil = Now + 10; s.status = "to the boss";
+                return;
+            }
+            Finish(s, "rooms done");
+            return;
+        }
+
+        if (!turns.IsPlayerTurn) { s.status = "enemy turn"; return; }
+        int turn = CommandLog.PlayerTurn;
+        if (turn != s.turnSeen) { s.turnSeen = turn; s.castsThisTurn = 0; s.waitUntil = Now + 0.8; return; }
+        s.status = $"player turn {turn}";
+        if (player.playerMove != null && player.playerMove.IsMoving) return;
+
+        // A cast on an enemy, the first artifact that can
+        var artifacts = player.Inventory.GetPlayerArtifacts();
+        if (s.castsThisTurn < 6)
+            for (int i = 0; i < artifacts.Count; i++)
+            {
+                if (!artifacts[i].CanUse(player.Stats)) continue;
+                player.Aim(i);
+                if (!player.IsAttacking) continue;
+                Artifact artifact = player.playerAttack.currentArtifact;
+                Tile tile = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude)
+                    .Where(t => t.Selection == Tile.SelectionType.ATTACK && artifact.CanTarget(t) && t.GetEntity() != null && t.GetEntity().GetComponent<EnemyStats>() != null)
+                    .FirstOrDefault();
+                if (tile == null) continue;
+                player.playerAttack.Attack(tile);
+                s.castsThisTurn++; Log(s, $"t{turn} cast {artifact.ID} on {tile.GetEntity()?.name}"); s.waitUntil = Now + 1;
+                return;
+            }
+
+        // A shield on itself when an enemy is close
+        for (int i = 0; i < artifacts.Count; i++)
+        {
+            if (!(artifacts[i].ID.Contains("Shield") || artifacts[i].ID.Contains("Bastion") || artifacts[i].ID.Contains("Barrier")) || !artifacts[i].CanUse(player.Stats)) continue;
+            if (!enemies.Any(e => Vector3.Distance(e.transform.position, player.transform.position) < 3.5f)) break;
+            player.Aim(i);
+            if (!player.IsAttacking) break;
+            Artifact shield = player.playerAttack.currentArtifact;
+            Tile self = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude)
+                .FirstOrDefault(t => t.Selection == Tile.SelectionType.ATTACK && shield.CanTarget(t) && t.GetEntity() == (TacticsMove)player.playerMove);
+            if (self == null) break;
+            player.playerAttack.Attack(self); s.castsThisTurn++; Log(s, $"t{turn} shield"); s.waitUntil = Now + 1;
+            return;
+        }
+
+        // Once a turn, to the tile about 4 m from the nearest enemy: in range of the shots, out of the melee
+        if (s.movedTurn != turn && enemies.Count > 0)
+        {
+            s.movedTurn = turn;
+            player.Move();
+            Vector3 p = player.transform.position;
+            float Score(Vector3 at) => Mathf.Abs(enemies.Min(e => Vector3.Distance(e.transform.position, at)) - 4f);
+            Tile best = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude).Where(t => t.Selection == Tile.SelectionType.MOVEMENT)
+                .OrderBy(t => Score(t.transform.position)).FirstOrDefault();
+            if (best != null && Score(best.transform.position) < Score(p) - 0.5f)
+            {
+                Pointer.Raise("TileHovered", best); Pointer.Raise("TileClicked", best);
+                Log(s, $"t{turn} move to keep 4 m"); s.waitUntil = Now + 2;
+                return;
+            }
+        }
+
+        turns.EndPlayerTurn(); Log(s, $"t{turn} end turn"); s.waitUntil = Now + 2;
+    }
+
+    static void Finish(Memory s, string why) { s.status = "done: " + why; s.done = true; Log(s, why); }
 }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -9,63 +8,30 @@ using UnityEngine.Rendering.Universal;
 // jump straight to one, find objects in the current room, and render close-ups of them from the game camera's angle.
 public static class Rooms
 {
-    static readonly BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
-
-    static List<List<RoomInfo>> Grid(Map map) => (List<List<RoomInfo>>)typeof(Map).GetField("rooms", Private).GetValue(map);
-
-    static string PrefabName(RoomInfo info) => ((Room)typeof(RoomInfo).GetField("roomPrefab", Private).GetValue(info)).name;
-
     /// <summary>
     /// Every room of the map: its cell, prefab and type, the current one marked with *
     /// </summary>
     public static string List()
     {
         Map map = GameScene.Map;
-        var grid = Grid(map);
-        var current = (Vector2Int)typeof(Map).GetField("currentRoomPosition", Private).GetValue(map);
-        var lines = new List<string>();
-        for (int x = 0; x < grid.Count; x++)
-            for (int y = 0; y < grid[x].Count; y++)
-                if (grid[x][y] != null)
-                    lines.Add($"{(current == new Vector2Int(x, y) ? "*" : " ")} ({x},{y}) {PrefabName(grid[x][y])} {grid[x][y].GetRoomType()}");
-        return string.Join("\n", lines);
+        return string.Join("\n", map.AllRooms.Select(r =>
+            $"{(r.position == map.CurrentRoomPosition ? "*" : " ")} ({r.position.x},{r.position.y}) {r.room.PrefabName} {r.room.GetRoomType()}"));
     }
 
     /// <summary>
     /// Jumps to the room whose prefab is named <paramref name="name"/> (exact, else the first containing it), through the
-    /// usual transition: the map stands next to it, then moves in. Wait ~8 s, then check with Rooms.Current
+    /// usual transition (Map.JumpTo: the map stands next to it, then moves in). Wait ~8 s, then check with Rooms.Current
     /// </summary>
     public static string Go(string name)
     {
         Map map = GameScene.Map;
-        if (map.CurrentRoom == null) return "busy: the map is changing rooms";
-        var grid = Grid(map);
-        Vector2Int? target = null;
-        foreach (bool exact in new[] { true, false })
-        {
-            for (int x = 0; x < grid.Count && target == null; x++)
-                for (int y = 0; y < grid[x].Count && target == null; y++)
-                {
-                    if (grid[x][y] == null) continue;
-                    string prefab = PrefabName(grid[x][y]);
-                    if (exact ? prefab == name : prefab.Contains(name)) target = new Vector2Int(x, y);
-                }
-            if (target != null) break;
-        }
-        if (target == null) return $"no room named {name} in this map (Rooms.List)";
-        // Stand on a neighbor it has an exit to, so that the player deploys at that exit (west of it if none, a cell that need
-        // not exist), and move into it
-        Direction way = Direction.EAST;
-        foreach (Direction direction in new[] { Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.WEST })
-        {
-            Vector2Int from = target.Value - DirectionConverter.DirToVect(direction);
-            if (from.x < 0 || from.y < 0 || from.x >= grid.Count || from.y >= grid[from.x].Count || grid[from.x][from.y] == null) continue;
-            way = direction;
-            break;
-        }
-        typeof(Map).GetField("currentRoomPosition", Private).SetValue(map, target.Value - DirectionConverter.DirToVect(way));
-        map.MoveToAdjacentRoom(way);
-        return $"going to {PrefabName(grid[target.Value.x][target.Value.y])} at {target.Value}";
+        // Map.JumpTo does nothing during a room change
+        if (map.CurrentRoom == null || GameScene.Player.playerMove.IsMapTransitioning) return "busy: the map is changing rooms";
+        var rooms = map.AllRooms.ToList();
+        var found = rooms.Where(r => r.room.PrefabName == name).Concat(rooms.Where(r => r.room.PrefabName.Contains(name))).ToList();
+        if (found.Count == 0) return $"no room named {name} in this map (Rooms.List)";
+        map.JumpTo(found[0].position);
+        return $"going to {found[0].room.PrefabName} at {found[0].position}";
     }
 
     /// <summary>

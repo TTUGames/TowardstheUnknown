@@ -33,14 +33,6 @@ test_room() {
     REC 09_pause; sleep 2; PT Menus.Pause '[true]'; sleep 3; PT Menus.Pause '[false]'; sleep 2.5; STOP
 }
 
-sandbox() {
-    SCENE Assets/Scenes/Tests/CombatSandbox.unity 15
-    BEGIN
-    PT Combat.Deploy; sleep 3; S Cursor false
-    art() { APPROACH "$2"; sleep 1; REC $1; sleep 1.5; CAST $3; sleep ${4:-5}; STOP; }
-    art 10_artefact_HitBuff 1 HitBuff 4.5; art 11_artefact_OrbitalShot 2 OrbitalShot 5; art 12_artefact_CriticalShot 2 CriticalShot 4.5
-}
-
 gallery() {
     # The gallery's row: SpawnRoom01, Antechamber, TreasureRoom, CombatRoom01, CombatRoom10 (pools, drops), CombatRoom11 (cliff)...
     SCENE Assets/Scenes/Tests/RoomGallery.unity 20
@@ -68,5 +60,5 @@ game() {
     REC 19_victoire_et_portails; sleep 1.5; PT Combat.HitAll '[999]' >/dev/null; sleep 9; M "exit ANY 1.5" 3; sleep 1; STOP
 }
 
-for shot in ${@:-test_room sandbox gallery game}; do $shot; done
+for shot in ${@:-test_room gallery game}; do $shot; done
 END

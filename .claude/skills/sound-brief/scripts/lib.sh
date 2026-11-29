@@ -12,11 +12,12 @@ P=.claude/skills/unity-playtest/scripts/playtest.sh
 A=.claude/skills/attack-inspect/scripts
 mkdir -p "$CLIPS"
 
-S() { python3 "$RUN" "$R/Studio.cs" "Studio.$1" "${@:2}"; }
+# The Studio probes live in unity-playtest's Playtest.cs, on its mouse helpers
+S() { python3 "$RUN" "$(win "$PWD")/.claude/skills/unity-playtest/scripts/Playtest.cs" "Studio.$1" "${@:2}"; }
 # Mouse steps, then waits for them to play (seconds)
 M() { S Mouse_ "\"$1\""; sleep "${2:-0}"; }
 PT() { "$P" "$@"; }
-CAST() { python3 "$RUN" "$(win "$PWD")/$A/AttackFilm.cs" AttackFilm.Cast "\"$1\"" 0; }
+CAST() { python3 "$RUN" "$(win "$PWD")/$A/AttackFilm.cs" AttackFilm.Cast "\"$1\""; }
 APPROACH() { python3 "$RUN" "$(win "$PWD")/$A/AttackFilm.cs" AttackFilm.Approach "$1"; }
 
 # Starts a scene, ready to film: input to the game, Wwise awake, the cursor drawn

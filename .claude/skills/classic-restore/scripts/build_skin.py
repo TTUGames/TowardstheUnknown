@@ -21,7 +21,7 @@ import os
 import re
 import subprocess
 import sys
-from restore import ROOT, STATE, dev_index
+from restore import ROOT, STATE, main_index, dev_index
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAIRS = os.path.join(SKILL, 'pairs.json')
@@ -83,12 +83,7 @@ def main():
     state_by_main = {v['main']: v for v in state.values()}
     dev_by_path = {path: guid for guid, path in dev_index().items()}
     # A main asset reused as is (identical in dev) keeps its GUID
-    main_guids = {}
-    for line in subprocess.run(['git', '-c', 'core.quotepath=off', 'grep', '-e', '^guid:', 'main', '--', '*.meta'], capture_output=True, text=True,
-                               encoding='utf-8', errors='replace', cwd=ROOT).stdout.splitlines():
-        m = re.match(r'main:(.*)\.meta:guid: ([0-9a-f]{32})', line)
-        if m:
-            main_guids[m.group(1)] = m.group(2)
+    main_guids = {path: guid for guid, path in main_index().items()}
     dev_guids = set(dev_by_path.values())
 
     def resolve(spec, default_file_id):

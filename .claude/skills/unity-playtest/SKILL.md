@@ -24,13 +24,12 @@ There are no automated tests: a change is proven by playing it. `scripts/playtes
 
 ## A run played by itself
 
-`Bot.cs` plays a whole run through the game's entry points (deploy, casts, moves, end of turn, chests, exits, F8 to Drareg), so its journal replays: the non-regression check of a change to the combat, the map or the commands. Start it from any scene in Play mode, poll its status, then replay the journal:
+`Bot` (a class of `Playtest.cs`) plays a whole run through the game's entry points (deploy, casts, moves, end of turn, chests, exits, F8 to Drareg), so its journal replays: the non-regression check of a change to the combat, the map or the commands. Start it from any scene in Play mode, poll its status, then replay the journal:
 
 ```bash
-B=.claude/skills/unity-playtest/scripts/Bot.cs
 $P Seeds.Start '[626262]'; sleep 16
-unity --json command script run --file $B --entry Bot.Start --args '[10, true, "Bastion,CriticalShot,GunShot,Vampirism"]'   # rooms before F8, then Drareg, the kit given
-unity --json command script run --file $B --entry Bot.Status        # every 20 s: "done: victory: Drareg dead", or "done: player dead"
+$P Bot.Start '[10, true, "Bastion,CriticalShot,GunShot,Vampirism"]'   # rooms before F8, then Drareg, the kit given
+$P Bot.Status                                                        # every 20 s: "done: victory: Drareg dead", or "done: player dead"; Bot.Stop stops it
 $P Replay.Start '["current"]'                                         # then Replay.Status: all states identical
 ```
 
@@ -47,14 +46,13 @@ About 1 minute a room; the replay takes half the time. A death ends the run too:
 | Call | Does |
 |---|---|
 | `Probe.Status` | Combat, turns, busy queue, player health/armor/energy, room and type, exits open, collectables, score, rooms, enemies with health |
-| `Probe.Overlays` | The combat grid (shown, fade, tiles) and each entity's ring (shown, fade, turn, hover, target) |
+| `Probe.Overlays` | The combat grid (shown, fade, tiles) and each entity's ring (rendered, fade, then its turn `active`, hover and target states as aimed with their current value: `active=1(0.62)`) |
 | `Probe.Player` | Player's tile, attack mode, energy, statuses, tiles shown on the board |
 | `Combat.Deploy` | Ends the deploy phase: the combat starts |
 | `Combat.EndTurn` | Ends the player's turn: the enemies play |
 | `Combat.HitAll '[999]'` | Queues damage on every enemy (999 ends the combat) |
 | `Combat.Artifacts` | The player's artifacts with index, cost and usability |
 | `Combat.Cast '[0]'` | Casts artifact 0 on the first valid tile of its range |
-| `Combat.CastTimed '[0]'` | Same, and logs `[timeline] +seconds` lines for the damage, deaths, removed enemies and the end of the queue: read them with `unity --json command console get --level log` after a few seconds (each CLI call takes ~2 s, too slow to time from outside) |
 | `Combat.ApplyStatus '["AttackUp", 2]'` | Queues a status effect on the player |
 | `Combat.Give '["Push,Rush"]'` | Replaces the player's artifacts with the named ones (asset names), in order; the combat sandbox's sets need no Page Down then |
 | `Combat.Place '["Player", 1, -1]'`, `'["GreatNanuko", 1, 1]'` | Teleports an entity ("Player" or the first whose name starts with the text) onto a tile, as `Describe` prints it (tiles sit on half units: `(1,1)` is the tile at 0.5, 0.5) |
@@ -76,7 +74,6 @@ About 1 minute a room; the replay takes half the time. A death ends the run too:
 | `Editions.Set '["Classic"]'`, `'["Anniversary"]'`, `Editions.Show` | Sets the edition at once (no wipe) and reads it: edition, render pipeline, `classic` class of the HUD. The edition is saved (the editor's settings file, `Prefs`): set the Anniversary back after a check in the Classic; `start` prints the edition it plays in. Outside Play mode it only saves the choice (the editor's pipeline and scenes stay as they are) |
 | `Editions.Flip '[2]'`, `Editions.Leaks` | Switches the edition n times at once; an even count checks every renderer got its materials back (`back=True`; the player's outfit instances of the Classic are made again, and a tile repainted by play in between differs); then, in the Classic, lists the shown renderers still wearing a paired Anniversary material (`leaks=0` expected) |
 | `Feel.Show` | Time scale, pause, shake offset and roll (around the rest moved by the turn focus), trauma, screen shake setting, turn focus offset, camera offset from its rest (`fromRest`, 0.000 when back), hit flashes shown with their amount |
-| `Feel.Turns '[30]'` | For real seconds, logs `[turns] +seconds` lines: each `TurnChanged` (the entity playing, each ring's target turn state with its current value, hover, target, fade), the camera's turn focus when it settles (offset, time taken, `Feel.Show`'s camera line) and the state at the end. Start it, then `Combat.Deploy` / `Combat.EndTurn`, and read the lines with `unity --json command console get --level log` |
 | `Feel.Watch '[6]'` | For real seconds, logs `[feel] +seconds` lines: each hit (health lost, then its weight from `ImpactFeedback.HitWeighed`) and death, each hit stop (frozen real time, then the time scale), the strongest flash and camera offset until all is back to rest, and the state at the end. Start it, then hit (`Combat.HitAll '[40]'`, `Combat.EndTurn`), and read the lines with `unity --json command console get --level log` |
 | `Seeds.Start '[424242]'` | Starts a new run on that seed (the game scene, through the wipe), from any scene, the menu's included; `0` draws one. Wait ~14 s |
 | `Seeds.Show` | The run's seed, each `GameRandom` stream's state, the player's name and every room of the map with its layout index: run the same inputs on two runs of one seed and diff the outputs to check that a change keeps the run deterministic |
@@ -84,15 +81,13 @@ About 1 minute a room; the replay takes half the time. A death ends the run too:
 | `Replay.Start '["current"]'` | Replays a command journal (`current`: `commands.json`, `previous`, `replay`, or a path): a new run on its seed and edition, each command pushed once the game is ready for it. Poll `Replay.Status` every few seconds: `done: N commands replayed …, K/K states identical`, or where it diverged and the first line of state that differs (`state-expected.json` / `state-replayed.json` in the persistent data folder). Before a commit touching the combat: play a combat, replay it, all states identical |
 | `Replay.Status`, `Replay.Stop`, `Replay.Journal '[10]'` | The replay's state; stops it; the live journal: seed, edition, count, player turn and its last commands |
 | `State.Hash`, `State.Dump`, `State.Checkpoints '[3]'` | The logical state now (`StateSnapshot`), its JSON, the journal's last recorded states |
-| `Probe.Feet` | Each `FootIK`: clip playing, pelvis offset, and per foot its IK weight and the heights above the ground of its sole and toes after the IK (a planted sole reads about minus the sink). Too slow to follow an attack: log from a coroutine for that |
-| `Probe.Hover` | Hovered tile and entity, target / threat / attack tiles, enemy info panel, damage previews, outlines, rings' hover and target |
+| `Probe.Hover` | Hovered tile and entity, target / threat / attack tiles, enemy info panel, damage previews, outlines, the rings as `Probe.Overlays` prints them |
 | `Transition.Show` | The room wipe (`SlantedWipe` `Hud.Fade`): phase and progress, display, picking mode, duration, fill color, and the element the pointer picks at the middle of the screen (`nothing` = the game gets it) |
-| `Transition.Watch '["NORTH", "<folder>"]'`, `'["", ""]'` | Changes room (or, with `""`, waits for the next change, e.g. from `Pointer.ClickExit`) and logs `[wipe] +seconds` lines: each phase with its real duration, the room and player at each phase, and `Transition.Show` at the end. With a folder (absolute, e.g. the scratchpad), saves game view screenshots mid-cover, at the covered moment and mid-reveal; a capture slows those frames. Read the lines with `unity --json command console get --level log` |
 | `Pointer.HoverCollectable '[0, 0, 0]'` | Moves the real mouse over the nth collectable of the room (by x), a height in meters above its center (0: its orb, which picks its tile) and meters aside (`'[0, 0, 3]'` moves it off): its relic answers the hover (`RelicHover`) |
 | `Pointer.HoverExit '["NORTH"]'` | Moves the real mouse over an exit (or `ANY`): its portal brightens and the minimap marks the room it leads to (the game sees it on the next frame) |
 | `Pointer.ClickExit '["ANY"]'` | Clicks an exit (or `NORTH`...): the player walks there and changes room out of combat |
 | `World.Move '["NORTH"]'` | Changes room at once |
-| `Bag.Show`, `Bag.Toggle`, `Bag.PickUp`, `Bag.TakeFromChest` | Inventory screen, collectable pickup, chest to player grid |
+| `Bag.Show`, `Bag.Toggle`, `Bag.PickUp`, `Bag.TakeFromChest` | Inventory screen, collectable pickup, the first item of the chest that fits to the player grid |
 
 To probe something else, add a public static method returning a string to `Playtest.cs` (keep it generic, it is shared) or write a one-off file in the scratchpad and run it with `unity --json command script run --file <file> --entry Class.Method --args '[...]'`. For a visual check: `unity command capture game_view --source screen --output-path <absolute path.png>` (the scratchpad: a path relative to the project root, or under `Assets`, would land in the project). Another screen shape: `unity --json command script run --file .claude/skills/unity-playtest/scripts/GameViewSize.cs --entry GameViewSize.Set --args '[1920, 1200]'` sets the Game view's resolution (in or out of Play mode); set it back to `[1920, 1080]` afterwards.
 
@@ -101,5 +96,5 @@ To probe something else, add a public static method returning a string to `Playt
 - The map is random: read `Probe.Status` before assuming a room type or an exit.
 - `no target in range` from `Combat.Cast` is not a failure: end a turn so that the enemies come closer.
 - A timeout of `script run` right after `start` means the scene is still loading: wait and retry.
-- The probes run in the editor's input update: `GameInput.PointerPosition` and the mouse read there are not the game's. Drive the mouse with the `Pointer.Hover*` / `Press` probes and read the result on the next call: they write the mouse state from a coroutine of the map on the game's next frame (`InputState.Change`, `Dynamic` update, like `Studio.cs`), so they work with the Game view unfocused, and keep the last position and button in the AppDomain (`ttu.cursor`, `ttu.button`, shared with `Studio.cs`).
+- The probes run in the editor's input update: `GameInput.PointerPosition` and the mouse read there are not the game's. Drive the mouse with the `Pointer.Hover*` / `Press` probes and read the result on the next call: they write the mouse state from a coroutine of the map on the game's next frame (`InputState.Change`, `Dynamic` update), so they work with the Game view unfocused, and keep the last position and button in the AppDomain (`ttu.cursor`, `ttu.button`; the `Studio` mouse steps of `sound-brief`, in the same file, write through the same state, at once from the game's frames).
 - Report what was played and seen; never claim a behavior you did not observe.

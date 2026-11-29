@@ -35,11 +35,6 @@ public static class GameViewSize
         return $"game view {width}x{height} (index {index})";
     }
 
-    /// <summary>
-    /// The size the game sees
-    /// </summary>
-    public static string Show() => $"screen {Screen.width}x{Screen.height}";
-
     private static object Group()
     {
         Type sizesType = editor.GetType("UnityEditor.GameViewSizes");

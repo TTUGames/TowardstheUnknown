@@ -64,7 +64,6 @@ def main():
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     by_main = {v['main']: v for v in state.values()}
     dev = dev_index()
-    path_of_guid = dev
 
     def classic_path(spec):
         """The working tree path of a pair's side under Assets/Art/Classic, or None"""
@@ -125,7 +124,7 @@ def main():
             continue
         data = open(os.path.join(ROOT, path), 'rb').read()
         for m in GUID_RE.finditer(data):
-            dep = path_of_guid.get(m.group(1).decode())
+            dep = dev.get(m.group(1).decode())
             if dep and dep != path and dep.startswith(DEST + '/'):
                 users.setdefault(dep, set()).add(path)
     for _ in range(len(classic_files)):

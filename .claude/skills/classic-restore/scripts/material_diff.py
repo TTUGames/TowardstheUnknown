@@ -1,8 +1,7 @@
 """Lists the materials of the working tree that kept their GUID from main but render differently: another shader, a shader whose
 file changed, other textures, colors or values. Those are the materials the Classic edition pairs with their main version.
 
-    python3 material_diff.py            summary: one line per changed material with the reason
-    python3 material_diff.py --paths    only the main paths, to pass to restore.py
+    python3 material_diff.py    one line per changed material with the reason
 """
 import re
 import sys
@@ -44,7 +43,6 @@ def parse(text):
         elif m and section == 'color':
             colors[m.group(1)] = tuple(round(float(v), 3) for v in re.findall(r'[-\d.e]+', m.group(2))[:4])
         i += 1
-    keywords = set(re.findall(r'_[A-Z0-9_]+', (re.search(r'm_ValidKeywords:(.*?)m_', text, re.S) or re.search(r'm_ShaderKeywords: (.*)', text) or [None, ''])[1] or ''))
     return shader, textures, floats, colors
 
 
@@ -73,13 +71,11 @@ def compare(main_text, dev_text, main_idx, dev_idx):
 def main():
     main_idx = main_index()
     dev_idx = dev_index()
-    only_paths = '--paths' in sys.argv
     for guid, dev_path in sorted(dev_idx.items(), key=lambda kv: kv[1]):
         if not dev_path.endswith('.mat') or guid not in main_idx or not main_idx[guid].endswith('.mat'):
             continue
-        if dev_path.startswith(('Assets/ThirdParty/', 'Assets/Plugins/', 'Assets/Wwise/', 'Assets/Art/Classic/')):
-            if not dev_path.startswith('Assets/ThirdParty/'):
-                continue
+        if dev_path.startswith(('Assets/Plugins/', 'Assets/Wwise/', 'Assets/Art/Classic/')):
+            continue
         main_path = main_idx[guid]
         # An unchanged file still renders differently when its shader was rewritten: compare() checks the shader file too
         with open(os.path.join(ROOT, dev_path), encoding='utf-8', errors='replace') as f:
@@ -87,10 +83,7 @@ def main():
         reasons = compare(git('show', f'main:{main_path}'), dev_text, main_idx, dev_idx)
         if not reasons:
             continue
-        if only_paths:
-            print(main_path)
-        else:
-            print(f'{dev_path}  <-  {main_path}\n    ' + ', '.join(reasons[:8]) + (' ...' if len(reasons) > 8 else ''))
+        print(f'{dev_path}  <-  {main_path}\n    ' + ', '.join(reasons[:8]) + (' ...' if len(reasons) > 8 else ''))
     return 0
 
 

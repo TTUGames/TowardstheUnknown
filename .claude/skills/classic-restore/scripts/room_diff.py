@@ -3,7 +3,6 @@
     python3 room_diff.py                          summary of every room
     python3 room_diff.py CombatRoom03 BossRoom01    only these rooms (file names, without .prefab)
     python3 room_diff.py --json out.json          also write the full result as JSON
-    python3 room_diff.py --details                print every object of the lists, not only the counts
     python3 room_diff.py --dump CombatRoom03       print the visible objects read on both sides (to debug the matching)
 
 Read-only: main is read with git show / git grep, nothing is checked out and no asset is written.
@@ -46,10 +45,9 @@ import json
 import math
 import os
 import re
-import subprocess
 import sys
+from restore import ROOT, git, main_index, dev_index
 
-ROOT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
 MAIN_ROOMS = 'Assets/Resources/Prefabs/Rooms'
 DEV_ROOMS = 'Assets/Prefabs/Rooms'
 GRASS_SCRIPT_NAME = 'GrassPatch.cs'  # the GrassPatch MonoBehaviour, found by its file name on each side
@@ -65,13 +63,6 @@ RENDERER_CLASSES = {'23', '137'}
 SEEN_CLASSES = {'23', '33', '137', '108', '198', '199', '2083', '212', '120', '96'}
 MODEL_EXT = ('.fbx', '.obj', '.blend')
 MASK = 0x7FFFFFFFFFFFFFFF
-
-
-def git(*args):
-    out = subprocess.run(['git', '-c', 'core.quotepath=off', *args], capture_output=True, cwd=ROOT)
-    if out.returncode != 0:
-        raise RuntimeError(out.stderr.decode(errors='replace'))
-    return out.stdout.decode('utf-8', errors='replace')
 
 
 # ---------------------------------------------------------------- math
@@ -196,22 +187,8 @@ class Side:
 
     def __init__(self, name):
         self.name = name
-        self.guids = {}  # guid -> path
+        self.guids = main_index() if name == 'main' else dev_index()  # guid -> path
         self.hier_cache, self.source_cache, self.meta_cache = {}, {}, {}
-        if name == 'main':
-            for line in git('grep', '-e', '^guid:', 'main', '--', '*.meta').splitlines():
-                m = re.match(r'main:(.*)\.meta:guid: ([0-9a-f]{32})', line)
-                if m:
-                    self.guids[m.group(2)] = m.group(1)
-        else:
-            for folder, _, names in os.walk(os.path.join(ROOT, 'Assets')):
-                for n in names:
-                    if n.endswith('.meta'):
-                        path = os.path.join(folder, n)
-                        with open(path, 'rb') as f:
-                            m = re.search(rb'^guid: ([0-9a-f]{32})', f.read(400), re.M)
-                        if m:
-                            self.guids[m.group(1).decode()] = os.path.relpath(path, ROOT).replace('\\', '/')[:-5]
         self.grass_scripts = {g for g, p in self.guids.items() if p.endswith('/' + GRASS_SCRIPT_NAME)}
         self.blobs = None
 
@@ -771,19 +748,9 @@ def diff_room(main_room, dev_room, material_map):
 
 # ---------------------------------------------------------------- main
 
-def room_pairs():
-    main_rooms, dev_rooms = {}, {}
-    for line in git('grep', '-e', '^guid:', 'main', '--', MAIN_ROOMS + '/*.prefab.meta').splitlines():
-        m = re.match(r'main:(.*)\.meta:guid: ([0-9a-f]{32})', line)
-        if m:
-            main_rooms[m.group(2)] = m.group(1)
-    for folder, _, names in os.walk(os.path.join(ROOT, DEV_ROOMS)):
-        for n in names:
-            if n.endswith('.prefab'):
-                path = os.path.relpath(os.path.join(folder, n), ROOT).replace('\\', '/')
-                with open(os.path.join(ROOT, path + '.meta')) as f:
-                    m = re.search(r'^guid: ([0-9a-f]{32})', f.read(), re.M)
-                dev_rooms[m.group(1)] = path
+def room_pairs(main_side, dev_side):
+    main_rooms = {g: p for g, p in main_side.guids.items() if p.startswith(MAIN_ROOMS + '/') and p.endswith('.prefab')}
+    dev_rooms = {g: p for g, p in dev_side.guids.items() if p.startswith(DEV_ROOMS + '/') and p.endswith('.prefab')}
     pairs = [(main_rooms[g], dev_rooms[g]) for g in dev_rooms if g in main_rooms]
     return (sorted(pairs, key=lambda p: natural(p[1])),
             sorted(p for g, p in main_rooms.items() if g not in dev_rooms),
@@ -815,13 +782,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('rooms', nargs='*')
     ap.add_argument('--json')
-    ap.add_argument('--details', action='store_true')
     ap.add_argument('--dump')
     args = ap.parse_args()
     sys.stdout.reconfigure(errors='replace')
 
     main_side, dev_side = Side('main'), Side('dev')
-    pairs, main_only, dev_only = room_pairs()
+    pairs, main_only, dev_only = room_pairs(main_side, dev_side)
 
     if args.dump:
         for mp, dp in pairs:
@@ -858,19 +824,6 @@ def main():
                     n = sum(1 for m in res[key] if m['slot_missing_in'])
                     extra = f'  ({n} slots present on one side only)' if n else ''
                 print(f"    {label:17} {kinds(res[key])}{extra}")
-        if args.details:
-            for o in res['anniversary_only']:
-                print(f"      + {o['kind']:8} {o['name'][:36]:36} {o['source'] or o['mesh'] or '-'} {o['position']} "
-                      f"dev#{o['dev_fileID']}")
-            for o in res['classic_only']:
-                print(f"      - {o['kind']:8} {o['name'][:36]:36} "
-                      f"{os.path.basename(o['source_path'] or o['mesh_path'] or '-')} {o['room']['position']} "
-                      f"main#{o['main_fileID']}")
-            for o in res['moved']:
-                print(f"      ~ {o['kind']:8} {o['name'][:36]:36} {o['source']} d={o['distance']} a={o['angle']} "
-                      f"s={o['scale_delta']} {o['main_position']} -> {o['dev_position']}")
-            for o in res['material_changes']:
-                print(f"      * {o['kind']:8} {o['name'][:36]:36} [{o['slot']}] {short(o['main'])} -> {short(o['dev'])}")
 
     # dev material -> the main materials it stands for
     result['material_map'] = {}

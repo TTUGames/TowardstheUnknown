@@ -2,7 +2,6 @@
 
     python3 restore.py <main path>...            restore these assets (paths as on main, e.g. Assets/Resources/VFX/Crystal/MAT_OrigineGolem.mat)
     python3 restore.py --dry-run <main path>...  print what would be written
-    python3 restore.py --where <main path>...    print the dev path and GUID of already restored or reused assets
     python3 restore.py --force <main path>...    restore them even when the working tree has them unchanged: a material whose
                                                 own file is main's but whose shader the Anniversary rewrote
 
@@ -105,7 +104,7 @@ class Restorer:
             with open(STATE, 'w') as f:
                 json.dump(self.state, f, indent=1, sort_keys=True)
 
-    def resolve(self, guid, stack=()):
+    def resolve(self, guid):
         """The GUID to use in dev for a main GUID, restoring the asset if needed"""
         if guid in BUILTIN or guid not in self.main:
             return guid
@@ -119,11 +118,9 @@ class Restorer:
             return guid
         if guid in self.dev and same_content(main_path, self.dev[guid]):
             return guid
-        if guid in stack:
-            return self.state.get(guid, {}).get('guid', guid)
-        return self.restore(main_path, stack)
+        return self.restore(main_path)
 
-    def restore(self, main_path, stack=()):
+    def restore(self, main_path):
         meta = git('show', f'main:{main_path}.meta')
         guid = re.search(r'^guid: ([0-9a-f]{32})', meta, re.M).group(1)
         if guid in self.state:
@@ -136,7 +133,7 @@ class Restorer:
         if is_text(main_path):
             def swap(m):
                 old = m.group(1).decode()
-                new = self.resolve(old, stack + (guid,))
+                new = self.resolve(old)
                 return m.group(0).replace(m.group(1), new.encode())
             data = GUID_RE.sub(swap, data)
         if main_path.endswith('.shader') and new_guid != guid:
@@ -190,27 +187,17 @@ def refresh(restorer, ref):
 def main():
     args = sys.argv[1:]
     dry_run = '--dry-run' in args
-    where = '--where' in args
     force = '--force' in args
-    if '--refresh' in args:
-        ref = args[args.index('--refresh') + 1]
-        restorer = Restorer(dry_run)
-        refresh(restorer, ref)
-        for line in restorer.written:
-            print(('would write ' if dry_run else 'wrote ') + line)
-        for line in restorer.warnings:
-            print('WARNING', line)
-        return 0
+    refreshing = '--refresh' in args
     paths = [a for a in args if not a.startswith('--')]
-    if not paths:
+    # An unknown flag is refused, not ignored: the paths given with it would be restored
+    if any(a.startswith('--') and a not in ('--dry-run', '--force', '--refresh') for a in args) or not (paths or refreshing):
         print(__doc__)
         return 1
     restorer = Restorer(dry_run)
-    if where:
-        by_main = {v['main']: v for v in restorer.state.values()}
-        for p in paths:
-            print(p, '->', by_main.get(p, 'not restored'))
-        return 0
+    if refreshing:
+        refresh(restorer, args[args.index('--refresh') + 1])
+        paths = []
     for p in paths:
         meta = git('show', f'main:{p}.meta')
         guid = re.search(r'^guid: ([0-9a-f]{32})', meta, re.M).group(1)
@@ -221,7 +208,8 @@ def main():
         if result == guid and guid in restorer.dev and guid not in restorer.state:
             # Asked explicitly: an asset identical in dev is reused, say so
             print(f'reused as is: {p} -> {restorer.dev[guid]}')
-    restorer.save()
+    if not refreshing:
+        restorer.save()
     for line in restorer.written:
         print(('would write ' if dry_run else 'wrote ') + line)
     for line in restorer.warnings:

@@ -60,56 +60,13 @@ public static class AttackFilm
 #endif
 
     /// <summary>
-    /// Casts an artifact like <see cref="Shoot"/>, at the game's own pace, without filming: to measure in real time (Feet, Feel.Watch)
+    /// Casts an artifact like <see cref="Shoot"/>, at the game's own pace, without filming: to measure in real time (Feel.Watch)
     /// </summary>
-    /// <param name="feetSeconds">When over 0, measures the planted feet (<see cref="Feet"/>) for these seconds from the frame
-    /// after the cast, once the caster has turned towards its target</param>
-    public static string Cast(string ability, float feetSeconds)
+    public static string Cast(string ability)
     {
         string result = Shoot(ability, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "attack-film-unused"), 0, 0);
         Time.captureDeltaTime = 0;
-        if (feetSeconds > 0) ActionManager.Run(FeetAfterAFrame());
         return result;
-
-        IEnumerator FeetAfterAFrame()
-        {
-            yield return null;
-            Feet(feetSeconds);
-        }
-    }
-
-    /// <summary>
-    /// For the game seconds, logs "[feet]" lines: how far the player's planted feet slide on the ground after the foot IK (the
-    /// sum of their moves while fully planted) and how many times they lift. Cast right after, then read the console
-    /// </summary>
-    public static string Feet(float seconds)
-    {
-        FootIK ik = GameScene.Player != null ? GameScene.Player.GetComponentInChildren<FootIK>() : null;
-        if (ik == null || !ik.isActiveAndEnabled) return "no foot IK on the player";
-        ActionManager.Run(Watch());
-        return $"watching the feet for {seconds} s";
-
-        IEnumerator Watch()
-        {
-            float start = Time.time, slide = 0;
-            int lifts = 0;
-            FootIK.Foot lastLeft = ik.Left, lastRight = ik.Right;
-            void Measure(FootIK.Foot foot, FootIK.Foot last)
-            {
-                if (foot.grounded && foot.weight >= 1 && last.grounded && last.weight >= 1)
-                    slide += Vector3.Distance(new Vector3(foot.target.x, 0, foot.target.z), new Vector3(last.target.x, 0, last.target.z));
-                else if (last.weight >= 1 && foot.weight < 1) lifts++;
-            }
-            while (Time.time - start < seconds)
-            {
-                yield return null;
-                Measure(ik.Left, lastLeft);
-                Measure(ik.Right, lastRight);
-                lastLeft = ik.Left;
-                lastRight = ik.Right;
-            }
-            Debug.Log($"[feet] planted feet slid {slide * 100:0.0} cm, lifted {lifts} time(s) in {seconds} s");
-        }
     }
 
     /// <summary>
@@ -118,8 +75,7 @@ public static class AttackFilm
     public static string Approach(int distance)
     {
         PlayerTurn player = GameScene.Player;
-        EnemyStats target = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude)
-            .OrderBy(e => (e.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+        EnemyStats target = Nearest();
         if (target == null) return "no enemy";
         Vector3 from = target.transform.position;
         Tile tile = Object.FindObjectsByType<Tile>(FindObjectsInactive.Exclude)
@@ -127,7 +83,6 @@ public static class AttackFilm
             .OrderBy(t => (t.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
         if (tile == null) return "no free tile at " + distance;
         var move = player.GetComponent<TacticsMove>();
-        move.CurrentTile?.SetEntity(null);
         player.transform.position = new Vector3(tile.transform.position.x, player.transform.position.y, tile.transform.position.z);
         move.SetCurrentTileFromRaycast();
         Vector3 look = from - player.transform.position;
@@ -136,30 +91,40 @@ public static class AttackFilm
         return $"player on {move.CurrentTile?.name}, {distance} from {target.name}";
     }
 
+    // The enemy the nearest to the player
+    private static EnemyStats Nearest() => Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude)
+        .OrderBy(e => (e.transform.position - GameScene.Player.transform.position).sqrMagnitude).FirstOrDefault();
+
+    // Why nothing can be cast now, null when it can
+    private static string Refusal() => GameScene.Player == null ? "not in a game" : ActionManager.IsBusy ? "the queue is busy" : null;
+
+    private static void ClearFrames(string folder)
+    {
+        System.IO.Directory.CreateDirectory(folder);
+        foreach (string file in System.IO.Directory.GetFiles(folder, "frame-*.png")) System.IO.File.Delete(file);
+    }
+
     /// <param name="ability">The asset name of the artifact (Data/Artifacts)</param>
     /// <param name="folder">An absolute folder, emptied of its frames first</param>
     /// <param name="step">Game seconds between two frames</param>
     /// <param name="seconds">Game seconds filmed from the cast</param>
     public static string Shoot(string ability, string folder, float step, float seconds)
     {
+        if (Refusal() is string refusal) return refusal;
         PlayerTurn player = GameScene.Player;
-        if (player == null) return "not in a game";
-        if (ActionManager.IsBusy) return "the queue is busy";
 #if UNITY_EDITOR
         var data = UnityEditor.AssetDatabase.LoadAssetAtPath<ArtifactData>($"Assets/Data/Artifacts/{ability}.asset");
 #else
         ArtifactData data = null;
 #endif
         if (data == null) return "no artifact " + ability;
-        EnemyStats target = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude)
-            .OrderBy(e => (e.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+        EnemyStats target = Nearest();
         // Cast on the player's own tile: a self spell, or a zone around the caster (range 0, ShockWave)
         Tile tile = data.target == EntityType.PLAYER || target == null || data.range.max == 0
             ? player.GetComponent<TacticsMove>().CurrentTile
             : target.GetComponent<TacticsMove>().CurrentTile;
 
-        System.IO.Directory.CreateDirectory(folder);
-        foreach (string file in System.IO.Directory.GetFiles(folder, "frame-*.png")) System.IO.File.Delete(file);
+        ClearFrames(folder);
         var artifact = new Artifact(data);
         MethodInfo cast = typeof(PlayerAttack).GetMethod("Cast", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(Artifact), typeof(Tile) }, null);
         Time.captureDeltaTime = step;
@@ -174,21 +139,18 @@ public static class AttackFilm
     /// </summary>
     public static string ShootEnemy(string pattern, string folder, float step, float seconds)
     {
+        if (Refusal() is string refusal) return refusal;
         PlayerTurn player = GameScene.Player;
-        if (player == null) return "not in a game";
-        if (ActionManager.IsBusy) return "the queue is busy";
 #if UNITY_EDITOR
         var data = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyPatternData>($"Assets/Data/EnemyPatterns/{pattern}.asset");
 #else
         EnemyPatternData data = null;
 #endif
         if (data == null) return "no pattern " + pattern;
-        EnemyStats caster = Object.FindObjectsByType<EnemyStats>(FindObjectsInactive.Exclude)
-            .OrderBy(e => (e.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+        EnemyStats caster = Nearest();
         if (caster == null) return "no enemy";
         Tile tile = data.target == EntityType.ENEMY ? caster.GetComponent<TacticsMove>().CurrentTile : player.GetComponent<TacticsMove>().CurrentTile;
-        System.IO.Directory.CreateDirectory(folder);
-        foreach (string file in System.IO.Directory.GetFiles(folder, "frame-*.png")) System.IO.File.Delete(file);
+        ClearFrames(folder);
         Time.captureDeltaTime = step;
         new EnemyPattern(data).Cast(caster, tile);
         ActionManager.Run(Film(folder, step, seconds, pattern, caster));
