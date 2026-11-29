@@ -191,6 +191,16 @@ Gaps with the original left as they are (decided on 18/10):
 
 ## Comparing with the original
 
-The reference for the Classic is commit `b067cad` ("build(wwise): upgrade Wwise integration to 2025.1"): the original release (`main`, v1.0.4, `378dda5`) ported to Unity 6000.6 and Wwise 2025.1 before any Anniversary change. No checkout of it is kept: opening it in an editor needs fixes that were never committed (the Amplify Shader Editor plugin removed, Bitgem's `GetInstanceID` calls replaced, `DefaultUnityProject/ExampleAssets` taken back from `378dda5`).
+The reference for the Classic is commit `b067cad` ("build(wwise): upgrade Wwise integration to 2025.1"): the original release (`main`, v1.0.4, `378dda5`) ported to Unity 6000.6 and Wwise 2025.1 before any Anniversary change, so it looks and plays like the original while opening in the same editor version. It lives in a worktree next to the project on the Windows PC (not on the Mac), kept to go back and forth:
+
+| | |
+|---|---|
+| Path | `S:\Unity\TowardstheUnknown-Original`, on the local branch `original-reference` from `b067cad`: it holds the few fixes the reference needs to open on 6000.6 (the Amplify Shader Editor plugin removed, Bitgem's `GetInstanceID` calls replaced, its own CLI port, and `DefaultUnityProject/ExampleAssets` with the materials using it taken back from the release `378dda5`: the reorganization before `b067cad` had deleted that folder, leaving the tiles, GreatNanuko and GreatKameiko untextured). It still opens in Unity 6000.6, not in the project's Unity 7. Never pushed: its `pushRemote` is set to a remote that doesn't exist |
+| Created with | `git worktree add --detach ../TowardstheUnknown-Original b067cad` then `git switch -c original-reference`, then the project's `Library` copied into it (`robocopy Library ..\TowardstheUnknown-Original\Library /E /MT:16 /XF *.lock EditorInstance.json`) so that the first import takes minutes, not hours |
+| CLI port | Both editors would take the pipeline's first free port, 7800, and the CLI can't tell them apart. The reference branch has `Assets/Settings/Pipeline/EditorPipelineManager.asset` (`m_Port: 7820`); the project's editor keeps 7800 |
+| CLI bridge | `com.unity.pipeline` is already in `b067cad`'s manifest (0.7.0-exp.1). A reference commit without it needs `"com.unity.pipeline": "0.8.0-exp.1"` added to its `Packages/manifest.json`, locally |
+| Opening | `unity open S:/Unity/TowardstheUnknown-Original`; `unity status` lists both editors |
+| Driving | `unity command --project-path S:/Unity/TowardstheUnknown-Original <command>`: `editor_play`, `run_script`, `capture_game_view`; its code is the original's, so `Playtest.cs` doesn't apply: probes are written against its classes |
+| Removing | `unity close` it, then `git worktree remove --force ../TowardstheUnknown-Original` |
 
 Look at an original asset with `git show main:<path>` (`b067cad:<path>` for its Unity 6 version), or restore it under `Art/Classic` with the `classic-restore` skill, whose `material_diff.py`, `assignment_diff.py` and `room_diff.py` list what the Anniversary changed. Then compare the same situation in both editions (`Editions.Set` of `unity-playtest`, `compare.sh` of `room-inspect` for the rooms).

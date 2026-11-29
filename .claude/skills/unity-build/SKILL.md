@@ -11,6 +11,8 @@ Run from the repo root, in the background (about 5 min of Addressables and 4 min
 .claude/skills/unity-build/scripts/build.sh [output folder] [--dev]
 ```
 
+On a Mac editor (no Windows module), `BUILD_TARGET=StandaloneOSX` before the command builds the macOS player into `../Builds/TowardstheUnknown-macOS` instead: a smoke test of the build's content (launch `Contents/MacOS/Towards the Unknown -screen-fullscreen 0`, read `~/Library/Logs/TTU Games/Towards the Unknown/Player.log`), not a release.
+
 - `BuildAddressables.cs` (through `script run`) cleans and builds the Addressables content: the player build does not (`BuildAddressablesWithPlayerBuild` is off), and without it the Classic finds no `ClassicSkin` bundle.
 - Then `build run` builds `StandaloneWindows64` with the scenes of the build settings, `build status` is polled, and `report.py` prints the result, size, duration and the first errors; exit 1 unless it succeeded. `--dev` makes a development build, from a clean build cache: a Release build caches Hot Reload's settings asset without its script, which only development builds ship, and the player would log « different serialization layout » at launch.
 - `steam_appid.txt` is copied next to the exe, so that Steam initializes without launching the game from Steam (the Steam client must run).
