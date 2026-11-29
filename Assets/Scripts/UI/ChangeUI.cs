@@ -74,6 +74,9 @@ public class ChangeUI : MonoBehaviour
 
     private void OnToggleInventory(InputAction.CallbackContext context)
     {
+        // Shift+Tab is the Steam overlay's shortcut: its Tab reaches the game too, and would open the inventory under the overlay
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && context.control == keyboard.tabKey && keyboard.shiftKey.isPressed) return;
         if (!uIPause.IsPaused && !Results.IsShown)
             inventory.Toggle();
     }
