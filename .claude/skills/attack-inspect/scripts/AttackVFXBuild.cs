@@ -20,13 +20,15 @@ public static class AttackVFXBuild
         float delayAdd = args.Length > 9 ? F(args[9]) : 0;
         float scale = args.Length > 10 ? F(args[10]) : 1;
 
-        string source = $"Assets/Prefabs/VFX/{name}.prefab";
         string anniversary = $"Assets/Prefabs/VFX/Attacks/{name}.prefab";
         string classic = $"Assets/Art/Classic/Prefabs/VFX/Attacks/{name}_Classic.prefab";
+        // The prefab the attack played before its rework; once it is copied as the Classic side and nothing else uses it,
+        // it is deleted and the Classic copy is the source of a rebuild
+        string source = File.Exists(classic) ? classic : $"Assets/Prefabs/VFX/{name}.prefab";
         Directory.CreateDirectory(Path.GetDirectoryName(anniversary));
         Directory.CreateDirectory(Path.GetDirectoryName(classic));
         AssetDatabase.Refresh();
-        if (!File.Exists(classic) && !AssetDatabase.CopyAsset(source, classic)) return "copy classic failed";
+        if (source != classic && !AssetDatabase.CopyAsset(source, classic)) return "copy classic failed";
         if (!File.Exists(anniversary) && !AssetDatabase.CopyAsset(source, anniversary)) return "copy anniversary failed";
 
         GameObject root = PrefabUtility.LoadPrefabContents(anniversary);

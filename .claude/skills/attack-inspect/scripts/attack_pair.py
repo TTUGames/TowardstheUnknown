@@ -23,10 +23,12 @@ def main():
     name = sys.argv[2] if len(sys.argv) > 2 else artifact
     anniversary = f"Assets/Prefabs/VFX/Attacks/{name}.prefab"
     classic = f"Assets/Art/Classic/Prefabs/VFX/Attacks/{name}_Classic.prefab"
-    old, new = guid(f"Assets/Prefabs/VFX/{name}.prefab"), guid(anniversary)
+    former = f"Assets/Prefabs/VFX/{name}.prefab"
+    # The former prefab is deleted once nothing uses it: the artifact already points to the Anniversary's then
+    old, new = guid(former) if os.path.exists(os.path.join(ROOT, former)) else None, guid(anniversary)
     data = os.path.join(ROOT, "Assets", "Data", "Artifacts", artifact + ".asset")
     text = open(data, encoding="utf-8", newline="").read()
-    if f"guid: {old}," in text:
+    if old and f"guid: {old}," in text:
         text = text.replace(f"guid: {old},", f"guid: {new},")
         open(data, "w", encoding="utf-8", newline="").write(text)
         print("pointed", artifact, "to", anniversary)
