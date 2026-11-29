@@ -48,9 +48,11 @@ public static class AttackVFXBuild
             if (twin == null || !twin.TryGetComponent(out ParticleSystem was)) continue;
             ParticleSystem.MainModule original = was.main;
             ParticleSystem.MinMaxCurve startDelay = original.startDelay;
+            // The start delay runs at the system's simulation speed: a system at x3 waits a third of it
+            float added = delayAdd * original.simulationSpeed;
             // constant is constantMax: a constant delay moves once
-            if (startDelay.mode == ParticleSystemCurveMode.TwoConstants) startDelay.constantMin += delayAdd;
-            startDelay.constantMax += delayAdd;
+            if (startDelay.mode == ParticleSystemCurveMode.TwoConstants) startDelay.constantMin += added;
+            startDelay.constantMax += added;
             main.startDelay = startDelay;
             // A burst-only effect never holds more than its bursts: the pool allocates the whole capacity
             ParticleSystem.EmissionModule emission = system.emission;
