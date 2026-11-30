@@ -125,7 +125,7 @@ public class InventoryScreen : MonoBehaviour
         GameInput.Controls.Inventory.Grab.performed += OnPadGrab;
         GameInput.Controls.Inventory.Store.performed += OnPadStore;
         GameInput.Controls.Inventory.Back.performed += OnPadBack;
-        GameInput.GlyphsChanged += WriteControlsHint;
+        GameInput.GlyphsChanged += OnGlyphsChanged;
     }
 
     private void OnDisable()
@@ -135,7 +135,7 @@ public class InventoryScreen : MonoBehaviour
         GameInput.Controls.Inventory.Grab.performed -= OnPadGrab;
         GameInput.Controls.Inventory.Store.performed -= OnPadStore;
         GameInput.Controls.Inventory.Back.performed -= OnPadBack;
-        GameInput.GlyphsChanged -= WriteControlsHint;
+        GameInput.GlyphsChanged -= OnGlyphsChanged;
     }
 
     private readonly StickRepeat padRepeat = new();
@@ -169,6 +169,12 @@ public class InventoryScreen : MonoBehaviour
         if (!IsOpen) return;
         if (drag.ItemInHand != null) drag.CancelDrag();
         else Toggle();
+    }
+
+    private void OnGlyphsChanged()
+    {
+        WriteControlsHint();
+        chestHint?.Refresh();
     }
 
     /// <summary>
@@ -275,7 +281,13 @@ public class InventoryScreen : MonoBehaviour
         Chest.Show(TetrisInventoryData.FromArtifacts(artifacts));
         drag.ResetPadCursor();
         if (Edition.Profile.chestReveal) Chest.Reveal(RevealDelay, RevealInterval, PlayReveal);
-        chestHint.TryShow("Chest", "HintChest", HintCard.Key(GameInput.Controls.Inventory.Rotate));
+        chestHint.TryShow("Chest", () =>
+        {
+            Controls.InventoryActions inventory = GameInput.Controls.Inventory;
+            return GameInput.Mode == InputMode.Pad
+                ? string.Format(Localization.UI("HintChestPad"), HintCard.Key(inventory.Grab), HintCard.Key(inventory.Store), HintCard.Key(inventory.Rotate))
+                : string.Format(Localization.UI("HintChest"), HintCard.Key(inventory.Rotate));
+        });
     }
 
     // A chest's piece shows: its sound rises with its rarity (the Rarity game parameter, set on this object), a shimmer over

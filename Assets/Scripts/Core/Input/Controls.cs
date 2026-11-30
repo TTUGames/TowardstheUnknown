@@ -902,6 +902,16 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Cancel"",
+                    ""type"": ""Button"",
+                    ""id"": ""af476dbd-51dc-4d7c-a13a-9d321ab847ce"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -1056,6 +1066,17 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
                     ""action"": ""Back"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3887304a-28e5-4506-9fed-1852227889cc"",
+                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""Cancel"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1600,6 +1621,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         m_Menus_SwitchEdition = m_Menus.FindAction("SwitchEdition", throwIfNotFound: true);
         m_Menus_PreviousPage = m_Menus.FindAction("PreviousPage", throwIfNotFound: true);
         m_Menus_NextPage = m_Menus.FindAction("NextPage", throwIfNotFound: true);
+        m_Menus_Cancel = m_Menus.FindAction("Cancel", throwIfNotFound: true);
         // Debug
         m_Debug = asset.FindActionMap("Debug", throwIfNotFound: true);
         m_Debug_Screenshot = m_Debug.FindAction("Screenshot", throwIfNotFound: true);
@@ -2155,6 +2177,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Menus_SwitchEdition;
     private readonly InputAction m_Menus_PreviousPage;
     private readonly InputAction m_Menus_NextPage;
+    private readonly InputAction m_Menus_Cancel;
     /// <summary>
     /// Provides access to input actions defined in input action map "Menus".
     /// </summary>
@@ -2186,6 +2209,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Menus/NextPage".
         /// </summary>
         public InputAction @NextPage => m_Wrapper.m_Menus_NextPage;
+        /// <summary>
+        /// Provides access to the underlying input action "Menus/Cancel".
+        /// </summary>
+        public InputAction @Cancel => m_Wrapper.m_Menus_Cancel;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -2227,6 +2254,9 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @NextPage.started += instance.OnNextPage;
             @NextPage.performed += instance.OnNextPage;
             @NextPage.canceled += instance.OnNextPage;
+            @Cancel.started += instance.OnCancel;
+            @Cancel.performed += instance.OnCancel;
+            @Cancel.canceled += instance.OnCancel;
         }
 
         /// <summary>
@@ -2253,6 +2283,9 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @NextPage.started -= instance.OnNextPage;
             @NextPage.performed -= instance.OnNextPage;
             @NextPage.canceled -= instance.OnNextPage;
+            @Cancel.started -= instance.OnCancel;
+            @Cancel.performed -= instance.OnCancel;
+            @Cancel.canceled -= instance.OnCancel;
         }
 
         /// <summary>
@@ -2902,6 +2935,13 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnNextPage(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Cancel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCancel(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Debug" which allows adding and removing callbacks.
