@@ -51,6 +51,8 @@ public class PlayerTurn : EntityTurn
         for (int i = 0; i < skillActions.Length; i++)
             skillActions[i].performed += skillHandlers[i];
         GameInput.Controls.Gameplay.Cancel.performed += OnCancel;
+        GameInput.Controls.Gameplay.PreviousSkill.performed += OnPreviousSkill;
+        GameInput.Controls.Gameplay.NextSkill.performed += OnNextSkill;
         BoardPointer.TileHovered += OnTileHovered;
         BoardPointer.TileClicked += OnTileClicked;
         BoardPointer.UnselectableTileClicked += OnUnselectableTileClicked;
@@ -63,6 +65,8 @@ public class PlayerTurn : EntityTurn
         for (int i = 0; i < skillActions.Length; i++)
             skillActions[i].performed -= skillHandlers[i];
         GameInput.Controls.Gameplay.Cancel.performed -= OnCancel;
+        GameInput.Controls.Gameplay.PreviousSkill.performed -= OnPreviousSkill;
+        GameInput.Controls.Gameplay.NextSkill.performed -= OnNextSkill;
         BoardPointer.TileHovered -= OnTileHovered;
         BoardPointer.TileClicked -= OnTileClicked;
         BoardPointer.UnselectableTileClicked -= OnUnselectableTileClicked;
@@ -148,6 +152,28 @@ public class PlayerTurn : EntityTurn
         // Like a click on its skill, the key of the artifact aimed with goes back to moving (a key without an artifact too)
         if (hasArtifact && IsAttacking && playerAttack.currentArtifact == artifacts[artifact]) Move();
         else Aim(artifact);
+    }
+
+    private void OnPreviousSkill(InputAction.CallbackContext context) => CycleSkill(-1);
+
+    private void OnNextSkill(InputAction.CallbackContext context) => CycleSkill(1);
+
+    /// <summary>
+    /// Aims with the artifact before or after the one aimed with, around the skills bar; from moving, with the first or
+    /// the last one (the gamepad's shoulders, which has no key per skill)
+    /// </summary>
+    private void CycleSkill(int step)
+    {
+        if (!CanAct) return;
+        var artifacts = Inventory.GetPlayerArtifacts();
+        if (artifacts.Count == 0) return;
+        int current = -1;
+        if (IsAttacking)
+            for (int i = 0; i < artifacts.Count; i++)
+                if (artifacts[i] == playerAttack.currentArtifact) current = i;
+        int next = current < 0 ? (step > 0 ? 0 : artifacts.Count - 1) : (current + step + artifacts.Count) % artifacts.Count;
+        SkillKeyPressed?.Invoke(next);
+        Aim(next);
     }
 
     /// <summary>

@@ -10,7 +10,6 @@ using UnityEngine.UIElements;
 public partial class HintCard : SlantedLabel
 {
     private const string ShownClassName = "hint--shown";
-    private const string KeyboardPrefix = "<Keyboard>/";
 
     /// <summary>
     /// The id of the hint shown, null if none
@@ -58,18 +57,7 @@ public partial class HintCard : SlantedLabel
     public static void MarkSeen(string id) => Prefs.SetInt(Prefs.HintPrefix + id, 1);
 
     /// <summary>
-    /// The key of an action as the player reads it, in bold: its first keyboard binding, or its first binding
+    /// The key or button of an action as the player reads it on the device played with, in bold (<see cref="GameInput.Glyph"/>)
     /// </summary>
-    public static string Key(InputAction action)
-    {
-        for (int i = 0; i < action.bindings.Count; i++)
-        {
-            InputBinding binding = action.bindings[i];
-            if (binding.isComposite || binding.isPartOfComposite || !binding.effectivePath.StartsWith(KeyboardPrefix)) continue;
-            // A digit key is written as its digit, printed on it in every layout (the layout's own character on an AZERTY: &)
-            string key = binding.effectivePath.Substring(KeyboardPrefix.Length);
-            return $"<b>{(key.Length == 1 && char.IsDigit(key[0]) ? key : action.GetBindingDisplayString(i))}</b>";
-        }
-        return $"<b>{action.GetBindingDisplayString()}</b>";
-    }
+    public static string Key(InputAction action) => $"<b>{GameInput.Glyph(action)}</b>";
 }

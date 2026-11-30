@@ -32,6 +32,8 @@ public class InventoryScreen : MonoBehaviour
     private VisualElement chestPanel;
     private VisualElement chestWarning;
     private Label gridCount;
+    private VisualElement controlsHint;
+    private Label padControlsHint;
     private IVisualElementScheduledItem warningEnd;
     private InventoryDrag drag;
     // The chest's hint, shown at the first chest ever (HintCard)
@@ -59,6 +61,9 @@ public class InventoryScreen : MonoBehaviour
         drag = new InventoryDrag(screen, screen.Q("Hand"), OpenInventories, ShowDescription, gameObject, sounds);
         gridCount = screen.Q<Label>("GridCount");
         chestHint = screen.Q<HintCard>("ChestHint");
+        controlsHint = screen.Q("ControlsHint");
+        padControlsHint = screen.Q<Label>("PadControlsHint");
+        WriteControlsHint();
         drag.HandChanged += RefreshGridCount;
         GameScene.Player.Inventory.Data.Changed += RefreshGridCount;
         GameScene.Player.Inventory.Data.Changed += HideChestHint;
@@ -86,6 +91,7 @@ public class InventoryScreen : MonoBehaviour
         if (screen == null) return;
         RefreshPlayerInfo();
         RefreshGridCount();
+        WriteControlsHint();
         if (shownArtifact != null) ShowDescription(shownArtifact);
     }
 
@@ -109,12 +115,69 @@ public class InventoryScreen : MonoBehaviour
     {
         GameInput.Controls.Inventory.Rotate.performed += OnRotate;
         GameInput.Controls.Inventory.Rotate.canceled += OnRotate;
+        GameInput.Controls.Inventory.Grab.performed += OnPadGrab;
+        GameInput.Controls.Inventory.Store.performed += OnPadStore;
+        GameInput.Controls.Inventory.Back.performed += OnPadBack;
+        GameInput.ModeChanged += OnInputModeChanged;
     }
 
     private void OnDisable()
     {
         GameInput.Controls.Inventory.Rotate.performed -= OnRotate;
         GameInput.Controls.Inventory.Rotate.canceled -= OnRotate;
+        GameInput.Controls.Inventory.Grab.performed -= OnPadGrab;
+        GameInput.Controls.Inventory.Store.performed -= OnPadStore;
+        GameInput.Controls.Inventory.Back.performed -= OnPadBack;
+        GameInput.ModeChanged -= OnInputModeChanged;
+    }
+
+    private readonly StickRepeat padRepeat = new();
+
+    // The gamepad's cursor: shown while a gamepad plays, moved a slot along the stick's main axis at each of its steps
+    private void Update()
+    {
+        if (drag == null) return;
+        bool pad = IsOpen && GameInput.Mode == InputMode.Pad;
+        drag.ShowPadCursor(pad);
+        if (!pad) return;
+        Vector2 stick = GameInput.Controls.Inventory.MoveCursor.ReadValue<Vector2>();
+        if (!padRepeat.Step(stick)) return;
+        drag.PadMove(Mathf.Abs(stick.x) >= Mathf.Abs(stick.y) ? new Vector2Int((int)Mathf.Sign(stick.x), 0) : new Vector2Int(0, (int)Mathf.Sign(stick.y)));
+    }
+
+    // The mouse grabs through the screen's pointer events: the action is the gamepad's
+    private void OnPadGrab(InputAction.CallbackContext context)
+    {
+        if (IsOpen && context.control.device is Gamepad) drag.PadGrab();
+    }
+
+    private void OnPadStore(InputAction.CallbackContext context)
+    {
+        if (IsOpen) drag.PadStore();
+    }
+
+    // Puts the piece in hand back first, then closes
+    private void OnPadBack(InputAction.CallbackContext context)
+    {
+        if (!IsOpen) return;
+        if (drag.ItemInHand != null) drag.CancelDrag();
+        else Toggle();
+    }
+
+    private void OnInputModeChanged(InputMode mode) => WriteControlsHint();
+
+    /// <summary>
+    /// The controls recalled under the artifact's info: the mouse's and keyboard's, or the gamepad's with its buttons
+    /// </summary>
+    private void WriteControlsHint()
+    {
+        if (screen == null) return;
+        bool pad = GameInput.Mode == InputMode.Pad;
+        Controls.InventoryActions inventory = GameInput.Controls.Inventory;
+        controlsHint.EnableInClassList("hidden", pad);
+        padControlsHint.EnableInClassList("hidden", !pad);
+        if (pad) padControlsHint.text = string.Format(Localization.UI("InventoryControlsHintPad"), GameInput.Glyph(inventory.Grab),
+            GameInput.Glyph(inventory.Store), GameInput.Glyph(inventory.Rotate), GameInput.Glyph(inventory.Back));
     }
 
     // On the press, or on the right button's release where the edition says so (EditionProfile.rotateOnRightPress)
@@ -143,6 +206,7 @@ public class InventoryScreen : MonoBehaviour
         {
             // Back to the character sheet on opening, not on closing: the chest stays shown while the screen fades out
             ShowChest(false);
+            drag.ResetPadCursor();
             RefreshPlayerInfo();
             RefreshGridCount();
             // Until the player presses one, the info shows the first artifact; the original's stayed empty
@@ -193,6 +257,7 @@ public class InventoryScreen : MonoBehaviour
         if (!IsOpen) Toggle();
         ShowChest(true);
         Chest.Show(TetrisInventoryData.FromArtifacts(artifacts));
+        drag.ResetPadCursor();
         if (Edition.Profile.chestReveal) Chest.Reveal(RevealDelay, RevealInterval, _ => sounds.artifactDrop.Post(gameObject));
         chestHint.TryShow("Chest", "HintChest", HintCard.Key(GameInput.Controls.Inventory.Rotate));
     }

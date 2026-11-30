@@ -175,6 +175,8 @@ Everything only the Classic uses is under `Assets/Art/Classic`, laid out by `org
 - **UI textures**: the sprites of `Art/Classic/UI` are BC7 (High Quality), loaded only in the Classic (`ClassicUI` group, 191 MB in RGBA32, about 80 MB now). Unity compresses a texture only if its imported size, after the max size, is a multiple of 4: `classic-restore/scripts/pad_ui.py` pads the PNGs on the right and top (edge pixels replicated) and switches the sprite to `spriteMode: 2` with its rect at the original size, so the USS and the layout see the same sprite. Run it after adding a UI sprite, then reimport; it skips a texture with mipmaps enabled, which stays RGBA32 even padded: the Classic's UI sprites have none.
 - **Build size**: `Art/Classic` adds the original's textures and shaders; only what a pair or a Classic object references is built.
 
+The gamepad (see [gamepad](../tech/conventions.md#gamepad)) plays both editions: its cursors (`PadCursor` on the board, the inventory's slot frame, the HUD's focus frame) are the same in the Classic, which never had one, since nothing can be pointed at without them; `coverage.py` lists `PadCursor.cs` and `Mat_PadCursor.mat` for that reason. The key chips stay hidden in the Classic (`key-cap`), the gamepad's included.
+
 ### Known differences
 
 Gaps with the original left as they are (decided on 18/10):

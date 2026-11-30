@@ -100,8 +100,18 @@ public class OptionsView
         }
 
         // The keys turning the pages, as the keyboard names them, on each side of the tabs; clicking one turns the page too
-        AddPageKey(root.Q<Label>("PreviousPageKey"), GameInput.Controls.Menus.PreviousPage, "\u2039 {0}", -1);
-        AddPageKey(root.Q<Label>("NextPageKey"), GameInput.Controls.Menus.NextPage, "{0} \u203A", 1);
+        Label previousKey = root.Q<Label>("PreviousPageKey");
+        Label nextKey = root.Q<Label>("NextPageKey");
+        previousKey.RegisterCallback<ClickEvent>(_ => TurnPage(-1));
+        nextKey.RegisterCallback<ClickEvent>(_ => TurnPage(1));
+        // The keys turning the pages, as the device played with names them (Q and E, LB and RB)
+        void WritePageKeys(InputMode mode) {
+            KeyCap.Write(previousKey, GameInput.Controls.Menus.PreviousPage, "\u2039 {0}");
+            KeyCap.Write(nextKey, GameInput.Controls.Menus.NextPage, "{0} \u203A");
+        }
+        WritePageKeys(GameInput.Mode);
+        GameInput.ModeChanged += WritePageKeys;
+        root.RegisterCallback<DetachFromPanelEvent>(_ => GameInput.ModeChanged -= WritePageKeys);
 
         calibrationMark = root.Q(className: "calibration__mark");
         calibrationMark.RegisterCallback<CustomStyleResolvedEvent>(_ => {
@@ -232,11 +242,6 @@ public class OptionsView
         }
     }
 
-    private void AddPageKey(Label label, UnityEngine.InputSystem.InputAction action, string format, int step)
-    {
-        label.text = string.Format(format, UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(action, 0));
-        label.RegisterCallback<ClickEvent>(_ => TurnPage(step));
-    }
 
     private void ListenPageKeys(bool listen)
     {

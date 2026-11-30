@@ -53,7 +53,12 @@ public class HudHints : IDisposable
         if (turnSystem.IsPlayerTurn)
         {
             var gameplay = GameInput.Controls.Gameplay;
-            card.TryShow(TurnHint, "HintTurn", HintCard.Key(gameplay.Skill1), HintCard.Key(gameplay.Skill2));
+            // A gamepad has no key per skill: its shoulders go around the bar, and its hint names its own buttons
+            if (GameInput.Mode == InputMode.Pad)
+                card.TryShow(TurnHint, "HintTurnPad", HintCard.Key(gameplay.Select), HintCard.Key(gameplay.PreviousSkill),
+                    HintCard.Key(gameplay.NextSkill), HintCard.Key(gameplay.Cancel));
+            else
+                card.TryShow(TurnHint, "HintTurn", HintCard.Key(gameplay.Skill1), HintCard.Key(gameplay.Skill2));
             return;
         }
         // The player ended a turn: the end turn hint has nothing to teach

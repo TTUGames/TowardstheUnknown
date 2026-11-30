@@ -5,7 +5,9 @@ using UnityEngine.UIElements;
 /// <summary>
 /// Moves the artifacts between the open grids: pressing one shows its info, dragging it (past
 /// <see cref="EditionProfile.inventoryDragThreshold"/> panel points) takes it in hand where it was grabbed, or by its
-/// first slot as the original (<see cref="EditionProfile.grabWhereClicked"/>), the rotate action turns it and releasing drops it on the slots under it, or back where it was taken
+/// first slot as the original (<see cref="EditionProfile.grabWhereClicked"/>), the rotate action turns it and releasing drops it on the slots under it, or back where it was taken.
+/// A gamepad points with a cursor going from slot to slot across the open grids (<see cref="PadMove"/>): it stands for
+/// the pointer, so that taking (<see cref="PadGrab"/>, pressed again to drop), turning and storing work as with the mouse
 /// </summary>
 public class InventoryDrag
 {
@@ -54,6 +56,124 @@ public class InventoryDrag
         root.RegisterCallback<PointerDownEvent>(OnPointerDown);
         root.RegisterCallback<PointerMoveEvent>(OnPointerMove);
         root.RegisterCallback<PointerUpEvent>(OnPointerUp);
+    }
+
+    // The slot under the gamepad's cursor, and its frame drawn over the grids
+    private TetrisInventory padInventory;
+    private Vector2Int padSlot;
+    private readonly VisualElement padCursor = new() { pickingMode = PickingMode.Ignore };
+    private const string PadCursorClassName = "inventory-cursor";
+
+    private bool IsOpen(TetrisInventory inventory)
+    {
+        foreach (TetrisInventory open in openInventories())
+            if (open == inventory) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Shows the gamepad's cursor, or hides it (the mouse plays, the screen is closed), and keeps it on its slot as the
+    /// panels move: to call every frame the screen is open
+    /// </summary>
+    public void ShowPadCursor(bool shown)
+    {
+        if (!shown)
+        {
+            padCursor.RemoveFromHierarchy();
+            return;
+        }
+        if (padInventory == null || !IsOpen(padInventory)) ResetPadCursor();
+        if (padCursor.parent != hand)
+        {
+            padCursor.AddToClassList(PadCursorClassName);
+            hand.Add(padCursor);
+            PadPoint();
+        }
+        Vector2 center = hand.WorldToLocal(padInventory.SlotCenter(padSlot));
+        padCursor.style.left = center.x - TetrisInventory.CellSize / 2;
+        padCursor.style.top = center.y - TetrisInventory.CellSize / 2;
+        padCursor.BringToFront();
+    }
+
+    /// <summary>
+    /// Puts the gamepad's cursor on the first artifact of the last grid opened (the chest's, to take from), on that grid's
+    /// top left slot when it is empty
+    /// </summary>
+    public void ResetPadCursor()
+    {
+        foreach (TetrisInventory inventory in openInventories()) padInventory = inventory;
+        padSlot = padInventory.Data.Items.Count > 0 ? padInventory.Data.Items[0].slot : new Vector2Int(0, padInventory.Data.gridSize.y - 1);
+    }
+
+    /// <summary>
+    /// Moves the gamepad's cursor to the nearest slot in a direction (x to the right, y up), of its grid or of the other
+    /// open one past its edge; the item in hand follows
+    /// </summary>
+    public void PadMove(Vector2Int direction)
+    {
+        if (padInventory == null || !IsOpen(padInventory)) ResetPadCursor();
+        Vector2 from = padInventory.SlotCenter(padSlot);
+        //Panel coordinates go down
+        Vector2 along = new Vector2(direction.x, -direction.y);
+        float best = Mathf.Infinity;
+        TetrisInventory bestInventory = null;
+        Vector2Int bestSlot = Vector2Int.zero;
+        foreach (TetrisInventory inventory in openInventories())
+            for (int x = 0; x < inventory.Data.gridSize.x; x++)
+                for (int y = 0; y < inventory.Data.gridSize.y; y++)
+                {
+                    Vector2 delta = inventory.SlotCenter(new Vector2Int(x, y)) - from;
+                    float distance = Vector2.Dot(delta, along);
+                    if (distance < TetrisInventory.CellSize / 2) continue;
+                    // A slot aside counts as further: the cursor keeps its row or column when it can
+                    float score = distance + (delta - along * distance).magnitude * 2f;
+                    if (score >= best) continue;
+                    best = score;
+                    bestInventory = inventory;
+                    bestSlot = new Vector2Int(x, y);
+                }
+        if (bestInventory == null) return;
+        padInventory = bestInventory;
+        padSlot = bestSlot;
+        PadPoint();
+    }
+
+    // The cursor's slot is hovered as the pointer hovers it: the item in hand follows, an item under it is highlighted
+    private void PadPoint()
+    {
+        Vector2 position = padInventory.SlotCenter(padSlot);
+        if (itemInHand != null) Follow(position);
+        else HighlightHoveredItem(position);
+    }
+
+    /// <summary>
+    /// Takes the artifact under the gamepad's cursor in hand, or drops the one in hand there (back where it was taken
+    /// when it doesn't fit)
+    /// </summary>
+    public void PadGrab()
+    {
+        if (padInventory == null || !IsOpen(padInventory)) return;
+        Vector2 position = padInventory.SlotCenter(padSlot);
+        if (itemInHand != null)
+        {
+            Drop(position);
+            HighlightHoveredItem(position);
+            return;
+        }
+        if (!TryGetHoveredItem(position, out _, out TetrisInventoryItem item)) return;
+        sounds.artifactClick.Post(soundEmitter);
+        showInfo(item.itemData);
+        Grab(position, position);
+    }
+
+    /// <summary>
+    /// Stores the artifact under the gamepad's cursor in the other open grid, as a double click does
+    /// </summary>
+    public void PadStore()
+    {
+        if (itemInHand != null || padInventory == null || !IsOpen(padInventory)) return;
+        TryStore(padInventory.SlotCenter(padSlot));
+        HighlightHoveredItem(padInventory.SlotCenter(padSlot));
     }
 
     /// <summary>
@@ -283,6 +403,8 @@ public class InventoryDrag
     {
         get
         {
+            // The gamepad's cursor stands for the pointer
+            if (GameInput.Mode == InputMode.Pad && padInventory != null) return padInventory.SlotCenter(padSlot);
             Vector2 screen = GameInput.Controls.Inventory.Point.ReadValue<Vector2>();
             return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
         }

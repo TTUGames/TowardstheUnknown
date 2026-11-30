@@ -30,13 +30,24 @@ What is saved for the player (settings, progress) goes through `Prefs`, a JSON f
 
 | Map | Actions |
 |---|---|
-| `Gameplay` | `Point`, `Select`, `Cancel`, `Skill1` to `Skill9`, `EndTurn` (Space: presses the HUD's action button), `ShowThreats` (Alt held: every enemy's threatened tiles, `ThreatTiles`) |
-| `Inventory` | `Point`, `Grab`, `Rotate` |
-| `Menus` | `ToggleInventory`, `Back`, `SwitchEdition` (F2: switches between the Anniversary and the Classic [editions](../features/editions.md)), `PreviousPage` and `NextPage` (Q and E by their place on the keyboard, LB and RB: the options' pages) |
-| `UI` | Bound to the `InputSystemUIInputModule` of the EventSystems |
+| `Gameplay` | `Point`, `Select`, `Cancel`, `Skill1` to `Skill9`, `EndTurn` (Space: presses the HUD's action button), `ShowThreats` (Alt held: every enemy's threatened tiles, `ThreatTiles`), and for the gamepad `MoveCursor` (left stick: the board's tile cursor), `PreviousSkill` and `NextSkill` (LB and RB), `FocusHud` (the directional pad: the HUD's focus) |
+| `Inventory` | `Point`, `Grab`, `Rotate`, and for the gamepad `MoveCursor` (left stick and directional pad: the slot cursor), `Store` (Y), `Back` (B); `Grab` is only read from a gamepad (A), the mouse grabs through the screen's pointer events |
+| `Menus` | `ToggleInventory` (Select on a gamepad), `Back` (Start), `SwitchEdition` (F2: switches between the Anniversary and the Classic [editions](../features/editions.md)), `PreviousPage` and `NextPage` (Q and E by their place on the keyboard, LB and RB: the options' pages) |
+| `UI` | Bound to the `InputSystemUIInputModule` of the EventSystems; a gamepad navigates with its left stick or directional pad, submits with A and cancels with B |
 | `Debug` | `Screenshot` and `RestartGame` (both handled by `DevCheats`), `ResetAchievements`, `NextArtifacts`, `PreviousArtifacts`, `GiveArtifact`, `Invincible`, `RevealMap`, `GoToBoss`, `DevOverlay` (see [debug tools](../features/run-and-platforms.md)); enabled in the editor and development builds only |
 
 Subscribe to an action's `performed` / `canceled` in `OnEnable` and unsubscribe in `OnDisable` rather than polling in `Update`; don't use the legacy `Input` class. The board's hover doesn't use the EventSystem: `BoardPointer` raycasts the tiles and entities itself (see [tiles](../features/map.md#tiles)).
+
+### Gamepad
+
+The whole game plays with a gamepad through one idea: the gamepad has a cursor wherever the mouse has its pointer, and that cursor stands for the pointer, so that what listens doesn't know which one plays. The gamepad's bindings are in the `Gamepad` group of `Controls.inputactions` (control scheme `Gamepad`): A selects, B cancels, X turns a piece, Y is the action button (and stores a piece in the inventory), LB and RB go around the skills (and turn the options' pages), LT held shows the threats, Select opens the inventory, Start the pause.
+
+- `GameInput.Mode` (`InputMode.Pointer` or `Pad`) is the device of the last action performed (`InputSystem.onActionChange`), `GameInput.ModeChanged` its event; the mouse's cursor is hidden in `Pad`. Read the mode, never the devices.
+- `GameInput.Glyph(action)` is the key or button of an action as the device played with names it (the gamepad's own names: A, Cross, LB), rebound keys included: the only way to write a key. `KeyCap.Write(chip, action)` writes it in a `key-cap` chip (see [UI](../features/ui.md#components)); what shows a key writes it again on `ModeChanged`.
+- On the board, `BoardPointer` hovers and clicks the tile under the gamepad's cursor as it does the one under the mouse (see [tiles](../features/map.md#tiles)); in the inventory, `InventoryDrag`'s slot cursor stands for the pointer (see [inventory](../features/inventory.md#screen)); on the HUD, `HudFocus` hovers the elements showing a tooltip (see [UI](../features/ui.md#hud)); the menus use UI Toolkit's focus.
+- `StickRepeat` (`Core/Input`) turns a held stick into steps (one when pushed, then one every 0.11 s after 0.3 s, real time): one per cursor.
+- A new hover or click reaction listens to the pointer events or to `BoardPointer` as before: the gamepad reaches it through its cursors. A new screen with something to point at other than buttons needs its own cursor.
+- Test without a gamepad with the `Pad` probes of `Playtest.cs` (a virtual gamepad, see [editor tooling](editor-tooling.md)).
 
 ## Time
 

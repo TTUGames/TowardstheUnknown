@@ -75,6 +75,15 @@
     white-space: normal;
 }
 
+/* The gamepad's cursor: a frame around the slot it points at, over the pieces (InventoryDrag) */
+.inventory-cursor {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-width: 3px;
+    border-color: var(--color-text);
+}
+
 /* The player's grid filling, under it: the piece in hand counted brighter, the accent once full */
 .grid-count--preview {
     color: var(--color-text);

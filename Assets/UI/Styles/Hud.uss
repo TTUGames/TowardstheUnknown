@@ -296,6 +296,21 @@
     justify-content: center;
 }
 
+/* The gamepad's focus on the HUD: a frame around the focused element (HudFocus) */
+.hud-focus {
+    position: absolute;
+    border-width: 2px;
+    border-color: var(--color-text);
+}
+
+/* The gamepad's buttons going around the skills, at the ends of the bar (SkillsBar, key-caps) */
+.skills__key {
+    align-self: center;
+    margin: 0 10px;
+    padding: 2px 8px;
+    -unity-font-definition: var(--font-body);
+}
+
 /* Skill of an artifact (SkillSlot): it pops in, lifts when hovered */
 .skill {
     width: 84px;

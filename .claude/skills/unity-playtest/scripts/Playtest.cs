@@ -170,6 +170,93 @@ public static class Keys
 }
 
 /// <summary>
+/// A virtual gamepad as the game reads it: added on the first call, its buttons and stick written on the game's next frame
+/// </summary>
+public static class Pad
+{
+    const string DeviceName = "TTU Virtual Pad";
+
+    static Gamepad Device => InputSystem.devices.FirstOrDefault(d => d.name == DeviceName) as Gamepad ?? InputSystem.AddDevice<Gamepad>(DeviceName);
+
+    // The buttons and the stick held, kept across the calls (each compiles the probes again)
+    static uint Buttons { get => (uint)(System.AppDomain.CurrentDomain.GetData("ttu.pad.buttons") ?? 0u); set => System.AppDomain.CurrentDomain.SetData("ttu.pad.buttons", value); }
+    static Vector2 Held { get => (Vector2)(System.AppDomain.CurrentDomain.GetData("ttu.pad.stick") ?? Vector2.zero); set => System.AppDomain.CurrentDomain.SetData("ttu.pad.stick", value); }
+
+    static void Write() => InputState.Change(Device, new GamepadState { buttons = Buttons, leftStick = Held }, InputUpdateType.Dynamic);
+
+    /// <summary>
+    /// Pushes the left stick (x and y from -1 to 1) for real seconds, then lets it go; 0 seconds holds it until the next call
+    /// </summary>
+    public static string Stick(float x, float y, float seconds)
+    {
+        Pointer.Host.StartCoroutine(Push(new Vector2(x, y), seconds));
+        return $"stick {x} {y} for {seconds} s";
+    }
+
+    static IEnumerator Push(Vector2 stick, float seconds)
+    {
+        yield return null;
+        Held = stick;
+        Write();
+        if (seconds <= 0f) yield break;
+        yield return new WaitForSecondsRealtime(seconds);
+        Held = Vector2.zero;
+        Write();
+    }
+
+    /// <summary>
+    /// Presses then releases a button, by its <see cref="GamepadButton"/> name ("South" is A, "East" B, "North" Y,
+    /// "LeftShoulder", "RightShoulder", "LeftTrigger", "Start", "Select", "DpadUp")
+    /// </summary>
+    public static string Tap(string button)
+    {
+        GamepadButton b = (GamepadButton)System.Enum.Parse(typeof(GamepadButton), button, true);
+        Pointer.Host.StartCoroutine(TapNextFrame(b));
+        return "tapped " + b;
+    }
+
+    static IEnumerator TapNextFrame(GamepadButton button)
+    {
+        yield return null;
+        Buttons |= 1u << (int)button;
+        Write();
+        yield return new WaitForSecondsRealtime(0.1f);
+        Buttons &= ~(1u << (int)button);
+        Write();
+    }
+
+    /// <summary>
+    /// Holds (true) or releases (false) a button, the other held ones kept
+    /// </summary>
+    public static string Hold(string button, bool down)
+    {
+        GamepadButton b = (GamepadButton)System.Enum.Parse(typeof(GamepadButton), button, true);
+        Pointer.Host.StartCoroutine(HoldNextFrame(b, down));
+        return (down ? "holding " : "released ") + b;
+    }
+
+    static IEnumerator HoldNextFrame(GamepadButton button, bool down)
+    {
+        yield return null;
+        Buttons = down ? Buttons | 1u << (int)button : Buttons & ~(1u << (int)button);
+        Write();
+    }
+
+    /// <summary>
+    /// The input mode, the tile under the board's pointer (the gamepad's cursor in the Pad mode) and the player's
+    /// </summary>
+    public static string Show()
+    {
+        Tile tile = BoardPointer.HoveredTile;
+        PlayerTurn player = GameScene.Player;
+        string At(Tile t) => t == null ? "none" : $"({t.transform.position.x:0.#},{t.transform.position.z:0.#}) {t.Selection}";
+        return $"mode={GameInput.Mode} cursorVisible={UnityEngine.Cursor.visible} hovered={At(tile)} entity={(BoardPointer.HoveredEntity != null ? BoardPointer.HoveredEntity.name : "none")} " +
+            $"player={At(player != null ? player.playerMove.CurrentTile : null)} attacking={player != null && player.IsAttacking} " +
+            $"artifact={(player != null && player.IsAttacking ? player.playerAttack.currentArtifact.Title : "-")} cameraYaw={Camera.main.transform.eulerAngles.y:0}";
+    }
+}
+
+/// <summary>
 /// The menus covering the game
 /// </summary>
 public static class Menus

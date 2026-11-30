@@ -230,6 +230,19 @@
     border-radius: 3px;
 }
 
+/* A gamepad's button (KeyCap): brighter than a key, and round when a letter or a sign names it (A, B, X, Y) */
+.key-cap--pad {
+    color: var(--color-text);
+    border-color: var(--color-text-secondary);
+    border-radius: 8px;
+}
+
+.key-cap--round {
+    min-width: 22px;
+    border-radius: 50%;
+    -unity-text-align: middle-center;
+}
+
 /* A hint for a first-time player (HintCard), shown once ever: above the skills bar in the HUD, at the top of the inventory */
 .hint {
     position: absolute;

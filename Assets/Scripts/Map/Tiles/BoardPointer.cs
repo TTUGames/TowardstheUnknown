@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The pointer on the board, one for the game (on <c>Gameplay</c>): finds the tile and entity under it every frame, raises
-/// their hover and the clicks on the tiles of the current room, and lets the UI point the board at an entity (the timeline)
+/// their hover and the clicks on the tiles of the current room, and lets the UI point the board at an entity (the timeline).
+/// With a gamepad (<see cref="InputMode.Pad"/>) the pointer is a cursor moved from tile to tile by <c>MoveCursor</c>:
+/// it hovers and clicks as the mouse does, so that what listens doesn't know which one plays
 /// </summary>
 public class BoardPointer : MonoBehaviour
 {
@@ -53,6 +55,12 @@ public class BoardPointer : MonoBehaviour
     private static readonly RaycastHit[] pointerHits = new RaycastHit[16];
     private static int pointerMask;
 
+    //The walkable tile the gamepad's cursor is on, the player's until it is moved and in each new room
+    private static Tile padTile;
+    private readonly StickRepeat padRepeat = new();
+    //How far the cursor looks for a walkable tile over a gap, in tiles
+    private const int PadReach = 6;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() {
         TileHovered = null;
@@ -64,6 +72,8 @@ public class BoardPointer : MonoBehaviour
         pointedEntity = null;
         hoveredFromUI = false;
         pointerMask = 0;
+        padTile = null;
+        HeldByUI = false;
     }
 
     private void OnEnable() => GameInput.Controls.Gameplay.Select.performed += OnSelect;
@@ -81,6 +91,12 @@ public class BoardPointer : MonoBehaviour
     /// </summary>
     public static bool IsPointedFromUI => pointedEntity != null;
 
+    /// <summary>
+    /// The UI holds the gamepad (the HUD's focus): its cursor is on no tile until given back, unless the UI points the
+    /// board at an entity (<see cref="PointAt"/>)
+    /// </summary>
+    public static bool HeldByUI { get; set; }
+
     public static void StopPointingAt(TacticsMove entity) {
         if (pointedEntity == entity) pointedEntity = null;
     }
@@ -96,8 +112,8 @@ public class BoardPointer : MonoBehaviour
             hoveredEntity = null;
         }
         TacticsMove model = null;
-        Tile hovered = pointedEntity == null ? FindHovered(out model)
-            : GameScene.IsGameplayBlocked ? null : pointedEntity.CurrentTile;
+        Tile hovered = pointedEntity != null ? (GameScene.IsGameplayBlocked ? null : pointedEntity.CurrentTile)
+            : GameInput.Mode == InputMode.Pad ? FindPadTile() : FindHovered(out model);
         if (hovered != hoveredTile) {
             //Before the modes paint the tiles for the new one, which may use the old one
             if (hoveredTile != null) hoveredTile.IsTarget = false;
@@ -156,6 +172,63 @@ public class BoardPointer : MonoBehaviour
             if (modelPicking) entityTile ??= entity.CurrentTile;
         }
         return entityTile ?? relicTile;
+    }
+
+    /// <summary>
+    /// Returns the tile under the gamepad's cursor, moved by <c>MoveCursor</c>; none while a menu covers the game, which
+    /// the stick then navigates
+    /// </summary>
+    private Tile FindPadTile() {
+        Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        PlayerTurn player = GameScene.Player;
+        if (GameScene.IsGameplayBlocked || HeldByUI || room == null || player == null) return null;
+        if (padTile == null || !padTile.gameObject.activeInHierarchy) padTile = player.playerMove.CurrentTile;
+        if (padTile == null || !padTile.gameObject.activeInHierarchy) return null;
+        Vector2Int step = ReadPadStep();
+        if (step != Vector2Int.zero) padTile = StepFrom(room, padTile, step) ?? padTile;
+        return padTile;
+    }
+
+    /// <summary>
+    /// The step of the cursor this frame, in tiles along the world's x and z, none most frames: the stick's direction as
+    /// the camera sees the board, snapped to the eight tiles around (on a board seen as a diamond, up is a diagonal
+    /// tile), once when pushed then repeated while held
+    /// </summary>
+    private Vector2Int ReadPadStep() {
+        Vector2 stick = GameInput.Controls.Gameplay.MoveCursor.ReadValue<Vector2>();
+        if (!padRepeat.Step(stick)) return Vector2Int.zero;
+        Transform view = Camera.main.transform;
+        Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up);
+        //A camera looking straight down has its top as the board's far side
+        if (forward.sqrMagnitude < 0.001f) forward = Vector3.ProjectOnPlane(view.up, Vector3.up);
+        Vector3 right = Vector3.ProjectOnPlane(view.right, Vector3.up);
+        Vector3 direction = right.normalized * stick.x + forward.normalized * stick.y;
+        float angle = Mathf.Round(Mathf.Atan2(direction.z, direction.x) / (Mathf.PI / 4f)) * (Mathf.PI / 4f);
+        return new Vector2Int(Mathf.RoundToInt(Mathf.Cos(angle)), Mathf.RoundToInt(Mathf.Sin(angle)));
+    }
+
+    /// <summary>
+    /// The first walkable tile of the room from a tile in a direction, over the gaps and the walls up to
+    /// <see cref="PadReach"/> tiles; for a diagonal with nothing that way, the tile next to it along one of its two axes
+    /// </summary>
+    private static Tile StepFrom(Room room, Tile from, Vector2Int step) {
+        for (int distance = 1; distance <= PadReach; distance++) {
+            Tile tile = WalkableAt(room, from, step * distance);
+            if (tile != null) return tile;
+        }
+        if (step.x == 0 || step.y == 0) return null;
+        return WalkableAt(room, from, new Vector2Int(step.x, 0)) ?? WalkableAt(room, from, new Vector2Int(0, step.y));
+    }
+
+    // The room's walkable tile at an offset of a tile, in tiles along the world's x and z, whatever its height
+    private static Tile WalkableAt(Room room, Tile from, Vector2Int offset) {
+        Vector3 position = from.transform.position + new Vector3(offset.x, 0f, offset.y);
+        foreach (Tile tile in room.Tiles) {
+            if (!tile.isWalkable || !tile.gameObject.activeInHierarchy) continue;
+            Vector3 delta = tile.transform.position - position;
+            if (Mathf.Abs(delta.x) < 0.3f && Mathf.Abs(delta.z) < 0.3f) return tile;
+        }
+        return null;
     }
 
     /// <summary>

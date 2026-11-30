@@ -20,6 +20,9 @@ public class SkillsBar : IDisposable
     private readonly GameObject soundEmitter;
     private readonly UISounds sounds;
     private readonly List<SkillSlot> skills = new();
+    // The gamepad's buttons going around the bar, at its ends (key-cap); hidden with the mouse and the keyboard
+    private readonly Label previousKey = new() { pickingMode = PickingMode.Ignore };
+    private readonly Label nextKey = new() { pickingMode = PickingMode.Ignore };
 
     public SkillsBar(VisualElement root, HudTooltip tooltip, PlayerTurn player, GameObject soundEmitter, UISounds sounds)
     {
@@ -35,12 +38,18 @@ public class SkillsBar : IDisposable
         player.SkillKeyPressed += OnSkillKey;
         player.playerAttack.ArtifactRefused += Refuse;
         player.playerAttack.QueueChanged += Refresh;
+        GameInput.ModeChanged += WriteKeys;
+        previousKey.AddToClassList("key-cap");
+        previousKey.AddToClassList("skills__key");
+        nextKey.AddToClassList("key-cap");
+        nextKey.AddToClassList("skills__key");
         // The inventory may have been filled before the HUD was built
         Refresh();
     }
 
     public void Dispose()
     {
+        GameInput.ModeChanged -= WriteKeys;
         // The player can be destroyed first when the scene unloads, taking its events with it
         if (player == null) return;
         player.Stats.EnergyChanged -= Refresh;
@@ -84,8 +93,11 @@ public class SkillsBar : IDisposable
             root.Clear();
             // The removed skills hide their tooltip
             skills.Clear();
+            root.Add(previousKey);
             for (int i = 0; i < artifacts.Count; i++)
                 skills.Add(CreateSkill(i));
+            root.Add(nextKey);
+            WriteKeys(GameInput.Mode);
             // The original spread the skills over a width growing with their count
             for (int i = 0; i <= MaxCountClass; i++) root.RemoveFromClassList("skills--count-" + i);
             root.AddToClassList("skills--count-" + Mathf.Min(artifacts.Count, MaxCountClass));
@@ -101,11 +113,23 @@ public class SkillsBar : IDisposable
         }
     }
 
+    // LB and RB at the ends of the bar with a gamepad and several skills to go around
+    private void WriteKeys(InputMode mode)
+    {
+        KeyCap.Write(previousKey, GameInput.Controls.Gameplay.PreviousSkill);
+        KeyCap.Write(nextKey, GameInput.Controls.Gameplay.NextSkill);
+        bool shown = mode == InputMode.Pad && skills.Count > 1;
+        if (!shown) previousKey.AddToClassList("hidden");
+        if (!shown) nextKey.AddToClassList("hidden");
+    }
+
     private SkillSlot CreateSkill(int index)
     {
         // The keys 1 to 9 select the first skills
         var skill = new SkillSlot();
         skill.RegisterCallback<PointerDownEvent>(_ => Select(index));
+        // Submitted by the gamepad's focus (HudFocus)
+        skill.RegisterCallback<NavigationSubmitEvent>(_ => Select(index));
         skill.RegisterCallback<PointerEnterEvent>(_ => {
             if (Edition.Profile.extraUISounds) sounds.buttonHover.Post(soundEmitter);
         });

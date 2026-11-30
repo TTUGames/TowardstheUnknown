@@ -130,6 +130,8 @@ public partial class HudTooltip : SlantedLabel
     public void Register(VisualElement target, Func<string> text, Placement placement = Placement.Above, Func<long> delay = null)
     {
         var registration = new Registration { target = target, text = text, placement = placement, delay = delay };
+        // The gamepad's focus goes over the elements showing a tooltip
+        target.AddToClassList(HudFocus.FocusableClassName);
         target.RegisterCallback<PointerEnterEvent>(_ => Enter(registration));
         target.RegisterCallback<PointerLeaveEvent>(_ => Leave(registration, false));
         // A removed element gets no pointer leave event
