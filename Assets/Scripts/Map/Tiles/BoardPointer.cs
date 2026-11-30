@@ -58,6 +58,8 @@ public class BoardPointer : MonoBehaviour
     //The walkable tile the gamepad's cursor is on, the player's until it is moved and in each new room
     private static Tile padTile;
     private readonly StickRepeat padRepeat = new();
+    //The artifact aimed with when the cursor was last placed: a new one sends the cursor to its range
+    private Artifact padAimed;
     //How far the cursor looks for a walkable tile over a gap, in tiles
     private const int PadReach = 6;
 
@@ -184,8 +186,18 @@ public class BoardPointer : MonoBehaviour
         if (GameScene.IsGameplayBlocked || HeldByUI || room == null || player == null) return null;
         if (padTile == null || !padTile.gameObject.activeInHierarchy) padTile = player.playerMove.CurrentTile;
         if (padTile == null || !padTile.gameObject.activeInHierarchy) return null;
+        // Aiming with another artifact: the cursor goes to the nearest entity in its range, if it isn't in the range already
+        Artifact aimed = player.IsAttacking ? player.playerAttack.currentArtifact : null;
+        if (aimed != padAimed) {
+            padAimed = aimed;
+            if (aimed != null && padTile.Selection != Tile.SelectionType.ATTACK) padTile = NearestTarget(room, padTile) ?? padTile;
+        }
         Vector2Int step = ReadPadStep();
-        if (step != Vector2Int.zero) padTile = StepFrom(room, padTile, step) ?? padTile;
+        if (step == Vector2Int.zero) return padTile;
+        // While aiming, the cursor goes from tile to tile of the range, over what is out of it; out of the range's tiles that
+        // way, it moves freely
+        Tile next = aimed != null ? StepInRange(room, padTile, step) : null;
+        padTile = next ?? StepFrom(room, padTile, step) ?? padTile;
         return padTile;
     }
 
@@ -218,6 +230,41 @@ public class BoardPointer : MonoBehaviour
         }
         if (step.x == 0 || step.y == 0) return null;
         return WalkableAt(room, from, new Vector2Int(step.x, 0)) ?? WalkableAt(room, from, new Vector2Int(0, step.y));
+    }
+
+    // The tile of the aimed range holding an entity nearest to a tile, none without any
+    private static Tile NearestTarget(Room room, Tile from) {
+        Tile nearest = null;
+        float best = Mathf.Infinity;
+        foreach (Tile tile in room.Tiles) {
+            if (tile.Selection != Tile.SelectionType.ATTACK || tile.GetEntity() == null || !tile.gameObject.activeInHierarchy) continue;
+            float distance = (tile.transform.position - from.transform.position).sqrMagnitude;
+            if (distance >= best) continue;
+            best = distance;
+            nearest = tile;
+        }
+        return nearest;
+    }
+
+    // The tile of the aimed range nearest to a tile in a direction: one in line first, then the nearest aside
+    private static Tile StepInRange(Room room, Tile from, Vector2Int step) {
+        Vector3 along = new Vector3(step.x, 0f, step.y).normalized;
+        Tile nearest = null;
+        float best = Mathf.Infinity;
+        foreach (Tile tile in room.Tiles) {
+            if (tile == from || tile.Selection != Tile.SelectionType.ATTACK || !tile.gameObject.activeInHierarchy) continue;
+            Vector3 delta = tile.transform.position - from.transform.position;
+            delta.y = 0f;
+            float distance = Vector3.Dot(delta, along);
+            float aside = (delta - along * distance).magnitude;
+            // Within the quarter turn around the direction
+            if (distance < 0.5f || aside > distance + 0.1f) continue;
+            float score = distance + aside * 2f;
+            if (score >= best) continue;
+            best = score;
+            nearest = tile;
+        }
+        return nearest;
     }
 
     // The room's walkable tile at an offset of a tile, in tiles along the world's x and z, whatever its height

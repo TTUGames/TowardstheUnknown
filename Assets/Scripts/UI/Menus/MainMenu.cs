@@ -123,11 +123,13 @@ public class MainMenu : MonoBehaviour
     private void OnEnable()
     {
         GameInput.Controls.Menus.Back.performed += OnBack;
+        GameInput.Controls.Menus.Cancel.performed += OnBack;
     }
 
     private void OnDisable()
     {
         GameInput.Controls.Menus.Back.performed -= OnBack;
+        GameInput.Controls.Menus.Cancel.performed -= OnBack;
     }
 
     private void OnBack(InputAction.CallbackContext context)

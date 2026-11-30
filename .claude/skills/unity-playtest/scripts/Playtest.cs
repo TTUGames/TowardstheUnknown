@@ -182,7 +182,26 @@ public static class Pad
     static uint Buttons { get => (uint)(System.AppDomain.CurrentDomain.GetData("ttu.pad.buttons") ?? 0u); set => System.AppDomain.CurrentDomain.SetData("ttu.pad.buttons", value); }
     static Vector2 Held { get => (Vector2)(System.AppDomain.CurrentDomain.GetData("ttu.pad.stick") ?? Vector2.zero); set => System.AppDomain.CurrentDomain.SetData("ttu.pad.stick", value); }
 
-    static void Write() => InputState.Change(Device, new GamepadState { buttons = Buttons, leftStick = Held }, InputUpdateType.Dynamic);
+    // Written at the end of the game's next input update, as a device's own events are: what asks whether a button was
+    // pressed this frame (the UI's input module) sees it, which a write between two updates misses
+    static void Write()
+    {
+        Gamepad device = Device;
+        System.Action write = null;
+        write = () =>
+        {
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic) return;
+            InputSystem.onAfterUpdate -= write;
+            // The triggers are axes, not bits of the buttons
+            uint buttons = Buttons;
+            InputState.Change(device, new GamepadState {
+                buttons = buttons, leftStick = Held,
+                leftTrigger = (buttons & 1u << (int)GamepadButton.LeftTrigger) != 0 ? 1f : 0f,
+                rightTrigger = (buttons & 1u << (int)GamepadButton.RightTrigger) != 0 ? 1f : 0f,
+            }, InputUpdateType.Dynamic);
+        };
+        InputSystem.onAfterUpdate += write;
+    }
 
     /// <summary>
     /// Pushes the left stick (x and y from -1 to 1) for real seconds, then lets it go; 0 seconds holds it until the next call

@@ -29,14 +29,32 @@ public partial class HintCard : SlantedLabel
     /// Shows a hint, with the text of a UI key formatted with <paramref name="args"/>, unless it was already seen or the edition
     /// has none: true if it did. It counts as seen from then on
     /// </summary>
-    public bool TryShow(string id, string textKey, params object[] args)
+    public bool TryShow(string id, string textKey, params object[] args) =>
+        TryShow(id, () => string.Format(Localization.UI(textKey), args));
+
+    /// <summary>
+    /// Shows a hint whose text may change while it is shown (the keys of the device played with): <see cref="Refresh"/>
+    /// asks for it again
+    /// </summary>
+    public bool TryShow(string id, System.Func<string> content)
     {
         if (!Edition.Profile.hints || IsSeen(id)) return false;
         MarkSeen(id);
         Current = id;
-        text = string.Format(Localization.UI(textKey), args);
+        this.content = content;
+        text = content();
         AddToClassList(ShownClassName);
         return true;
+    }
+
+    private System.Func<string> content;
+
+    /// <summary>
+    /// Writes the shown hint's text again
+    /// </summary>
+    public void Refresh()
+    {
+        if (Current != null && content != null) text = content();
     }
 
     /// <summary>

@@ -26,6 +26,7 @@ public class HudHints : IDisposable
         TurnSystem.Instance.TurnChanged += OnTurnChanged;
         player.Stats.EnergyChanged += OnEnergyChanged;
         Edition.Changed += OnEditionChanged;
+        GameInput.ModeChanged += OnInputModeChanged;
     }
 
     public void Dispose()
@@ -38,9 +39,21 @@ public class HudHints : IDisposable
         if (TurnSystem.Instance != null) TurnSystem.Instance.TurnChanged -= OnTurnChanged;
         if (player != null) player.Stats.EnergyChanged -= OnEnergyChanged;
         Edition.Changed -= OnEditionChanged;
+        GameInput.ModeChanged -= OnInputModeChanged;
     }
 
-    private void OnDeployChoiceShown(PlayerDeploy deploy) => card.TryShow(DeployHint, "HintDeploy", HintCard.Key(GameInput.Controls.Gameplay.EndTurn));
+    // Each hint is written for the device played with, and again when it changes while the hint is shown
+    private static string Text(string key, string padKey, System.Func<Controls.GameplayActions, object[]> keys, System.Func<Controls.GameplayActions, object[]> padKeys)
+    {
+        bool pad = GameInput.Mode == InputMode.Pad;
+        return string.Format(Localization.UI(pad ? padKey : key), (pad ? padKeys : keys)(GameInput.Controls.Gameplay));
+    }
+
+    private void OnInputModeChanged(InputMode mode) => card.Refresh();
+
+    private void OnDeployChoiceShown(PlayerDeploy deploy) => card.TryShow(DeployHint, () => Text("HintDeploy", "HintDeployPad",
+        gameplay => new object[] { HintCard.Key(gameplay.EndTurn) },
+        gameplay => new object[] { HintCard.Key(gameplay.Select), HintCard.Key(gameplay.EndTurn) }));
 
     private void OnCombatStarted() => card.Hide(DeployHint);
 
@@ -52,13 +65,10 @@ public class HudHints : IDisposable
         if (!turnSystem.IsCombat) return;
         if (turnSystem.IsPlayerTurn)
         {
-            var gameplay = GameInput.Controls.Gameplay;
             // A gamepad has no key per skill: its shoulders go around the bar, and its hint names its own buttons
-            if (GameInput.Mode == InputMode.Pad)
-                card.TryShow(TurnHint, "HintTurnPad", HintCard.Key(gameplay.Select), HintCard.Key(gameplay.PreviousSkill),
-                    HintCard.Key(gameplay.NextSkill), HintCard.Key(gameplay.Cancel));
-            else
-                card.TryShow(TurnHint, "HintTurn", HintCard.Key(gameplay.Skill1), HintCard.Key(gameplay.Skill2));
+            card.TryShow(TurnHint, () => Text("HintTurn", "HintTurnPad",
+                gameplay => new object[] { HintCard.Key(gameplay.Skill1), HintCard.Key(gameplay.Skill2) },
+                gameplay => new object[] { HintCard.Key(gameplay.Select), HintCard.Key(gameplay.PreviousSkill), HintCard.Key(gameplay.NextSkill), HintCard.Key(gameplay.Cancel) }));
             return;
         }
         // The player ended a turn: the end turn hint has nothing to teach
@@ -71,7 +81,7 @@ public class HudHints : IDisposable
         TurnSystem turnSystem = TurnSystem.Instance;
         if (turnSystem == null || !turnSystem.IsCombat || !turnSystem.IsPlayerTurn || player.Stats.CurrentEnergy > 0) return;
         card.Hide(TurnHint);
-        card.TryShow(EndTurnHint, "HintEndTurn", HintCard.Key(GameInput.Controls.Gameplay.EndTurn));
+        card.TryShow(EndTurnHint, () => string.Format(Localization.UI("HintEndTurn"), HintCard.Key(GameInput.Controls.Gameplay.EndTurn)));
     }
 
     private void OnEditionChanged(GameEdition edition)

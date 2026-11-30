@@ -164,7 +164,11 @@ public class InventoryScreen : MonoBehaviour
         else Toggle();
     }
 
-    private void OnInputModeChanged(InputMode mode) => WriteControlsHint();
+    private void OnInputModeChanged(InputMode mode)
+    {
+        WriteControlsHint();
+        chestHint?.Refresh();
+    }
 
     /// <summary>
     /// The controls recalled under the artifact's info: the mouse's and keyboard's, or the gamepad's with its buttons
@@ -259,7 +263,13 @@ public class InventoryScreen : MonoBehaviour
         Chest.Show(TetrisInventoryData.FromArtifacts(artifacts));
         drag.ResetPadCursor();
         if (Edition.Profile.chestReveal) Chest.Reveal(RevealDelay, RevealInterval, _ => sounds.artifactDrop.Post(gameObject));
-        chestHint.TryShow("Chest", "HintChest", HintCard.Key(GameInput.Controls.Inventory.Rotate));
+        chestHint.TryShow("Chest", () =>
+        {
+            Controls.InventoryActions inventory = GameInput.Controls.Inventory;
+            return GameInput.Mode == InputMode.Pad
+                ? string.Format(Localization.UI("HintChestPad"), HintCard.Key(inventory.Grab), HintCard.Key(inventory.Store), HintCard.Key(inventory.Rotate))
+                : string.Format(Localization.UI("HintChest"), HintCard.Key(inventory.Rotate));
+        });
     }
 
     // A piece put in the player's grid: the chest's hint has done its job

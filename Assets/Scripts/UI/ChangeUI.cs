@@ -39,6 +39,7 @@ public class ChangeUI : MonoBehaviour
     {
         GameInput.Controls.Menus.ToggleInventory.performed += OnToggleInventory;
         GameInput.Controls.Menus.Back.performed += OnBack;
+        GameInput.Controls.Menus.Cancel.performed += OnCancel;
         if (SteamManager.Initialized) overlayCallback = Callback<GameOverlayActivated_t>.Create(OnOverlay);
     }
 
@@ -46,6 +47,7 @@ public class ChangeUI : MonoBehaviour
     {
         GameInput.Controls.Menus.ToggleInventory.performed -= OnToggleInventory;
         GameInput.Controls.Menus.Back.performed -= OnBack;
+        GameInput.Controls.Menus.Cancel.performed -= OnCancel;
         overlayCallback?.Dispose();
         overlayCallback = null;
     }
@@ -79,6 +81,13 @@ public class ChangeUI : MonoBehaviour
         if (keyboard != null && context.control == keyboard.tabKey && keyboard.shiftKey.isPressed) return;
         if (!uIPause.IsPaused && !Results.IsShown)
             inventory.Toggle();
+    }
+
+    // The gamepad's cancel goes back in the pause (its options, then the game) as Back does, but never opens it: in the
+    // game it cancels an aim, in the inventory it puts a piece back or closes (InventoryScreen)
+    private void OnCancel(InputAction.CallbackContext context)
+    {
+        if (uIPause.IsPaused && !Results.IsShown) uIPause.ChangeStateOptions();
     }
 
     private void OnBack(InputAction.CallbackContext context)

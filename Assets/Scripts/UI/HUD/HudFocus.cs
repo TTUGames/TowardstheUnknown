@@ -71,7 +71,7 @@ public class HudFocus : IDisposable
         if (GameScene.IsGameplayBlocked) return;
         Vector2 pad = context.ReadValue<Vector2>();
         if (pad.sqrMagnitude < 0.25f) return;
-        List<VisualElement> elements = root.Query(className: FocusableClassName).Where(element => element.IsShown() && element.worldBound.width > 0).ToList();
+        List<VisualElement> elements = root.Query(className: FocusableClassName).Where(IsFocusable).ToList();
         if (elements.Count == 0) return;
         if (focused == null || focused.panel == null)
         {
@@ -100,6 +100,10 @@ public class HudFocus : IDisposable
         }
         if (next != null) Focus(next);
     }
+
+    // Drawn, and not faded out: a status effect the player doesn't have stays in the layout, transparent
+    private static bool IsFocusable(VisualElement element) =>
+        element.IsShown() && element.worldBound.width > 0 && element.resolvedStyle.opacity > 0.01f;
 
     // Submits the focused element, then gives the stick back to the board for a skill: its artifact aims there
     private void OnSelect(InputAction.CallbackContext context)

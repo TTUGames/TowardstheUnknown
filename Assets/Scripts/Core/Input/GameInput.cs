@@ -41,12 +41,20 @@ public static class GameInput
         InputSystem.onActionChange += OnActionChange;
     }
 
+    // Where the mouse was when the gamepad took over, and how far from there it takes over again, in pixels
+    private static Vector2 padMousePosition;
+    private const float MouseTakeover = 24f;
+
     // The device of the last action performed gives the mode, whatever the action
     private static void OnActionChange(object changed, InputActionChange change) {
         if (change != InputActionChange.ActionPerformed || changed is not InputAction action) return;
         InputDevice device = action.activeControl?.device;
         InputMode mode = device is Gamepad ? InputMode.Pad : device is Mouse or Keyboard ? InputMode.Pointer : Mode;
         if (mode == Mode) return;
+        // A mouse nudged while a gamepad plays (a desk bumped) doesn't take over: it must move away from where it was
+        if (Mode == InputMode.Pad && device is Mouse mouse && action.activeControl == mouse.position
+            && (mouse.position.ReadValue() - padMousePosition).sqrMagnitude < MouseTakeover * MouseTakeover) return;
+        if (mode == InputMode.Pad && Mouse.current != null) padMousePosition = Mouse.current.position.ReadValue();
         Mode = mode;
         //The gamepad points with the tile cursor and the UI's focus
         Cursor.visible = mode == InputMode.Pointer;
