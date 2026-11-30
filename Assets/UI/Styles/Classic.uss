@@ -166,6 +166,15 @@
     display: none;
 }
 
+/* A gamepad's buttons show: the original had no gamepad, and nothing else tells which button does what */
+.classic .key-cap--pad {
+    display: flex;
+}
+
+.classic .key-cap--pad.hidden {
+    display: none;
+}
+
 /* What the original didn't show */
 .classic .low-health,
 .classic .zone-intro,
