@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Linq;
 using Laconiq.UITK;
@@ -58,6 +59,15 @@ public partial class HudTooltip : SharedTooltip
         shape = new CutShape(this);
         RegisterCallback<CustomStyleResolvedEvent>(_ =>
             statColor = customStyle.TryGetValue(statColorProperty, out Color color) ? color : (Color?)null);
+    }
+
+    /// <summary>
+    /// Registers an element as <see cref="SharedTooltip.Register"/> does; the gamepad's focus goes over it (<see cref="HudFocus"/>)
+    /// </summary>
+    public new void Register(VisualElement target, Func<string> text, Placement placement = Placement.Above, Func<long> delay = null)
+    {
+        target.AddToClassList(HudFocus.FocusableClassName);
+        base.Register(target, text, placement, delay);
     }
 
     /// <summary>

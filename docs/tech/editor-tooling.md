@@ -22,7 +22,7 @@ The open editor is driven with the `unity` CLI, through the `com.unity.pipeline`
 
 ### Smoke testing a change
 
-There are no automated tests. A change is checked in Play mode with the `unity-playtest` skill: `playtest.sh` opens a scene and plays it, then runs the probes of `Playtest.cs` (compiled in memory through `script run`, on the live game) to deploy, move, cast, end turns, kill the enemies, change room or open the chests, and to read the state and the errors. In the test scenes, Wwise logs errors (`Post Event failed`, `Unknown/Dead game object`) that are not related to the change; `playtest.sh errors` leaves them out.
+There are no automated tests. A change is checked in Play mode with the `unity-playtest` skill: `playtest.sh` opens a scene and plays it, then runs the probes of `Playtest.cs` (compiled in memory through `script run`, on the live game) to deploy, move, cast, end turns, kill the enemies, change room or open the chests, and to read the state and the errors. Its `Pad` probes play a virtual gamepad (a `Gamepad` device added on the first call, its state written on the game's next frame as the mouse's and the keyboard's): `Pad.Stick`, `Pad.Tap`, `Pad.Hold` and `Pad.Show` (the input mode and the tile under the board's pointer), so that the gamepad is tested without one. In the test scenes, Wwise logs errors (`Post Event failed`, `Unknown/Dead game object`) that are not related to the change; `playtest.sh errors` leaves them out.
 
 ## Project skills, agents and hook
 

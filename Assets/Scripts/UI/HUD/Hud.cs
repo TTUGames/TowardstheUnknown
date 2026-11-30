@@ -33,6 +33,7 @@ public class Hud : MonoBehaviour
     // How long the button pulses when the player's turn starts (UssTime), set on it by Hud.uss
     private static readonly CustomStyleProperty<string> pulseDurationProperty = new("--pulse-duration");
     private TimelinePanel timeline;
+    private HudFocus focus;
     // The keys of the action button and of the bag, in a chip on their corner
     private Label actionKey, bagKey;
     // The panels, disposed with the HUD
@@ -93,6 +94,7 @@ public class Hud : MonoBehaviour
             new ZoneIntro(root.Q("ZoneIntro"), Fade),
             new DiscoveryToast(root.Q("Discovery"), Fade),
             new HudHints(root.Q<HintCard>("Hint"), player),
+            focus = new HudFocus(root),
         });
         Minimap.Bind(root.Q("Minimap"));
 
@@ -122,6 +124,7 @@ public class Hud : MonoBehaviour
         BoardPointer.TileHovered += OnTileHovered;
         BoardPointer.TileClicked += OnTileClicked;
         GameSettings.Changed += OnSettingChanged;
+        GameInput.GlyphsChanged += WriteKeys;
     }
 
     private void OnDisable()
@@ -133,6 +136,7 @@ public class Hud : MonoBehaviour
         changeUI.MenuChanged -= OnMenuChanged;
         BoardPointer.TileHovered -= OnTileHovered;
         BoardPointer.TileClicked -= OnTileClicked;
+        GameInput.GlyphsChanged -= WriteKeys;
         GameSettings.Changed -= OnSettingChanged;
     }
 
@@ -149,6 +153,7 @@ public class Hud : MonoBehaviour
     private void OnMenuChanged()
     {
         Minimap.SetVisible(!changeUI.IsMenuOpen);
+        if (changeUI.IsMenuOpen) focus?.Leave();
         if (tooltips == null) return;
         foreach (HudTooltip tooltip in tooltips)
             tooltip.Blocked = changeUI.IsMenuOpen;
@@ -156,19 +161,15 @@ public class Hud : MonoBehaviour
     }
 
     /// <summary>
-    /// The keys ending the turn and opening the inventory, each in the chip of its button's corner (key-cap): the first
-    /// binding, as the keyboard layout names it; the Classic's sheet hides them
+    /// The keys ending the turn and opening the inventory, each in the chip of its button's corner (key-cap), as the
+    /// device played with names them (<see cref="KeyCap"/>); the Classic's sheet hides them
     /// </summary>
     private void WriteKeys()
     {
-        WriteKey(actionKey, GameInput.Controls.Gameplay.EndTurn);
-        WriteKey(bagKey, GameInput.Controls.Menus.ToggleInventory);
-    }
-
-    private static void WriteKey(Label chip, InputAction action)
-    {
-        chip.text = KeyNames.ForBinding(action, 0);
-        chip.EnableInClassList("hidden", string.IsNullOrEmpty(chip.text));
+        //The mode may change before the HUD is built
+        if (actionKey == null) return;
+        KeyCap.Write(actionKey, GameInput.Controls.Gameplay.EndTurn);
+        KeyCap.Write(bagKey, GameInput.Controls.Menus.ToggleInventory);
     }
 
     // The key presses the action button: end of turn, deployment

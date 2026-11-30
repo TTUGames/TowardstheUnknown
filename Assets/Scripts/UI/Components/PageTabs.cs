@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Laconiq.Input;
 
 /// <summary>
 /// Tabs over pages, as the options' and the journal's: a click on a tab, a page key (Menus.PreviousPage, NextPage, written on
@@ -19,7 +18,6 @@ public class PageTabs
     private readonly IReadOnlyList<Button> tabs;
     private readonly IReadOnlyList<VisualElement> pages;
     private readonly Vector2[] offsets;
-    private readonly Label previousKey, nextKey;
     private bool listening;
 
     /// <summary>
@@ -37,8 +35,6 @@ public class PageTabs
     {
         this.tabs = tabs;
         this.pages = pages;
-        this.previousKey = previousKey;
-        this.nextKey = nextKey;
         offsets = new Vector2[pages.Count];
         for (int i = 0; i < tabs.Count; i++)
         {
@@ -52,14 +48,8 @@ public class PageTabs
                 });
         previousKey?.RegisterCallback<ClickEvent>(_ => Step(-1));
         nextKey?.RegisterCallback<ClickEvent>(_ => Step(1));
-        WriteKeys();
-    }
-
-    // The page keys as bound now: the controls page rebinds them
-    private void WriteKeys()
-    {
-        if (previousKey != null) previousKey.text = $"‹ {KeyNames.ForBinding(GameInput.Controls.Menus.PreviousPage, 0)}";
-        if (nextKey != null) nextKey.text = $"{KeyNames.ForBinding(GameInput.Controls.Menus.NextPage, 0)} ›";
+        if (previousKey != null) KeyCap.Bind(previousKey, () => GameInput.Controls.Menus.PreviousPage, "\u2039 {0}");
+        if (nextKey != null) KeyCap.Bind(nextKey, () => GameInput.Controls.Menus.NextPage, "{0} \u203A");
     }
 
     /// <summary>
@@ -72,7 +62,6 @@ public class PageTabs
         var menus = GameInput.Controls.Menus;
         if (listen)
         {
-            WriteKeys();
             menus.PreviousPage.performed += OnPreviousPage;
             menus.NextPage.performed += OnNextPage;
         }

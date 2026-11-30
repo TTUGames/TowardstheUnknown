@@ -6,7 +6,8 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// Binds a text to an entry of the UI string table whose arguments ({0}, {1}…) are keys, written as they are bound now
-/// (<see cref="HintCard.Key"/>): the text follows the language and the keys rebound in the options
+/// (<see cref="HintCard.Key"/>): the text follows the language, the device played with and the keys
+/// rebound in the options
 /// </summary>
 public static class KeyText
 {
@@ -15,9 +16,9 @@ public static class KeyText
         var text = new LocalizedString(Localization.UITable, key) { Arguments = actions.Select(action => (object)new KeyArgument(action)).ToArray() };
         element.SetBinding("text", text);
         Action refresh = () => text.RefreshString();
-        element.RegisterCallback<AttachToPanelEvent>(_ => GameInput.BindingsChanged += refresh);
-        element.RegisterCallback<DetachFromPanelEvent>(_ => GameInput.BindingsChanged -= refresh);
-        if (element.panel != null) GameInput.BindingsChanged += refresh;
+        element.RegisterCallback<AttachToPanelEvent>(_ => GameInput.GlyphsChanged += refresh);
+        element.RegisterCallback<DetachFromPanelEvent>(_ => GameInput.GlyphsChanged -= refresh);
+        if (element.panel != null) GameInput.GlyphsChanged += refresh;
     }
 
     // Formatted at each refresh, so as the key is bound then

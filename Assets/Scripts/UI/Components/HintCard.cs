@@ -12,7 +12,6 @@ using Laconiq.Input;
 public partial class HintCard : SlantedLabel
 {
     private const string ShownClassName = "hint--shown";
-    private const string KeyboardPrefix = "<Keyboard>/";
 
     /// <summary>
     /// The id of the hint shown, null if none
@@ -60,17 +59,7 @@ public partial class HintCard : SlantedLabel
     public static void MarkSeen(string id) => Prefs.SetInt(GamePrefs.HintPrefix + id, 1);
 
     /// <summary>
-    /// The key of an action as the player reads it, in bold: its first keyboard binding, or its first binding
+    /// The key or button of an action as the player reads it on the device played with, in bold (<see cref="GameInput.Glyph"/>)
     /// </summary>
-    public static string Key(InputAction action)
-    {
-        for (int i = 0; i < action.bindings.Count; i++)
-        {
-            InputBinding binding = action.bindings[i];
-            if (binding.isComposite || binding.isPartOfComposite || !binding.effectivePath.StartsWith(KeyboardPrefix)) continue;
-            // Named in the player's language, a digit as printed on the key in every layout (KeyNames, KeyLabels)
-            return $"<b>{KeyNames.ForBinding(action, i)}</b>";
-        }
-        return $"<b>{KeyNames.ForBinding(action, 0)}</b>";
-    }
+    public static string Key(InputAction action) => $"<b>{GameInput.Glyph(action)}</b>";
 }
