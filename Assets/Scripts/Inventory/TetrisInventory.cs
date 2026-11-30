@@ -118,7 +118,8 @@ public class TetrisInventory
         if (local.x < 0 || local.y < 0 || local.x >= size.x || local.y >= size.y) return false;
         // The slots are counted from the bottom left corner
         slot = new Vector2Int((int)(local.x / cellSize), (int)((size.y - local.y) / cellSize));
-        return true;
+        // A grid scaled to nothing (the Classic's panels open from a zero scale) has no slot under any position
+        return slot.x >= 0 && slot.y >= 0 && slot.x < data.gridSize.x && slot.y < data.gridSize.y;
     }
 
     /// <summary>

@@ -171,10 +171,12 @@ public class Hud : MonoBehaviour
 
     private void OnInputModeChanged(InputMode mode) => WriteKeys();
 
-    // The key presses the action button: end of turn, deployment
+    // The key presses the action button: end of turn, deployment. A gamepad's button does in every edition: it has no
+    // pointer to press the button with
     private void OnActionKey(InputAction.CallbackContext context)
     {
-        if (actionButton != null && actionButton.enabledInHierarchy && !GameScene.IsGameplayBlocked && Edition.Profile.endTurnKey) OnAction();
+        bool allowed = Edition.Profile.endTurnKey || context.control.device is Gamepad;
+        if (actionButton != null && actionButton.enabledInHierarchy && !GameScene.IsGameplayBlocked && allowed) OnAction();
     }
 
     /// <summary>

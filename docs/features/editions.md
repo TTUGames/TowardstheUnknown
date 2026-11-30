@@ -86,7 +86,7 @@ Read where the behaviour happens; the Classic profile turns the Anniversary's be
 | `castQueue` | `PlayerTurn` | Aiming and queueing during a cast; otherwise the input waits for the cast to end, as the original, and a switch to it drops the casts queued |
 | `refusalFeedback` | `PlayerTurn.RefuseClick`, `PlayerAttack`, `TetrisInventory`, `InventoryDrag.Drop` | Tile blink, skill and energy shake, refusal sound, the shake of an inventory piece put back and its refusal sound (the original played the drop's) |
 | `confirmations` | `Hud` (end turn), `SecondClick.Guard` (the pause's new run, main menu and quit, the results' restart and main menu), `OptionsView` (reset), `InventoryScreen` (closing a chest not emptied) | The second click |
-| `endTurnKey` | `Hud` | The end turn key |
+| `endTurnKey` | `Hud` | The end turn key (a gamepad's button presses the action button in both editions) |
 | `endTurnBeat` | `Hud` | The end turn button beating once the energy is spent (refreshed on `Edition.Changed`) |
 | `hints` | `HintCard` (`HudHints`, `InventoryScreen`) | The hints shown once ever to a first-time player (first deploy, turn, spent energy, chest); off in the Classic, whose original had none, without marking them seen. Hidden on `Edition.Changed` to the Classic |
 | `combatMusicLayers` | `MusicDirector` | The combat music's pulse and bass eased as the fight's enemies fall (`CombatIntensity`); off in the Classic: the full mix, as the original's |
@@ -175,7 +175,7 @@ Everything only the Classic uses is under `Assets/Art/Classic`, laid out by `org
 - **UI textures**: the sprites of `Art/Classic/UI` are BC7 (High Quality), loaded only in the Classic (`ClassicUI` group, 191 MB in RGBA32, about 80 MB now). Unity compresses a texture only if its imported size, after the max size, is a multiple of 4: `classic-restore/scripts/pad_ui.py` pads the PNGs on the right and top (edge pixels replicated) and switches the sprite to `spriteMode: 2` with its rect at the original size, so the USS and the layout see the same sprite. Run it after adding a UI sprite, then reimport; it skips a texture with mipmaps enabled, which stays RGBA32 even padded: the Classic's UI sprites have none.
 - **Build size**: `Art/Classic` adds the original's textures and shaders; only what a pair or a Classic object references is built.
 
-The gamepad (see [gamepad](../tech/conventions.md#gamepad)) plays both editions: its cursors (`PadCursor` on the board, the inventory's slot frame, the HUD's focus frame) are the same in the Classic, which never had one, since nothing can be pointed at without them; `coverage.py` lists `PadCursor.cs` and `Mat_PadCursor.mat` for that reason. The key chips stay hidden in the Classic (`key-cap`), the gamepad's included.
+The gamepad (see [gamepad](../tech/conventions.md#gamepad)) plays both editions: its cursors (`PadCursor` on the board, the inventory's slot frame, the HUD's focus frame) are the same in the Classic, which never had one, since nothing can be pointed at without them; `coverage.py` lists `PadCursor.cs` and `Mat_PadCursor.mat` for that reason. The Classic hides the key chips (`key-cap`) and the inventory's controls, but shows the gamepad's (`key-cap--pad`, `Classic.uss`; `inventory-hint--pad`, `ClassicInventory.uss`): nothing else tells which button does what. A gamepad's `EndTurn` button presses the action button whatever `endTurnKey` says (`Hud.OnActionKey`): it has no pointer to press it with.
 
 ### Known differences
 

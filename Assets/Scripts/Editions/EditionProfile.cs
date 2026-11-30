@@ -146,7 +146,7 @@ public class EditionProfile : ScriptableObject
     public bool refusalFeedback = true;
     [BoxGroup("Input"), Tooltip("Ending the turn with a castable artifact, leaving the run from the pause or the results, resetting an options page and closing a chest not emptied ask for a second click")]
     public bool confirmations = true;
-    [BoxGroup("Input"), Tooltip("The end turn key presses the action button")]
+    [BoxGroup("Input"), Tooltip("The end turn key presses the action button; a gamepad's button always does")]
     public bool endTurnKey = true;
 
     [BoxGroup("HUD"), Tooltip("Hovering an inventory artifact shows its info; otherwise a press does, as the original")]
