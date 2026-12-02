@@ -14,6 +14,13 @@ desc=$3
 app="$content/macos/Towards the Unknown.app"
 
 [[ -x "$app/Contents/MacOS/Towards the Unknown" ]] || { echo "app missing or not executable: $app"; exit 1; }
+
+# Editor-only native libraries that the vendored packages import for the players too: Wwise's project database (its
+# assembly is Editor only) and Hot Reload's helper. Removed here rather than in their .meta, which a Wwise or Hot Reload
+# update would overwrite; before the signature, so that the app's seal lists exactly what ships
+echo "Removing the editor-only libraries"
+find "$content" \( -name 'WwiseProjectDatabase.dll' -o -name 'libWwiseProjectDatabase.dylib' -o -name 'HotReloadNativeHelper.dylib' \) -print -delete
+
 echo "Ad hoc signature of the app"
 # rcodesign verify is unreliable (it says so) and rejects an ad hoc signature, which has no CMS: checked with codesign on a Mac
 rcodesign sign "$app" >/dev/null

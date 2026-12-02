@@ -103,8 +103,10 @@ jobs:
           Invoke-CiBuild OSXUniversal CiBuild.Mac $out
           if (-not (Test-Path (Join-Path $out 'Towards the Unknown.app\Contents\Info.plist'))) { throw "app absente de $out" }
 
+      # Rien n'est garde sur GitHub (les builds partent chez Steam), sauf les
+      # logs Unity d'un run en echec
       - name: Upload the Unity logs
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unity-build-logs
