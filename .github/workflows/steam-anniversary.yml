@@ -1,0 +1,140 @@
+# Build Windows du jeu + envoi sur Steam, a chaque push sur `anniversary-edition`.
+#
+#   branche git `anniversary-edition` -> branche Steam `anniversary-edition`, MISE EN LIGNE
+#
+# La branche Steam est publique, sans mot de passe : n'importe quel possesseur du
+# jeu la choisit dans Proprietes > Betas. `default` n'est jamais touchee (Valve
+# exige une confirmation mobile pour y mettre une build en ligne).
+#
+# Le job tourne UNIQUEMENT sur le Corsair (runner `corsair-ttu`, label
+# `ttu-corsair`, voir docs/tech/ci.md). PC eteint = le job attend en file (24 h
+# au plus) qu'il se rallume : `corsair on` depuis le Mac.
+#
+# Rien de secret dans le depot : steamcmd vit sur le Corsair
+# (S:\runners\steamcmd) avec la session du compte de build en cache, ouverte une
+# fois a la main. Si elle expire, le job echoue sur la connexion : la rouvrir
+# (docs/tech/ci.md).
+
+name: Steam (anniversary-edition)
+
+on:
+  push:
+    branches: [anniversary-edition]
+    # Un commit qui ne touche que la doc ou l'outillage de Claude produit la
+    # meme build : inutile de la refaire ni d'en empiler une chez Valve.
+    paths-ignore:
+      - 'docs/**'
+      - '.claude/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un push qui en suit un autre annule le build precedent : inutile d'envoyer une
+# build deja perimee.
+concurrency:
+  group: steam-anniversary
+  cancel-in-progress: true
+
+env:
+  STEAM_APP_ID: '2232100'
+  # Le depot Windows. Par defaut appid + 1, celui que Valve cree avec l'app.
+  STEAM_DEPOT_ID: ${{ vars.STEAM_DEPOT_ID || '2232101' }}
+  STEAM_BRANCH: anniversary-edition
+  STEAM_USERNAME: ${{ vars.STEAM_USERNAME }}
+  STEAMCMD: S:\runners\steamcmd\steamcmd.exe
+
+jobs:
+  build:
+    runs-on: [self-hosted, ttu-corsair]
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # `clean: false` : le `git clean -ffdx` de checkout effacerait Library
+      # (10 Go, une heure d'import). Le nettoyage d'apres ne retire que les
+      # fichiers non ignores, et le reset rend ceux que le build reecrit
+      # (metas Wwise, reglages URP, ProjectSettings).
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+          persist-credentials: false
+
+      - name: Reset the working tree (Library kept)
+        run: |
+          git reset --hard HEAD
+          git clean -ffd
+
+      - name: Build (Addressables + Windows player)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String ProjectSettings/ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
+          $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
+          if (-not (Test-Path $unity)) { throw "Unity $version absent du Corsair : l'installer (unity install $version, module Windows)" }
+          $out = Join-Path $env:RUNNER_TEMP 'ttu-build'
+          $log = Join-Path $env:RUNNER_TEMP 'unity-build.log'
+          if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+          Write-Host "Unity $version -> $out"
+          # Unity.exe est une appli fenetree : sans -Wait, PowerShell n'attend pas sa fin
+          $p = Start-Process $unity -Wait -PassThru -NoNewWindow -ArgumentList @(
+            '-batchmode', '-quit', '-projectPath', "`"$PWD`"", '-buildTarget', 'Win64',
+            '-executeMethod', 'CiBuild.Windows', '-ciOutput', "`"$out`"", '-logFile', "`"$log`"")
+          Select-String $log -Pattern '\[CiBuild\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
+          if ($p.ExitCode -ne 0) {
+            Get-Content $log -Tail 80
+            throw "Unity a quitte avec le code $($p.ExitCode)"
+          }
+          if (-not (Test-Path (Join-Path $out 'Towards the Unknown.exe'))) { throw "exe absent de $out" }
+          "BUILD_DIR=$out" >> $env:GITHUB_ENV
+
+      - name: Upload the Unity log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-build-log
+          path: ${{ runner.temp }}/unity-build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Deploy to Steam
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:STEAM_USERNAME) { throw "Variable de depot STEAM_USERNAME absente (le compte connecte dans steamcmd du Corsair)" }
+          $root = $env:BUILD_DIR -replace '\\', '/'
+          $outDir = (Join-Path $env:RUNNER_TEMP 'steam-output') -replace '\\', '/'
+          $short = $env:GITHUB_SHA.Substring(0, 8)
+          $vdf = Join-Path $env:RUNNER_TEMP 'app_build.vdf'
+          @"
+          "AppBuild"
+          {
+            "AppID" "$env:STEAM_APP_ID"
+            "Desc" "$env:STEAM_BRANCH $short (run $env:GITHUB_RUN_NUMBER)"
+            "SetLive" "$env:STEAM_BRANCH"
+            "ContentRoot" "$root"
+            "BuildOutput" "$outDir"
+            "Depots"
+            {
+              "$env:STEAM_DEPOT_ID"
+              {
+                "FileMapping"
+                {
+                  "LocalPath" "*"
+                  "DepotPath" "."
+                  "recursive" "1"
+                }
+                "FileExclusion" "*_BurstDebugInformation_DoNotShip*"
+                "FileExclusion" "*_BackUpThisFolder_ButDontShipItWithYourGame*"
+                "FileExclusion" "*.pdb"
+              }
+            }
+          }
+          "@ | Set-Content $vdf -Encoding utf8NoBOM
+          # NoPromptForPassword : une session expiree echoue au lieu d'attendre un
+          # mot de passe jusqu'au timeout. Le code de sortie de steamcmd ne dit
+          # rien de fiable : on lit sa sortie.
+          $lines = & $env:STEAMCMD '+@NoPromptForPassword' 1 +login $env:STEAM_USERNAME +run_app_build $vdf +quit 2>&1
+          $lines | ForEach-Object { "$_" }
+          if (($lines -join "`n") -notmatch 'Successfully finished AppID') { throw "Envoi Steam echoue (session steamcmd expiree ? voir docs/tech/ci.md)" }
+          Write-Host "::notice::Build en ligne sur la branche Steam $env:STEAM_BRANCH ($short, run $env:GITHUB_RUN_NUMBER)"

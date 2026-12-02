@@ -13,6 +13,8 @@ import sys
 
 # Changed path prefix -> docs describing it (first match wins)
 DOC_MAP = [
+    ('.github', ['docs/tech/ci.md']),
+    ('Assets/Scripts/Editor/CiBuild', ['docs/tech/ci.md']),
     ('Assets/Scripts/Core/GameEvents', ['docs/tech/architecture.md']),
     ('Assets/Scripts/Core/RunStats', ['docs/features/run-and-platforms.md']),
     ('Assets/Scripts/Core/Input', ['docs/tech/conventions.md']),
