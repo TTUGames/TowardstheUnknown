@@ -32,6 +32,8 @@ public class GameAssets : ScriptableObject
     public FilterFunctionDefinition healthBarEffect;
     [BoxGroup("UI"), Tooltip("The UI's sounds, for the scene transition overlay created by code (Assets/Data/Audio/UISounds.asset)")]
     public UISounds uiSounds;
+    [BoxGroup("UI"), Tooltip("The cursor of the macOS player (Assets/Art/UI/Cursor/cursorTTU_Mac.png, 32 px), set by MacCursor: macOS shows a cursor at its size in points, twice the player settings' 64 px one on a Retina screen")]
+    public Texture2D macCursor;
 
     [BoxGroup("Editions"), Required, Tooltip("The settings of the Anniversary (Assets/Data/Editions)")]
     public EditionProfile anniversaryProfile;
