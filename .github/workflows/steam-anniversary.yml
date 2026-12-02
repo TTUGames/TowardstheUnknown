@@ -1,6 +1,7 @@
-# Build Windows du jeu + envoi sur Steam, a chaque push sur `anniversary-edition`.
+# Builds Windows et macOS du jeu + envoi sur Steam, a chaque push sur `anniversary-edition`.
 #
 #   branche git `anniversary-edition` -> branche Steam `anniversary-edition`, MISE EN LIGNE
+#   depot 2232101 : Windows        depot 2232102 : macOS
 #
 # La branche Steam est publique, sans mot de passe : n'importe quel possesseur du
 # jeu la choisit dans Proprietes > Betas. `default` n'est jamais touchee (Valve
@@ -10,10 +11,11 @@
 # `ttu-corsair`, voir docs/tech/ci.md). PC eteint = le job attend en file (24 h
 # au plus) qu'il se rallume : `corsair on` depuis le Mac.
 #
-# Rien de secret dans le depot : steamcmd vit sur le Corsair
-# (S:\runners\steamcmd) avec la session du compte de build en cache, ouverte une
-# fois a la main. Si elle expire, le job echoue sur la connexion : la rouvrir
-# (docs/tech/ci.md).
+# L'envoi passe par la distribution WSL `ttu-steam` du Corsair
+# (.github/scripts/steam-upload.sh) : NTFS ne garde pas le bit executable, que
+# l'app macOS doit avoir. Rien de secret dans le depot : le steamcmd de WSL a la
+# session du compte de build en cache. Si elle expire, le job echoue sur la
+# connexion : la rouvrir (docs/tech/ci.md).
 
 name: Steam (anniversary-edition)
 
@@ -39,11 +41,10 @@ concurrency:
 
 env:
   STEAM_APP_ID: '2232100'
-  # Le depot Windows. Par defaut appid + 1, celui que Valve cree avec l'app.
-  STEAM_DEPOT_ID: ${{ vars.STEAM_DEPOT_ID || '2232101' }}
+  STEAM_DEPOT_WINDOWS: '2232101'
+  STEAM_DEPOT_MACOS: '2232102'
   STEAM_BRANCH: anniversary-edition
   STEAM_USERNAME: ${{ vars.STEAM_USERNAME }}
-  STEAMCMD: S:\runners\steamcmd\steamcmd.exe
 
 jobs:
   build:
@@ -67,74 +68,57 @@ jobs:
           git reset --hard HEAD
           git clean -ffd
 
-      - name: Build (Addressables + Windows player)
+      # Une fonction pour les deux cibles : un lancement de Unity par plateforme
+      # (-buildTarget), qui construit ses Addressables puis son player
+      - name: Define the Unity build
         run: |
-          $ErrorActionPreference = 'Stop'
-          $version = (Select-String ProjectSettings/ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
-          $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
-          if (-not (Test-Path $unity)) { throw "Unity $version absent du Corsair : l'installer (unity install $version, module Windows)" }
-          $out = Join-Path $env:RUNNER_TEMP 'ttu-build'
-          $log = Join-Path $env:RUNNER_TEMP 'unity-build.log'
-          if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-          Write-Host "Unity $version -> $out"
-          # Unity.exe est une appli fenetree : sans -Wait, PowerShell n'attend pas sa fin
-          $p = Start-Process $unity -Wait -PassThru -NoNewWindow -ArgumentList @(
-            '-batchmode', '-quit', '-projectPath', "`"$PWD`"", '-buildTarget', 'Win64',
-            '-executeMethod', 'CiBuild.Windows', '-ciOutput', "`"$out`"", '-logFile', "`"$log`"")
-          Select-String $log -Pattern '\[CiBuild\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
-          if ($p.ExitCode -ne 0) {
-            Get-Content $log -Tail 80
-            throw "Unity a quitte avec le code $($p.ExitCode)"
+          @'
+          function Invoke-CiBuild([string]$Target, [string]$Method, [string]$Out) {
+            $version = (Select-String ProjectSettings/ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
+            $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
+            if (-not (Test-Path $unity)) { throw "Unity $version absent du Corsair : l'installer (unity install $version, modules Windows et Mac)" }
+            $log = Join-Path $env:RUNNER_TEMP "unity-$Target.log"
+            if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
+            Write-Host "Unity $version, $Target -> $Out"
+            # Unity.exe est une appli fenetree : sans -Wait, PowerShell n'attend pas sa fin
+            $p = Start-Process $unity -Wait -PassThru -NoNewWindow -ArgumentList @(
+              '-batchmode', '-quit', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
+              '-executeMethod', $Method, '-ciOutput', "`"$Out`"", '-logFile', "`"$log`"")
+            Select-String $log -Pattern '\[CiBuild\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
+            if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "Unity ($Target) a quitte avec le code $($p.ExitCode)" }
           }
-          if (-not (Test-Path (Join-Path $out 'Towards the Unknown.exe'))) { throw "exe absent de $out" }
-          "BUILD_DIR=$out" >> $env:GITHUB_ENV
+          '@ | Set-Content (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
 
-      - name: Upload the Unity log
+      - name: Build Windows
+        run: |
+          . (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
+          $out = Join-Path $env:RUNNER_TEMP 'steam-content\windows'
+          Invoke-CiBuild Win64 CiBuild.Windows $out
+          if (-not (Test-Path (Join-Path $out 'Towards the Unknown.exe'))) { throw "exe absent de $out" }
+
+      - name: Build macOS
+        run: |
+          . (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
+          $out = Join-Path $env:RUNNER_TEMP 'steam-content\macos'
+          Invoke-CiBuild OSXUniversal CiBuild.Mac $out
+          if (-not (Test-Path (Join-Path $out 'Towards the Unknown.app\Contents\Info.plist'))) { throw "app absente de $out" }
+
+      - name: Upload the Unity logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: unity-build-log
-          path: ${{ runner.temp }}/unity-build.log
+          name: unity-build-logs
+          path: ${{ runner.temp }}/unity-*.log
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Deploy to Steam
+      - name: Deploy to Steam (WSL)
         run: |
-          $ErrorActionPreference = 'Stop'
-          if (-not $env:STEAM_USERNAME) { throw "Variable de depot STEAM_USERNAME absente (le compte connecte dans steamcmd du Corsair)" }
-          $root = $env:BUILD_DIR -replace '\\', '/'
-          $outDir = (Join-Path $env:RUNNER_TEMP 'steam-output') -replace '\\', '/'
+          if (-not $env:STEAM_USERNAME) { throw "Variable de depot STEAM_USERNAME absente (le compte connecte dans steamcmd)" }
+          $env:WSLENV = 'STEAM_APP_ID:STEAM_DEPOT_WINDOWS:STEAM_DEPOT_MACOS:STEAM_USERNAME'
           $short = $env:GITHUB_SHA.Substring(0, 8)
-          $vdf = Join-Path $env:RUNNER_TEMP 'app_build.vdf'
-          @"
-          "AppBuild"
-          {
-            "AppID" "$env:STEAM_APP_ID"
-            "Desc" "$env:STEAM_BRANCH $short (run $env:GITHUB_RUN_NUMBER)"
-            "SetLive" "$env:STEAM_BRANCH"
-            "ContentRoot" "$root"
-            "BuildOutput" "$outDir"
-            "Depots"
-            {
-              "$env:STEAM_DEPOT_ID"
-              {
-                "FileMapping"
-                {
-                  "LocalPath" "*"
-                  "DepotPath" "."
-                  "recursive" "1"
-                }
-                "FileExclusion" "*_BurstDebugInformation_DoNotShip*"
-                "FileExclusion" "*_BackUpThisFolder_ButDontShipItWithYourGame*"
-                "FileExclusion" "*.pdb"
-              }
-            }
-          }
-          "@ | Set-Content $vdf -Encoding utf8NoBOM
-          # NoPromptForPassword : une session expiree echoue au lieu d'attendre un
-          # mot de passe jusqu'au timeout. Le code de sortie de steamcmd ne dit
-          # rien de fiable : on lit sa sortie.
-          $lines = & $env:STEAMCMD '+@NoPromptForPassword' 1 +login $env:STEAM_USERNAME +run_app_build $vdf +quit 2>&1
-          $lines | ForEach-Object { "$_" }
-          if (($lines -join "`n") -notmatch 'Successfully finished AppID') { throw "Envoi Steam echoue (session steamcmd expiree ? voir docs/tech/ci.md)" }
-          Write-Host "::notice::Build en ligne sur la branche Steam $env:STEAM_BRANCH ($short, run $env:GITHUB_RUN_NUMBER)"
+          wsl.exe -d ttu-steam -u root -e bash -c 'tr -d "\r" < "$(wslpath -u "$0")" | bash -s -- "$@"' `
+            "$PWD\.github\scripts\steam-upload.sh" (Join-Path $env:RUNNER_TEMP 'steam-content') `
+            $env:STEAM_BRANCH "$env:STEAM_BRANCH $short (run $env:GITHUB_RUN_NUMBER)"
+          if ($LASTEXITCODE -ne 0) { throw "Envoi Steam echoue (voir docs/tech/ci.md)" }
+          Write-Host "::notice::Builds Windows et macOS en ligne sur la branche Steam $env:STEAM_BRANCH ($short, run $env:GITHUB_RUN_NUMBER)"
