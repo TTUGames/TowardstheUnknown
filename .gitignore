@@ -103,6 +103,8 @@ ProjectSettings/BurstAotSettings_StandaloneOSX.json
 
 TowardstheUnknown_WwiseProject/GeneratedSoundBanks/*
 !TowardstheUnknown_WwiseProject/GeneratedSoundBanks/Windows/
+# The CI builds the macOS player too (docs/tech/ci.md): without its banks, the app has no sound
+!TowardstheUnknown_WwiseProject/GeneratedSoundBanks/Mac/
 TowardstheUnknown_WwiseProject/TowardstheUnknown_WwiseProject.Bastien.wsettings
 
 Assets/Wwise/Editor/ProjectData/AkWwiseProjectData.asset
@@ -116,8 +118,6 @@ TowardstheUnknown_WwiseProject/GeneratedSoundBanks/Android/*
 TowardstheUnknown_WwiseProject/GeneratedSoundBanks/iOS/*
 
 TowardstheUnknown_WwiseProject/GeneratedSoundBanks/Linux/*
-
-TowardstheUnknown_WwiseProject/GeneratedSoundBanks/Mac/*
 
 
 TowardstheUnknown_WwiseProject/TowardstheUnknown_WwiseProject.Bastien.wsettings

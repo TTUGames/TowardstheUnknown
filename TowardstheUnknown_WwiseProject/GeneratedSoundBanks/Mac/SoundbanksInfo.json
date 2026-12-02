@@ -1,0 +1,4403 @@
+{
+ "SoundBanksInfo": {
+  "Platform": "Mac",
+  "BasePlatform": "Mac",
+  "SchemaVersion": "16",
+  "SoundBankVersion": "172",
+  "RootPaths": {
+   "ProjectRoot": "../..",
+   "SourceFilesRoot": "../../.cache",
+   "SoundBanksRoot": ".",
+   "ExternalSourcesInputFile": "",
+   "ExternalSourcesOutputRoot": "."
+  },
+  "DialogueEvents": [],
+  "SoundBanks": [
+   {
+    "Id": "1355168291",
+    "Type": "User",
+    "GUID": "{701ECBBD-9C7B-4030-8CDB-749EE5D1C7B9}",
+    "Language": "SFX",
+    "Hash": "{5F8A7B24-C553-C83B-3010-78152583ECA9}",
+    "ObjectPath": "Init",
+    "ShortName": "Init",
+    "Path": "Init.bnk",
+    "Plugins": {
+     "Custom": [
+      {
+       "Id": "192478494",
+       "Name": "ImpactMeter",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\SFX\\Impacts\\[Effect Slot [0]: (Meter)]\\ImpactMeter",
+       "GUID": "{E81312AC-BAAF-4F84-B685-D5A7DEAA9C0A}",
+       "LibName": "Wwise Meter",
+       "LibId": "8454147"
+      }
+     ],
+     "AudioDevices": [
+      {
+       "Id": "2317455096",
+       "Name": "No_Output",
+       "ObjectPath": "\\Devices\\Default Work Unit\\No_Output",
+       "GUID": "{01D2DB94-7602-4A70-B853-C020B7346D8F}",
+       "LibName": "No Output",
+       "LibId": "11862023"
+      },
+      {
+       "Id": "3859886410",
+       "Name": "System",
+       "ObjectPath": "\\Devices\\Default Work Unit\\System",
+       "GUID": "{4DE1FBE7-C77C-4C45-875E-0E59700DA89B}",
+       "LibName": "System",
+       "LibId": "11403271"
+      }
+     ]
+    },
+    "Busses": [
+     {
+      "Id": "85412153",
+      "Name": "Ambience",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Ambience",
+      "GUID": "{8E524938-2382-435A-A1C5-B43FED334AE0}"
+     },
+     {
+      "Id": "393239870",
+      "Name": "SFX",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\SFX",
+      "GUID": "{BDB2E849-CAC8-4168-B316-E4E7DDEB3D9B}"
+     },
+     {
+      "Id": "1316910230",
+      "Name": "Impacts",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\SFX\\Impacts",
+      "GUID": "{1173A3DA-BAD7-4054-A730-ADEB2A58568A}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "192478494"
+        }
+       ]
+      }
+     },
+     {
+      "Id": "1551306167",
+      "Name": "UI",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\UI",
+      "GUID": "{A0BD15B3-F2EF-44AB-B6DF-9B1D79B319FD}"
+     },
+     {
+      "Id": "3803692087",
+      "Name": "Master Audio Bus",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus",
+      "GUID": "{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}"
+     },
+     {
+      "Id": "3991942870",
+      "Name": "Music",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Music",
+      "GUID": "{DA8837C4-2355-4EAC-AC3B-3FAA7A41B35C}"
+     }
+    ],
+    "GameParameters": [
+     {
+      "Id": "988953028",
+      "Name": "SFXVolume",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\SFXVolume",
+      "GUID": "{C7CB4712-0C8D-4FA0-997B-600A3A4F8C49}"
+     },
+     {
+      "Id": "1017222595",
+      "Name": "LowHealth",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\LowHealth",
+      "GUID": "{98A089C7-2C79-45D9-8C22-841A0188D209}"
+     },
+     {
+      "Id": "1204480359",
+      "Name": "AmbienceVolume",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\AmbienceVolume",
+      "GUID": "{27FBFDF3-656E-48B9-B170-E458267FFEFA}"
+     },
+     {
+      "Id": "1253610732",
+      "Name": "CombatIntensity",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\CombatIntensity",
+      "GUID": "{A31A81E1-81D8-48AF-9965-0443DF3D79D7}"
+     },
+     {
+      "Id": "1325836719",
+      "Name": "ImpactLevel",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\ImpactLevel",
+      "GUID": "{727859A6-F0D7-4ED2-B799-E19A6DCFEBA0}"
+     },
+     {
+      "Id": "2346531308",
+      "Name": "MusicVolume",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\MusicVolume",
+      "GUID": "{0203052E-6D19-4229-A919-290E50E99D25}"
+     },
+     {
+      "Id": "2918011349",
+      "Name": "MasterVolume",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\MasterVolume",
+      "GUID": "{616F8206-46D5-4F7D-87D3-61B6DBCE0EB3}"
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Edition",
+      "GUID": "{72EC36E9-2D67-4588-ABE0-4DD723DD9427}"
+     },
+     {
+      "Id": "3415057477",
+      "Name": "UIVolume",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\UIVolume",
+      "GUID": "{0F27DF57-A59D-4344-A175-0794A183A0D4}"
+     },
+     {
+      "Id": "3537581393",
+      "Name": "PlayerHurt",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\PlayerHurt",
+      "GUID": "{9013E413-E056-4E66-B897-00B699FC5B8F}"
+     }
+    ],
+    "StateGroups": [
+     {
+      "Id": "762757699",
+      "Name": "Gameplay_State",
+      "ObjectPath": "\\States\\Music\\Gameplay_State",
+      "GUID": "{5C5689A2-B055-4D83-8009-03A56D96C99E}",
+      "States": [
+       {
+        "Id": "579523862",
+        "Name": "Explore",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Explore",
+        "GUID": "{38CAF98C-CCEC-4F7F-B520-8F245022BB9F}"
+       },
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\None",
+        "GUID": "{4212E0D3-3485-4D07-B192-9AD8EC368716}"
+       },
+       {
+        "Id": "2764240573",
+        "Name": "Combat",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Combat",
+        "GUID": "{ECD4B238-0D57-44F1-A4AA-060A4AE970F8}"
+       }
+      ]
+     },
+     {
+      "Id": "1560169506",
+      "Name": "Boss",
+      "ObjectPath": "\\States\\Music\\Boss",
+      "GUID": "{A4AD30D6-3330-43BF-8E48-D65271D22F93}",
+      "States": [
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Music\\Boss\\None",
+        "GUID": "{017078EE-D946-4722-B4AD-2533D0DDE883}"
+       },
+       {
+        "Id": "1622949421",
+        "Name": "Phase_2",
+        "ObjectPath": "\\States\\Music\\Boss\\Phase_2",
+        "GUID": "{96E8ED9A-F3C1-471A-BFE3-E96EEFF9685C}"
+       },
+       {
+        "Id": "1622949422",
+        "Name": "Phase_1",
+        "ObjectPath": "\\States\\Music\\Boss\\Phase_1",
+        "GUID": "{19E3F9B0-BB54-4E32-93D1-2AD74E919929}"
+       }
+      ]
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\States\\Default Work Unit\\Edition",
+      "GUID": "{4799D275-5E54-41F3-A31E-E2222890BBAE}",
+      "States": [
+       {
+        "Id": "269384475",
+        "Name": "Classic",
+        "ObjectPath": "\\States\\Default Work Unit\\Edition\\Classic",
+        "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+       },
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Default Work Unit\\Edition\\None",
+        "GUID": "{345B454C-9762-470E-8C0C-996FECB4017E}"
+       },
+       {
+        "Id": "1168076861",
+        "Name": "Anniversary",
+        "ObjectPath": "\\States\\Default Work Unit\\Edition\\Anniversary",
+        "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}"
+       }
+      ]
+     },
+     {
+      "Id": "3826569560",
+      "Name": "Music_State",
+      "ObjectPath": "\\States\\Music\\Music_State",
+      "GUID": "{91811022-CD8A-4C7E-B0F5-D29EDA749C94}",
+      "States": [
+       {
+        "Id": "89505537",
+        "Name": "Gameplay",
+        "ObjectPath": "\\States\\Music\\Music_State\\Gameplay",
+        "GUID": "{424C8007-EF68-4C35-A2A3-BB9D0A5889BC}"
+       },
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Music\\Music_State\\None",
+        "GUID": "{09F9FF63-042B-4665-896B-197117B94710}"
+       },
+       {
+        "Id": "1560169506",
+        "Name": "Boss",
+        "ObjectPath": "\\States\\Music\\Music_State\\Boss",
+        "GUID": "{23020C99-2102-4FFC-9C45-B47CECB8D360}"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Id": "3161908922",
+    "Type": "User",
+    "GUID": "{2A345B81-8059-498A-9726-ED0891518A61}",
+    "Language": "SFX",
+    "Hash": "{6EA6DEBC-236D-0A1A-CA1F-E7FF8F8800AA}",
+    "ObjectPath": "\\SoundBanks\\Default Work Unit\\Main",
+    "ShortName": "Main",
+    "Path": "Main.bnk",
+    "Media": [
+     {
+      "Id": "8702693",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\BasicShield.wav",
+      "CachePath": "41/{412C5FA9-FF55-CAAF-5896-5FF322DC0D75}.wem"
+     },
+     {
+      "Id": "12373754",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\FireSmall_Loop.wav",
+      "CachePath": "41/{414D93E1-8C30-E6C6-2AC0-15CAE734A204}.wem"
+     },
+     {
+      "Id": "14440583",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Combat\\Heal.wav",
+      "CachePath": "37/{375C374F-2441-90F6-F654-698C5AA3978B}.wem"
+     },
+     {
+      "Id": "15733296",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Music\\Jingle_Victory.wav",
+      "CachePath": "53/{53EA5AC2-AB5C-58E2-5626-BCBF80835309}.wem"
+     },
+     {
+      "Id": "25045390",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Transition\\Transition_Out.wav",
+      "CachePath": "F7/{F7026CA0-1A30-0505-D8B5-9E2E7DD9E17F}.wem"
+     },
+     {
+      "Id": "30077384",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Death.wav",
+      "CachePath": "EA/{EAFEA5B7-D66D-78EE-D536-C6C926BC44EC}.wem"
+     },
+     {
+      "Id": "31193758",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Footstep_5.wav",
+      "CachePath": "D9/{D94E9765-5D1B-1CDD-08D4-B491074963A8}.wem"
+     },
+     {
+      "Id": "55200791",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Footstep_4.wav",
+      "CachePath": "A4/{A4E0330F-8F5A-052E-897F-969064FC6E6B}.wem"
+     },
+     {
+      "Id": "61243211",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Boss-Rhythm-Main_80bpm4-4L16MP0.wav",
+      "Path": "Media/61243211.wem",
+      "CachePath": "B7/{B76E592C-D811-DE4A-86A0-3C554815526A}.wem"
+     },
+     {
+      "Id": "64954317",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\OffensiveFluid.wav",
+      "CachePath": "55/{559755E2-80A5-4C2F-8300-C486ECD4CA72}.wem"
+     },
+     {
+      "Id": "81198912",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Explore-A-SynthPluck_80bpm4-4L16M-P0.wav",
+      "Path": "Media/81198912.wem",
+      "CachePath": "80/{80DF165E-C8FE-78A0-67DA-A1427B8A0317}.wem"
+     },
+     {
+      "Id": "84248550",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Loot\\PickOrb_Epic.wav",
+      "CachePath": "E5/{E54DEF11-0C78-5510-3843-909315794995}.wem"
+     },
+     {
+      "Id": "90759563",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Hurt_2.wav",
+      "CachePath": "F8/{F830271A-8BB7-91B2-7F12-9A9397C9C57D}.wem"
+     },
+     {
+      "Id": "98369680",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\MoveConfirm.wav",
+      "CachePath": "46/{46C27407-0620-7DD4-8473-1EDEBFD8F661}.wem"
+     },
+     {
+      "Id": "100141522",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Strike.wav",
+      "CachePath": "71/{716706A8-35F9-0F89-BC9A-1AE5F2BF33D2}.wem"
+     },
+     {
+      "Id": "106952548",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Barrier.wav",
+      "CachePath": "B7/{B7AFD4A2-97DF-D83E-649F-CCFFC74D184C}.wem"
+     },
+     {
+      "Id": "110939586",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Portal_Click.wav",
+      "CachePath": "9E/{9E31DC65-5B06-5FB1-8E58-A8592F1455E2}.wem"
+     },
+     {
+      "Id": "120037348",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Loot\\PickOrb_Legendary.wav",
+      "CachePath": "CE/{CE08C651-CC4D-F816-935B-CDD4B6CF4252}.wem"
+     },
+     {
+      "Id": "136235262",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Footstep_3.wav",
+      "CachePath": "3D/{3DA96415-4D1C-BFBD-8592-8B8CF7FE78D3}.wem"
+     },
+     {
+      "Id": "139942569",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Deploy\\Deploy_TileSelect.wav",
+      "CachePath": "58/{58247939-E498-C8CC-23E9-BDAF39FB803E}.wem"
+     },
+     {
+      "Id": "141886452",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Footstep_1.wav",
+      "CachePath": "AA/{AA5142B2-932B-DCFA-2B92-1309A256C10B}.wem"
+     },
+     {
+      "Id": "149361401",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Hurt_2.wav",
+      "CachePath": "B4/{B49561EF-A23B-0C06-675F-AA3C0888E19C}.wem"
+     },
+     {
+      "Id": "150080993",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\HitBuff.wav",
+      "CachePath": "EC/{EC003DDC-502B-5812-E559-7DE872BDBEB6}.wem"
+     },
+     {
+      "Id": "154266514",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Ambience\\Ambience_Dream.wav",
+      "Path": "Media/154266514.wem",
+      "CachePath": "3A/{3A506A6A-A834-3B4C-B827-623BA2D31646}.wem"
+     },
+     {
+      "Id": "161832892",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Estoc.wav",
+      "CachePath": "8D/{8D076AB7-0F95-F598-D217-74E7DF0888A9}.wem"
+     },
+     {
+      "Id": "169182836",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\EnergySpent.wav",
+      "CachePath": "38/{389715AF-40CB-DA3C-E775-22F8B2E94FB7}.wem"
+     },
+     {
+      "Id": "169907820",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Bass1_80bpm4-4L8M-P0.wav",
+      "Path": "Media/169907820.wem",
+      "CachePath": "EF/{EFC99D73-2030-6AFD-5994-29DF63489C22}.wem"
+     },
+     {
+      "Id": "180973145",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Shout_1.wav",
+      "CachePath": "AB/{AB611AD6-ABB4-F4BC-3B49-6280DD958C42}.wem"
+     },
+     {
+      "Id": "191682685",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Music\\Stinger_CombatEnd.wav",
+      "CachePath": "29/{29D05786-1727-5F16-DA7B-9659297D603A}.wem"
+     },
+     {
+      "Id": "192618521",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Shout_2.wav",
+      "CachePath": "5D/{5DC2369C-6212-783F-FADF-7864A6138E0C}.wem"
+     },
+     {
+      "Id": "194579622",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Button_Click.wav",
+      "CachePath": "8D/{8DA96211-DB12-0155-4AD8-6F95E1E8EC54}.wem"
+     },
+     {
+      "Id": "195744953",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Ambiance_BackgroundSound.wav",
+      "Path": "Media/195744953.wem",
+      "CachePath": "75/{75E84C7A-F71B-2CFC-AD02-1C2A53A26815}.wem"
+     },
+     {
+      "Id": "202828952",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Death.wav",
+      "CachePath": "EF/{EFD97EA0-DACE-5A9D-0834-A3D0EFDAD2E8}.wem"
+     },
+     {
+      "Id": "207366448",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Ambience\\Ambience_Cave.wav",
+      "Path": "Media/207366448.wem",
+      "CachePath": "80/{80055328-FFC6-7080-9624-29B13EEE761D}.wem"
+     },
+     {
+      "Id": "217089401",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Shout_1.wav",
+      "CachePath": "E5/{E547468E-D2D6-F3BB-91FE-7873B6123632}.wem"
+     },
+     {
+      "Id": "220443428",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Hurt_2.wav",
+      "CachePath": "71/{71E7A989-DE8A-12BC-0202-63E5F4D05D87}.wem"
+     },
+     {
+      "Id": "232392924",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Water_Drip_3.wav",
+      "CachePath": "2A/{2A79989C-AAFE-A75B-A90E-E1DFEEA97C67}.wem"
+     },
+     {
+      "Id": "235337259",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\FightingSpirit.wav",
+      "CachePath": "3B/{3BA0F437-BDF2-1C7A-4230-799C9AE0E6C8}.wem"
+     },
+     {
+      "Id": "251520542",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Banner\\Combat_Start.wav",
+      "CachePath": "73/{73E17B63-8DB1-C040-5794-03308A2B1780}.wem"
+     },
+     {
+      "Id": "253064273",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CelestialSword_3.wav",
+      "CachePath": "BD/{BD634C8E-F6CF-38C4-F8EA-9B4BADBF21F1}.wem"
+     },
+     {
+      "Id": "255560637",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Synth1_80bpm4-4L8M-P0.wav",
+      "Path": "Media/255560637.wem",
+      "CachePath": "4E/{4E0DB7CD-72BD-5414-76D2-E94D53FB059A}.wem"
+     },
+     {
+      "Id": "261116934",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\ExplosiveSacrifice.wav",
+      "CachePath": "D0/{D090B24A-3C59-B0AB-FF36-0D8BFE6E99F4}.wem"
+     },
+     {
+      "Id": "270277204",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Push.wav",
+      "CachePath": "96/{9624A277-9E8C-5403-A12D-902F39C998B1}.wem"
+     },
+     {
+      "Id": "278254079",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Shout_2.wav",
+      "CachePath": "E9/{E9524A64-846D-5F82-C128-CCA02D59BA08}.wem"
+     },
+     {
+      "Id": "289140174",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\RefuseCombat.wav",
+      "CachePath": "89/{89694301-FACC-07E2-25ED-0E9910343EBE}.wem"
+     },
+     {
+      "Id": "291790013",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Crystal_Loop.wav",
+      "CachePath": "52/{52388FCA-4749-7643-3E7E-B64C71D75BEA}.wem"
+     },
+     {
+      "Id": "301792485",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Bastion.wav",
+      "CachePath": "C0/{C0292D64-73D5-753A-5410-C702F2B04006}.wem"
+     },
+     {
+      "Id": "305756451",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\ShockWave.wav",
+      "CachePath": "7E/{7EE4B5DA-5DB5-676D-87BA-8D7776EE8EB1}.wem"
+     },
+     {
+      "Id": "308279864",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\LightningExecution.wav",
+      "CachePath": "AA/{AA2A76AA-652B-3099-49FA-1D9AF98F7DE9}.wem"
+     },
+     {
+      "Id": "308595340",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Boss-Piano_80bpm4-4L16MP0.wav",
+      "Path": "Media/308595340.wem",
+      "CachePath": "9E/{9EE49B5E-6C03-5000-C6D8-79D1C1E99ECC}.wem"
+     },
+     {
+      "Id": "315670005",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Shout_3.wav",
+      "CachePath": "86/{8634F9F3-179F-3B6D-5FB6-477B2A55E751}.wem"
+     },
+     {
+      "Id": "316875639",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Banner\\Banner_PlayerTurn.wav",
+      "CachePath": "C8/{C802D805-0D01-80FD-78E2-2C62F423906A}.wem"
+     },
+     {
+      "Id": "327334620",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Transition_Explore_to_Combat_80bpm4-4L1M-P0.wav",
+      "Path": "Media/327334620.wem",
+      "CachePath": "7C/{7CB6CD5E-5A6C-1C3F-D4EB-B8CE826F6ADA}.wem"
+     },
+     {
+      "Id": "339803259",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\RockFall.wav",
+      "CachePath": "3A/{3A418CEF-C307-FD53-A971-35F0A2A5CD1B}.wem"
+     },
+     {
+      "Id": "340653934",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\Status_Debuff.wav",
+      "CachePath": "37/{373B10BA-5FDC-2542-9714-E188D74DE90A}.wem"
+     },
+     {
+      "Id": "360760773",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Footstep_5.wav",
+      "CachePath": "16/{168D761B-56A9-6A6D-3D0E-1574426DD24A}.wem"
+     },
+     {
+      "Id": "369963126",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\RotateArtifact.wav",
+      "CachePath": "39/{39E1DA18-BC33-EC6B-7D01-08BBDCDD44CA}.wem"
+     },
+     {
+      "Id": "376491665",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Loot\\PickOrb_Common.wav",
+      "CachePath": "7C/{7C877659-044A-7E91-F451-CAED9E981ABA}.wem"
+     },
+     {
+      "Id": "378441929",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\SlashAttack_2.wav",
+      "CachePath": "D9/{D985949A-2876-A39A-86B2-8DD07878DF84}.wem"
+     },
+     {
+      "Id": "387792689",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Portal_Close.wav",
+      "CachePath": "0E/{0E3EA725-0E54-1DE3-9B83-A6856054FBDD}.wem"
+     },
+     {
+      "Id": "390715910",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Footstep_4.wav",
+      "CachePath": "26/{26AD9074-5C74-3F7D-D501-771D76274DE7}.wem"
+     },
+     {
+      "Id": "390893914",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CelestialSword_2.wav",
+      "CachePath": "E4/{E4E3C536-0C2E-02B0-9F7B-6E8BFB3617C8}.wem"
+     },
+     {
+      "Id": "407355092",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CelestialSword_1.wav",
+      "CachePath": "AD/{AD745EC7-8835-5522-272F-34CEEEEBC2B3}.wem"
+     },
+     {
+      "Id": "412483871",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\PrecisionShot_4.wav",
+      "CachePath": "49/{491532AC-AEBA-4C51-8CE0-CD96FB14C5ED}.wem"
+     },
+     {
+      "Id": "418350752",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Pause\\OpenPause.wav",
+      "CachePath": "ED/{ED4FCC66-7C39-EECC-DDB8-780114E9B57B}.wem"
+     },
+     {
+      "Id": "422188264",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Ambience\\Ambience_Water.wav",
+      "Path": "Media/422188264.wem",
+      "CachePath": "3B/{3B795322-82D2-1675-E733-01428F72A0A7}.wem"
+     },
+     {
+      "Id": "422981610",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Music\\Jingle_Defeat.wav",
+      "CachePath": "80/{80CB3D4C-142A-7705-62C6-2BE5109CD614}.wem"
+     },
+     {
+      "Id": "423992112",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Hurt_1.wav",
+      "CachePath": "8A/{8A576794-BC1A-0AA1-1B47-0A9ED60939B0}.wem"
+     },
+     {
+      "Id": "424138116",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Loot\\Relic_Hover.wav",
+      "CachePath": "36/{364FB933-2FA6-413A-EB2B-9F9C10617E3F}.wem"
+     },
+     {
+      "Id": "444220447",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\PrecisionShot_2.wav",
+      "CachePath": "0A/{0AFEBE56-821C-3DD9-262B-1DBD465DB693}.wem"
+     },
+     {
+      "Id": "445946476",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Banner\\Banner_EnemyTurn.wav",
+      "CachePath": "1E/{1EC1B100-9205-5E52-B9A1-925CB46D09D7}.wem"
+     },
+     {
+      "Id": "447905789",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Boss-Ambiance_80bpm4-4L16MP0.wav",
+      "Path": "Media/447905789.wem",
+      "CachePath": "6F/{6F31322A-D28A-7FCD-64DC-AC199919E811}.wem"
+     },
+     {
+      "Id": "449488708",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\OpenInventory.wav",
+      "CachePath": "0B/{0B38285C-84EC-AE2F-2C7F-7E3FC0A18BAA}.wem"
+     },
+     {
+      "Id": "466936363",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Footstep_1.wav",
+      "CachePath": "A5/{A527A5C6-0424-CD7D-E6D5-ADBFDF5DC24F}.wem"
+     },
+     {
+      "Id": "467240018",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Rhythm-Main_80bpm4-4L8M-P0.wav",
+      "Path": "Media/467240018.wem",
+      "CachePath": "F2/{F2B6A9BC-5235-4F6D-D52F-2D1A9A41634A}.wem"
+     },
+     {
+      "Id": "470249896",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Shout_1.wav",
+      "CachePath": "29/{29E906A8-7B54-381C-E2CE-AF1F75D8A401}.wem"
+     },
+     {
+      "Id": "470268839",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Combat\\ArmorBreak.wav",
+      "CachePath": "62/{6273CF99-586D-47C6-FB04-C5331B4C28F0}.wem"
+     },
+     {
+      "Id": "472079886",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\LightningExecution.wav",
+      "CachePath": "F4/{F4FDC803-AEDA-8B73-3197-9382EB986583}.wem"
+     },
+     {
+      "Id": "474035099",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Water_Drip_2.wav",
+      "CachePath": "DC/{DCCBFBA0-6344-3E24-506F-D8C6EE57F954}.wem"
+     },
+     {
+      "Id": "475995182",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Deploy\\Deploy_TileHover_1.wav",
+      "CachePath": "F9/{F932ECB9-7516-B071-0043-2CECF7094DF9}.wem"
+     },
+     {
+      "Id": "488330539",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Rhythm-PercPulse1_80bpm4-4L8M-P0.wav",
+      "Path": "Media/488330539.wem",
+      "CachePath": "01/{0178973B-A50B-34DE-EBA7-915EF3FF09C5}.wem"
+     },
+     {
+      "Id": "488930786",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\OrbitalShot.wav",
+      "CachePath": "CB/{CBF141B6-8DE9-9834-5957-05334FF1EEB7}.wem"
+     },
+     {
+      "Id": "492235978",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Death.wav",
+      "CachePath": "49/{49D8A6FE-4645-DE2D-EF21-892B6AC209C9}.wem"
+     },
+     {
+      "Id": "502931193",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CelestialSword_3.wav",
+      "CachePath": "42/{4204A64D-F84C-0EE4-6960-8F3C5D1CC247}.wem"
+     },
+     {
+      "Id": "527301853",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Transition\\Transition_In.wav",
+      "CachePath": "B9/{B928A16F-D350-F2EE-7B96-F5F47BBB4C46}.wem"
+     },
+     {
+      "Id": "527511529",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Puddle.wav",
+      "CachePath": "90/{90ED9051-9759-30E6-49C9-3182B47BB920}.wem"
+     },
+     {
+      "Id": "528222007",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Footstep_2.wav",
+      "CachePath": "33/{337D1E67-2C23-AC34-04E1-52991EB923C1}.wem"
+     },
+     {
+      "Id": "534160257",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\WaterBlade.wav",
+      "CachePath": "62/{62F923CB-EDDA-9C46-E2B5-7F4F18665FAE}.wem"
+     },
+     {
+      "Id": "535172823",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\DropArtifact.wav",
+      "CachePath": "A1/{A189B48D-2DDA-FA63-2898-158260BB4480}.wem"
+     },
+     {
+      "Id": "537785685",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\EchoBomb.wav",
+      "CachePath": "15/{15EDEF00-4BD7-B378-B036-E11E13A5A9EB}.wem"
+     },
+     {
+      "Id": "539746094",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Shout_4.wav",
+      "CachePath": "9A/{9A0D8AF5-73FE-F78C-9753-238ADEADBE01}.wem"
+     },
+     {
+      "Id": "541622949",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Boss-A-Ambiance_80bpm4-4L16M-P0.wav",
+      "Path": "Media/541622949.wem",
+      "CachePath": "B2/{B26C0A9B-AC7E-9EB9-4C27-91179CDC0279}.wem"
+     },
+     {
+      "Id": "541783574",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Shout_2.wav",
+      "CachePath": "24/{24E66AD2-AA83-0716-CB2D-2793103D9EDC}.wem"
+     },
+     {
+      "Id": "542344805",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Combat\\ArmorBlock.wav",
+      "CachePath": "22/{228C84AD-6A58-BB88-BA5D-E55076788F71}.wem"
+     },
+     {
+      "Id": "546955335",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Haunting.wav",
+      "CachePath": "31/{31AF5BAC-53E0-F9CC-062B-30BE8B8E21E8}.wem"
+     },
+     {
+      "Id": "548896088",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Footstep_6.wav",
+      "CachePath": "41/{412F814F-5E51-A109-BCCE-94267FCA098A}.wem"
+     },
+     {
+      "Id": "553009947",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Blast.wav",
+      "CachePath": "02/{02C3EC76-BE06-4CE8-8DF3-0D4EF310CA57}.wem"
+     },
+     {
+      "Id": "560899514",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Banner\\Banner_Victory.wav",
+      "CachePath": "51/{51C523BD-5ABB-7CA5-64CA-62314074CA12}.wem"
+     },
+     {
+      "Id": "567118076",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Boss-Choirs_80bpm4-4L16MP0.wav",
+      "Path": "Media/567118076.wem",
+      "CachePath": "31/{31C02881-4F7E-911F-3F5E-CC72A99F994D}.wem"
+     },
+     {
+      "Id": "567511370",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Hurt_1.wav",
+      "CachePath": "07/{07EE5A50-D13A-F7C5-7D2F-C6E5BF70A3E7}.wem"
+     },
+     {
+      "Id": "575232071",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Button_Hover.wav",
+      "CachePath": "3F/{3FCE36D1-6186-A270-1220-B00837FD819C}.wem"
+     },
+     {
+      "Id": "591701433",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\PrecisionShot_3.wav",
+      "CachePath": "B8/{B83D148E-CC0B-E3EF-76B2-E8696382647C}.wem"
+     },
+     {
+      "Id": "594530008",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Pause\\ClosePause.wav",
+      "CachePath": "B2/{B20B9EA1-D056-367A-CA02-034153C6CAE6}.wem"
+     },
+     {
+      "Id": "596049705",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\DefensiveFluid.wav",
+      "CachePath": "2A/{2A4024E9-5B13-B278-6ADB-76AA653FD68A}.wem"
+     },
+     {
+      "Id": "608264165",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Explore-A-SynthPluck2_80bpm4-4L16M-P0.wav",
+      "Path": "Media/608264165.wem",
+      "CachePath": "A5/{A569AA46-E9C1-36D9-361B-519068D1EF32}.wem"
+     },
+     {
+      "Id": "610013277",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Hurt_2.wav",
+      "CachePath": "BB/{BB69E40E-B135-8646-F62B-F3DE7D42F36C}.wem"
+     },
+     {
+      "Id": "612608247",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\ProtectiveEnvelope.wav",
+      "CachePath": "B8/{B8B3E708-58C5-CAD9-F776-9DBDD724CFAD}.wem"
+     },
+     {
+      "Id": "613861455",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Hurt_1.wav",
+      "CachePath": "50/{50C3D64D-C138-8FC6-F423-CE094EB714B1}.wem"
+     },
+     {
+      "Id": "614241373",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Shout_5.wav",
+      "CachePath": "92/{926DB950-4DF5-DC38-F539-AFEDF92C3DD8}.wem"
+     },
+     {
+      "Id": "614495559",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\CloseInventory.wav",
+      "CachePath": "00/{00008A00-AE91-5DC8-9C7E-E9D2C25D74D0}.wem"
+     },
+     {
+      "Id": "617245487",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\GunShot.wav",
+      "CachePath": "EC/{EC965505-CBE0-ECFC-7967-2F14A2B837D6}.wem"
+     },
+     {
+      "Id": "620607299",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\SlashAttack_1.wav",
+      "CachePath": "C0/{C0B7B2B2-5B67-EBD4-7478-980C1089CD76}.wem"
+     },
+     {
+      "Id": "624780083",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Portal_Open.wav",
+      "CachePath": "D2/{D2A04768-6585-2704-F092-0D03E59928C1}.wem"
+     },
+     {
+      "Id": "631017034",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Shout_2.wav",
+      "CachePath": "B4/{B4FFD970-BE0E-00D5-EB07-67AE20D48508}.wem"
+     },
+     {
+      "Id": "632492103",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Boss-A-Piano_80bpm4-4L16M-P0.wav",
+      "Path": "Media/632492103.wem",
+      "CachePath": "93/{93EE81B8-8446-A36B-C56E-61CEB2B7F11F}.wem"
+     },
+     {
+      "Id": "643435029",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Golem\\Golem_Footstep_2.wav",
+      "CachePath": "10/{10970174-269B-98F2-CD3E-A7AD4AE75827}.wem"
+     },
+     {
+      "Id": "654973959",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Shout_5.wav",
+      "CachePath": "7E/{7EAA1FB1-C627-1941-A404-9F1046C9C443}.wem"
+     },
+     {
+      "Id": "677079497",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Loot\\PickOrb_Rare.wav",
+      "CachePath": "EE/{EE653AA2-9AB8-A828-6E90-6FF80B63C88C}.wem"
+     },
+     {
+      "Id": "677130565",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\DuelMastery.wav",
+      "CachePath": "E8/{E89C0F74-FACB-F9EC-7E02-FE26D8D19382}.wem"
+     },
+     {
+      "Id": "679277915",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\ExplosiveSacrifice.wav",
+      "CachePath": "A0/{A0DD107C-2F50-198B-CB63-AAF0B6DF6A08}.wem"
+     },
+     {
+      "Id": "679485316",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Explore-A-Ambiance_80bpm4-4L16M-P1.wav",
+      "Path": "Media/679485316.wem",
+      "CachePath": "75/{753AF6CA-B22D-053B-BCDC-2EF6A827DF68}.wem"
+     },
+     {
+      "Id": "718128442",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\PrecisionShot_1.wav",
+      "CachePath": "BD/{BD683898-6D27-3916-B485-A4C561BB49E1}.wem"
+     },
+     {
+      "Id": "722000662",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CriticalShot.wav",
+      "CachePath": "C2/{C2AA1F49-289A-DF5B-DEBD-CA2D24AEC5A1}.wem"
+     },
+     {
+      "Id": "744531282",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Portal_Hover.wav",
+      "CachePath": "8C/{8C80C0E3-ED03-0A20-6A53-570A40DD8966}.wem"
+     },
+     {
+      "Id": "778052530",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CelestialSword_1.wav",
+      "CachePath": "0B/{0B9EF42D-EDB9-1C8B-A2E5-D284BF121C9F}.wem"
+     },
+     {
+      "Id": "784319127",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Ambience\\Ambience_Cliff.wav",
+      "Path": "Media/784319127.wem",
+      "CachePath": "01/{01733CF7-C54E-544C-CE5E-90DB52C63B88}.wem"
+     },
+     {
+      "Id": "791558158",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_KineticVortex.wav",
+      "CachePath": "80/{801A77EF-8E1A-F0C6-F2D2-30BA04F569D3}.wem"
+     },
+     {
+      "Id": "797813137",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Ambiance_80bpm4-4L16M-P0.wav",
+      "Path": "Media/797813137.wem",
+      "CachePath": "44/{4434F48B-D1BF-FE7F-9262-9502D971FD81}.wem"
+     },
+     {
+      "Id": "798415273",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\ClickArtifact.wav",
+      "CachePath": "77/{77A10117-D8E2-C199-D032-247A2D7350B0}.wem"
+     },
+     {
+      "Id": "801045596",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\Status_Buff.wav",
+      "CachePath": "C0/{C01F2F8B-F06C-7BF3-DC5F-265E450ECC8E}.wem"
+     },
+     {
+      "Id": "811771530",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Kameiko\\Kameiko_Shout_3.wav",
+      "CachePath": "99/{99E22219-71CF-EA77-262D-790C49FBA485}.wem"
+     },
+     {
+      "Id": "822214144",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Explore-A-ArpeggioPiano_80bpm4-4L16M-P0.wav",
+      "Path": "Media/822214144.wem",
+      "CachePath": "23/{231AA2B5-2E9D-CB3E-9DEB-BB134DC94D96}.wem"
+     },
+     {
+      "Id": "832474605",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Combat\\BlockedPush.wav",
+      "CachePath": "E3/{E396A5FC-3E97-D80E-C1F6-004EC9EE926E}.wem"
+     },
+     {
+      "Id": "866920164",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Cataclysm.wav",
+      "CachePath": "65/{6549C769-3A33-256E-CCC2-470F1F5FDF2E}.wem"
+     },
+     {
+      "Id": "866955731",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\WithoutFear.wav",
+      "CachePath": "34/{343505F2-A0C8-EC69-137A-8AAE5952D4D0}.wem"
+     },
+     {
+      "Id": "877503465",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\HoverTimeline.wav",
+      "CachePath": "3D/{3D5FA547-EB60-299D-E049-C77A367E3F93}.wem"
+     },
+     {
+      "Id": "886806238",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Estoc.wav",
+      "CachePath": "3E/{3EC1126F-9671-3FCD-21C3-D304FC42401E}.wem"
+     },
+     {
+      "Id": "887732513",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Shout_1.wav",
+      "CachePath": "61/{61BD0A51-26FE-BE1B-CAE1-DFEE9AD7D5BF}.wem"
+     },
+     {
+      "Id": "889460345",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Impale.wav",
+      "CachePath": "D3/{D3B85D3F-4861-1809-AAC1-634EB4E5AD07}.wem"
+     },
+     {
+      "Id": "906755235",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Combat\\ArmorGain.wav",
+      "CachePath": "08/{08ED826D-D4E0-B749-6B62-43ABB1821295}.wem"
+     },
+     {
+      "Id": "913994134",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\CelestialSword_2.wav",
+      "CachePath": "AB/{ABB317E3-37D2-437B-434D-F799510342D7}.wem"
+     },
+     {
+      "Id": "920098082",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Shout_4.wav",
+      "CachePath": "B3/{B36C26EE-9579-DCE6-DD8A-2E7763BCC740}.wem"
+     },
+     {
+      "Id": "921063826",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Fire_Loop.wav",
+      "CachePath": "71/{714D4994-4C65-A37F-1A13-630B7D3CD4AF}.wem"
+     },
+     {
+      "Id": "924276716",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Combat\\Finisher.wav",
+      "CachePath": "D1/{D1E2447F-352D-0DD4-3A10-D3295E27EABC}.wem"
+     },
+     {
+      "Id": "933044726",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_Death.wav",
+      "CachePath": "DC/{DCA47839-D109-0CF0-26AF-92FDEC137E4F}.wem"
+     },
+     {
+      "Id": "942360552",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Rhythm-PercPulse2_80bpm4-4L8M-P0.wav",
+      "Path": "Media/942360552.wem",
+      "CachePath": "67/{67052656-1E85-4A5F-6661-2DDD78890B7E}.wem"
+     },
+     {
+      "Id": "954936095",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Music\\Combat-A-Bass2_80bpm4-4L8M-P0.wav",
+      "Path": "Media/954936095.wem",
+      "CachePath": "F4/{F445E6F0-EDE9-7DAF-BC5D-8AE96816443C}.wem"
+     },
+     {
+      "Id": "957769140",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Drareg\\Drareg_DragonStrike.wav",
+      "CachePath": "76/{7610A159-46A7-E9C8-0468-7AB0D65FEAAA}.wem"
+     },
+     {
+      "Id": "965215843",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Footstep_3.wav",
+      "CachePath": "B4/{B4D0015C-D401-42AA-521E-64C8D50D9477}.wem"
+     },
+     {
+      "Id": "969249481",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Rush.wav",
+      "CachePath": "B6/{B674308D-5197-37C3-0804-C20F63BCD532}.wem"
+     },
+     {
+      "Id": "983577309",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Map\\Water_Drip_1.wav",
+      "CachePath": "97/{97521FED-3A5E-35B9-D097-C23F72772D58}.wem"
+     },
+     {
+      "Id": "985052034",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Enemies\\Nanuko\\Nanuko_Hurt_1.wav",
+      "CachePath": "E2/{E242A155-0062-F33D-477C-D0DEF8FE6F7F}.wem"
+     },
+     {
+      "Id": "1024546234",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Impale.wav",
+      "CachePath": "77/{77F5B913-9C4A-F6A6-1A0C-FDB3E38578A7}.wem"
+     },
+     {
+      "Id": "1037743892",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\BasicDamage.wav",
+      "CachePath": "DF/{DF0F9FF9-A83E-53E9-3DCC-1F1D0148D54E}.wem"
+     },
+     {
+      "Id": "1049709911",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\RefuseArtifact.wav",
+      "CachePath": "EE/{EE5EFEA4-B38F-B58A-195A-83A0A44BC67A}.wem"
+     },
+     {
+      "Id": "1067560038",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\Inventory\\PickArtifact.wav",
+      "CachePath": "33/{334C9EF8-57EB-EBBA-0D4D-684FFF13C147}.wem"
+     },
+     {
+      "Id": "1071577431",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Heartbeat.wav",
+      "CachePath": "ED/{ED705AFA-F915-1042-48D5-A6F5AE255E5A}.wem"
+     },
+     {
+      "Id": "1073643099",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Abilities\\Vampirism.wav",
+      "CachePath": "99/{999654A0-8986-107E-A116-B8D0C4955101}.wem"
+     }
+    ],
+    "Events": [
+     {
+      "Id": "3597471619",
+      "Name": "Ambience_Cave",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Ambience_Cave",
+      "GUID": "{9468EF34-5EEC-4C49-B839-6852226BF1CA}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "207366448"
+       }
+      ]
+     },
+     {
+      "Id": "2395421678",
+      "Name": "Ambience_Cliff",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Ambience_Cliff",
+      "GUID": "{B316F434-1414-4ACD-AC7A-0AF3D9351DF2}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "784319127"
+       }
+      ]
+     },
+     {
+      "Id": "1766403181",
+      "Name": "Ambience_Dream",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Ambience_Dream",
+      "GUID": "{DC97B8DB-96A9-4D89-8CA1-569EF9DDD426}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "154266514"
+       }
+      ]
+     },
+     {
+      "Id": "3166394572",
+      "Name": "Ambience_Stop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Ambience_Stop",
+      "GUID": "{F8F018D1-2CE1-4363-B80A-F9C5232D135F}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0"
+     },
+     {
+      "Id": "4146156905",
+      "Name": "Ambience_Water",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Ambience_Water",
+      "GUID": "{27DB339A-F5CD-4A18-8513-AE778426C5A5}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "422188264"
+       }
+      ]
+     },
+     {
+      "Id": "262728209",
+      "Name": "Ambience_WaterStop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Ambience_WaterStop",
+      "GUID": "{9EB8E896-D7BF-40EF-9006-18ED6BB0B45C}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0"
+     },
+     {
+      "Id": "1928019617",
+      "Name": "ArmorBlock",
+      "ObjectPath": "\\Events\\Default Work Unit\\Combat\\ArmorBlock",
+      "GUID": "{04E1989E-397F-4B4F-B9FC-23129D05EFE6}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.6",
+      "DurationMax": "0.6",
+      "MediaRefs": [
+       {
+        "Id": "542344805"
+       }
+      ]
+     },
+     {
+      "Id": "3080929823",
+      "Name": "ArmorBreak",
+      "ObjectPath": "\\Events\\Default Work Unit\\Combat\\ArmorBreak",
+      "GUID": "{15435D5E-6BF7-48C0-B480-577479980AEF}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.55",
+      "DurationMax": "0.55",
+      "MediaRefs": [
+       {
+        "Id": "470268839"
+       }
+      ]
+     },
+     {
+      "Id": "3284164915",
+      "Name": "ArmorGain",
+      "ObjectPath": "\\Events\\Default Work Unit\\Combat\\ArmorGain",
+      "GUID": "{A090023F-0177-4E84-B83C-F8401738776B}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.5",
+      "DurationMax": "0.5",
+      "MediaRefs": [
+       {
+        "Id": "906755235"
+       }
+      ]
+     },
+     {
+      "Id": "3201694278",
+      "Name": "BackgroundSound",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\BackgroundSound",
+      "GUID": "{6AC6108E-CC93-47B0-BC18-0D5E2EC6F897}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "195744953"
+       }
+      ]
+     },
+     {
+      "Id": "2405342295",
+      "Name": "Banner_EnemyTurn",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Banner\\Banner_EnemyTurn",
+      "GUID": "{20DFE4E0-7922-4FAD-951F-1274142CADF6}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.7936282",
+      "DurationMax": "2.7936282",
+      "MediaRefs": [
+       {
+        "Id": "445946476"
+       }
+      ]
+     },
+     {
+      "Id": "4169071360",
+      "Name": "Banner_PlayerTurn",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Banner\\Banner_PlayerTurn",
+      "GUID": "{A17D28A6-0994-44E8-B089-167E2FCEE018}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.58356",
+      "DurationMax": "2.58356",
+      "MediaRefs": [
+       {
+        "Id": "316875639"
+       }
+      ]
+     },
+     {
+      "Id": "2301248900",
+      "Name": "Banner_Victory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Banner\\Banner_Victory",
+      "GUID": "{FD8E2156-8F09-4090-9558-67610F0593A4}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.38",
+      "DurationMax": "1.38",
+      "MediaRefs": [
+       {
+        "Id": "560899514"
+       }
+      ]
+     },
+     {
+      "Id": "3815306427",
+      "Name": "BlockedPush",
+      "ObjectPath": "\\Events\\Default Work Unit\\Combat\\BlockedPush",
+      "GUID": "{A83FDCFB-4603-431F-8ABE-6D7C3A98CB0E}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.35",
+      "DurationMax": "0.35",
+      "MediaRefs": [
+       {
+        "Id": "832474605"
+       }
+      ]
+     },
+     {
+      "Id": "851884604",
+      "Name": "BossPhase1",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\BossPhase1",
+      "GUID": "{33D42BF0-4787-4167-BEF5-EC5E7E27AE3D}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0",
+      "ActionSetState": [
+       {
+        "GroupId": "1560169506",
+        "Id": "1622949422",
+        "Name": "Phase_1",
+        "ObjectPath": "\\States\\Music\\Boss\\Phase_1",
+        "GUID": "{19E3F9B0-BB54-4E32-93D1-2AD74E919929}"
+       }
+      ]
+     },
+     {
+      "Id": "851884607",
+      "Name": "BossPhase2",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\BossPhase2",
+      "GUID": "{AC560726-8798-4D71-90CB-036B87548A5C}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0",
+      "ActionSetState": [
+       {
+        "GroupId": "1560169506",
+        "Id": "1622949421",
+        "Name": "Phase_2",
+        "ObjectPath": "\\States\\Music\\Boss\\Phase_2",
+        "GUID": "{96E8ED9A-F3C1-471A-BFE3-E96EEFF9685C}"
+       }
+      ]
+     },
+     {
+      "Id": "814543256",
+      "Name": "Button_Click",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Button\\Button_Click",
+      "GUID": "{97976501-3491-4C3B-8339-033087749F23}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "194579622"
+       }
+      ]
+     },
+     {
+      "Id": "1701177942",
+      "Name": "Button_Hover",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Button\\Button_Hover",
+      "GUID": "{155EE029-8C54-4033-A3FB-FBAF86643C1B}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "575232071"
+       }
+      ]
+     },
+     {
+      "Id": "3436727651",
+      "Name": "ClickArtifactInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\ClickArtifactInventory",
+      "GUID": "{8A206808-3B9D-4EC4-8037-C07A65C77BDD}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "798415273"
+       }
+      ]
+     },
+     {
+      "Id": "3385782373",
+      "Name": "CloseInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\CloseInventory",
+      "GUID": "{B4A2816E-3FA2-473D-89FA-37720F64F0C3}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.5982083",
+      "DurationMax": "1.5982083",
+      "MediaRefs": [
+       {
+        "Id": "614495559"
+       }
+      ]
+     },
+     {
+      "Id": "1413933727",
+      "Name": "ClosePause",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Pause\\ClosePause",
+      "GUID": "{7A6E2379-27C9-4FAF-972C-7B9ABC1CFAA1}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.5167347",
+      "DurationMax": "1.5167347",
+      "MediaRefs": [
+       {
+        "Id": "594530008"
+       }
+      ]
+     },
+     {
+      "Id": "1137411260",
+      "Name": "Combat_Start",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Banner\\Combat_Start",
+      "GUID": "{7D177DB9-1545-4180-A88F-5F2B3C3DA362}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.0375056",
+      "DurationMax": "5.0375056",
+      "MediaRefs": [
+       {
+        "Id": "251520542"
+       }
+      ]
+     },
+     {
+      "Id": "30210182",
+      "Name": "Crystal_Loop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Crystal_Loop",
+      "GUID": "{BF6FD8DF-2A5B-44A0-A1E7-9049BBD0A759}",
+      "MaxAttenuation": "25",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "291790013"
+       }
+      ]
+     },
+     {
+      "Id": "4165786551",
+      "Name": "Deploy_TileHover",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Deploy\\Deploy_TileHover",
+      "GUID": "{D4E92251-4695-4247-9ECB-6CA705532C2E}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.031156462",
+      "DurationMax": "0.031156462",
+      "MediaRefs": [
+       {
+        "Id": "475995182"
+       }
+      ]
+     },
+     {
+      "Id": "2996329303",
+      "Name": "Deploy_TileSelect",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Deploy\\Deploy_TileSelect",
+      "GUID": "{EC31C691-4B22-49A3-BDBD-3A40A4321AA0}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.140068",
+      "DurationMax": "1.140068",
+      "MediaRefs": [
+       {
+        "Id": "139942569"
+       }
+      ]
+     },
+     {
+      "Id": "2166424010",
+      "Name": "Drareg_BasicDamage",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_BasicDamage",
+      "GUID": "{93AAD9C0-262A-4B1C-BBFF-47479B25A94B}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.7",
+      "DurationMax": "1.8",
+      "MediaRefs": [
+       {
+        "Id": "1037743892"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "4277703701",
+      "Name": "Drareg_Blast",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_Blast",
+      "GUID": "{1FDCABE3-2D7E-4319-B335-96357DAF765F}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.2839792",
+      "DurationMax": "2.2839792",
+      "MediaRefs": [
+       {
+        "Id": "553009947"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "783387577",
+      "Name": "Drareg_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Drareg_Death",
+      "GUID": "{41C72CED-78DC-463F-9C90-739B3BAB28EF}",
+      "DurationType": "OneShot",
+      "DurationMin": "4.6",
+      "DurationMax": "4.6",
+      "MediaRefs": [
+       {
+        "Id": "933044726"
+       }
+      ]
+     },
+     {
+      "Id": "3622531182",
+      "Name": "Drareg_DragonStrike",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_DragonStrike",
+      "GUID": "{4A6DFD9D-15A9-4491-8835-DCE3B30763B1}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.7",
+      "DurationMax": "1.8",
+      "MediaRefs": [
+       {
+        "Id": "957769140"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3849806719",
+      "Name": "Drareg_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\Drareg_Footstep",
+      "GUID": "{3FE7D152-62D5-4BC3-8E18-1E0C84A61863}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.27253968",
+      "DurationMax": "0.43142858",
+      "MediaRefs": [
+       {
+        "Id": "31193758"
+       },
+       {
+        "Id": "141886452"
+       },
+       {
+        "Id": "390715910"
+       },
+       {
+        "Id": "528222007"
+       },
+       {
+        "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "626483197",
+      "Name": "Drareg_Haunting",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_Haunting",
+      "GUID": "{0AF87748-4BCF-4EB2-B505-E8EEE4C57CA1}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.734854",
+      "DurationMax": "5.734854",
+      "MediaRefs": [
+       {
+        "Id": "546955335"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "419883322",
+      "Name": "Drareg_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Drareg_Hurt",
+      "GUID": "{8B8B8327-FBE4-4D1F-B757-8F5A2DB65566}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.18",
+      "DurationMax": "1.25",
+      "MediaRefs": [
+       {
+        "Id": "149361401"
+       },
+       {
+        "Id": "613861455"
+       }
+      ]
+     },
+     {
+      "Id": "1276934602",
+      "Name": "Drareg_KineticVortex",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_KineticVortex",
+      "GUID": "{C999C93C-C447-4ABC-80B0-DA9F573B06C5}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.8660207",
+      "DurationMax": "5.8660207",
+      "MediaRefs": [
+       {
+        "Id": "791558158"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "179567155",
+      "Name": "Drareg_PrecisionShot",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_PrecisionShot",
+      "GUID": "{FEC4F067-DD52-4443-9041-B2A6924745C2}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.7",
+      "DurationMax": "1.8",
+      "MediaRefs": [
+       {
+        "Id": "412483871"
+       },
+       {
+        "Id": "444220447"
+       },
+       {
+        "Id": "591701433"
+       },
+       {
+        "Id": "718128442"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3897310738",
+      "Name": "Drareg_ShockWave",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_ShockWave",
+      "GUID": "{CAD084BA-C1A1-4976-AD44-954EAF237AE6}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.1565833",
+      "DurationMax": "3.1565833",
+      "MediaRefs": [
+       {
+        "Id": "305756451"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "2853644628",
+      "Name": "Drareg_UltimateFail",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_UltimateFail",
+      "GUID": "{C584E3B1-53BD-4F54-AB34-CBB99E10944F}",
+      "DurationType": "OneShot",
+      "DurationMin": "7.2857084",
+      "DurationMax": "7.2857084",
+      "MediaRefs": [
+       {
+        "Id": "866920164"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "2803942281",
+      "Name": "Drareg_UltimateSuccess",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Drareg\\Drareg_UltimateSuccess",
+      "GUID": "{57B23EFF-B90F-4661-AAC6-6A2651B07CE5}",
+      "DurationType": "OneShot",
+      "DurationMin": "7.2857084",
+      "DurationMax": "7.2857084",
+      "MediaRefs": [
+       {
+        "Id": "866920164"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "541783574"
+         },
+         {
+          "Id": "887732513"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "2286546368",
+      "Name": "DropArtifactInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\DropArtifactInventory",
+      "GUID": "{0785BB3E-5200-4041-917D-5108D690A63E}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "535172823"
+       }
+      ]
+     },
+     {
+      "Id": "2275046863",
+      "Name": "EnergySpent",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\EnergySpent",
+      "GUID": "{474141FD-2299-4EF0-9301-47D3712A544D}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.6",
+      "DurationMax": "0.6",
+      "MediaRefs": [
+       {
+        "Id": "169182836"
+       }
+      ]
+     },
+     {
+      "Id": "3683254069",
+      "Name": "Finisher",
+      "ObjectPath": "\\Events\\Default Work Unit\\Combat\\Finisher",
+      "GUID": "{306022B1-BDED-4961-816B-B4FBB3F193F8}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.4329479",
+      "DurationMax": "3.4329479",
+      "MediaRefs": [
+       {
+        "Id": "924276716"
+       }
+      ]
+     },
+     {
+      "Id": "3845165270",
+      "Name": "Fire_Loop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Fire_Loop",
+      "GUID": "{627A19D1-7D6A-4FE3-B80A-C9FB78A145B0}",
+      "MaxAttenuation": "25",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "921063826"
+       }
+      ]
+     },
+     {
+      "Id": "1685993319",
+      "Name": "FireSmall_Loop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\FireSmall_Loop",
+      "GUID": "{2E1A70E2-8C99-484F-9833-ADEECA4F689C}",
+      "MaxAttenuation": "25",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "12373754"
+       }
+      ]
+     },
+     {
+      "Id": "4226340564",
+      "Name": "Golem_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Golem_Death",
+      "GUID": "{56033F58-701A-496F-BB29-C8776DF5C972}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.8",
+      "DurationMax": "2.8",
+      "MediaRefs": [
+       {
+        "Id": "202828952"
+       }
+      ]
+     },
+     {
+      "Id": "405998388",
+      "Name": "Golem_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\Golem_Footstep",
+      "GUID": "{E2708797-B1B0-4061-9A88-D077EE72D553}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.35779166",
+      "DurationMax": "0.48610416",
+      "MediaRefs": [
+       {
+        "Id": "55200791"
+       },
+       {
+        "Id": "136235262"
+       },
+       {
+        "Id": "360760773"
+       },
+       {
+        "Id": "466936363"
+       },
+       {
+        "Id": "548896088"
+       },
+       {
+        "Id": "643435029"
+       }
+      ]
+     },
+     {
+      "Id": "2384583777",
+      "Name": "Golem_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Golem_Hurt",
+      "GUID": "{5CCC5866-2B66-457E-82AA-7DFC4213D3A8}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.6",
+      "DurationMax": "0.6",
+      "MediaRefs": [
+       {
+        "Id": "220443428"
+       },
+       {
+        "Id": "567511370"
+       }
+      ]
+     },
+     {
+      "Id": "2400294130",
+      "Name": "Golem_RockFall",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Golem\\Golem_RockFall",
+      "GUID": "{467E5D1B-DB27-416C-A6E2-37993FA9F5CD}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.6113541",
+      "DurationMax": "1.9613541",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "339803259"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "339803259"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "180973145"
+         },
+         {
+          "Id": "631017034"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3949533191",
+      "Name": "Golem_ShockWave",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Golem\\Golem_ShockWave",
+      "GUID": "{9EF6F95F-43F4-4B45-A544-26F98B7F22F2}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.1565833",
+      "DurationMax": "3.1565833",
+      "MediaRefs": [
+       {
+        "Id": "305756451"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "180973145"
+         },
+         {
+          "Id": "631017034"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "836822606",
+      "Name": "GreatKameiko_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\GreatKameiko_Footstep",
+      "GUID": "{DBC5956F-9BF7-4023-B66C-08FA7022C125}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.14107539",
+      "DurationMax": "0.22332145",
+      "MediaRefs": [
+       {
+        "Id": "31193758"
+       },
+       {
+        "Id": "141886452"
+       },
+       {
+        "Id": "390715910"
+       },
+       {
+        "Id": "528222007"
+       },
+       {
+        "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "3978021107",
+      "Name": "GreatKameiko_OffensiveFluid",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\GreatKameiko\\GreatKameiko_OffensiveFluid",
+      "GUID": "{3F8E7F99-AED1-4EA2-9336-24D64135DEFA}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.3296876",
+      "DurationMax": "2.3296876",
+      "MediaRefs": [
+       {
+        "Id": "64954317"
+       },
+       {
+        "Id": "217089401"
+       },
+       {
+        "Id": "278254079"
+       },
+       {
+        "Id": "539746094"
+       },
+       {
+        "Id": "654973959"
+       },
+       {
+        "Id": "811771530"
+       }
+      ]
+     },
+     {
+      "Id": "231825071",
+      "Name": "GreatKameiko_Slash",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\GreatKameiko\\GreatKameiko_Slash",
+      "GUID": "{0EDF276D-0C77-4373-A0C1-BCE8E68FC7D4}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.2500209",
+      "DurationMax": "1.854375",
+      "MediaRefs": [
+       {
+        "Id": "217089401"
+       },
+       {
+        "Id": "278254079"
+       },
+       {
+        "Id": "378441929"
+       },
+       {
+        "Id": "539746094"
+       },
+       {
+        "Id": "620607299"
+       },
+       {
+        "Id": "654973959"
+       },
+       {
+        "Id": "811771530"
+       }
+      ]
+     },
+     {
+      "Id": "3084149412",
+      "Name": "GreatNanuko_DefensiveFluid",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\GreatNanuko\\GreatNanuko_DefensiveFluid",
+      "GUID": "{007C0E85-03E0-439D-95C8-6855C8048E2D}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.5654376",
+      "DurationMax": "2.5654376",
+      "MediaRefs": [
+       {
+        "Id": "192618521"
+       },
+       {
+        "Id": "315670005"
+       },
+       {
+        "Id": "470249896"
+       },
+       {
+        "Id": "596049705"
+       },
+       {
+        "Id": "614241373"
+       },
+       {
+        "Id": "920098082"
+       }
+      ]
+     },
+     {
+      "Id": "2899731859",
+      "Name": "GreatNanuko_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\GreatNanuko_Footstep",
+      "GUID": "{43468106-3D18-418B-8A22-71609CADFCD2}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.4969611",
+      "DurationMax": "0.7866863",
+      "MediaRefs": [
+       {
+        "Id": "31193758"
+       },
+       {
+        "Id": "141886452"
+       },
+       {
+        "Id": "390715910"
+       },
+       {
+        "Id": "528222007"
+       },
+       {
+        "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "2738438107",
+      "Name": "GreatNanuko_Rush",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\GreatNanuko\\GreatNanuko_Rush",
+      "GUID": "{D6CF4552-C9A0-4C2C-AA91-27890B691B32}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.9563959",
+      "DurationMax": "1.9563959",
+      "MediaRefs": [
+       {
+        "Id": "192618521"
+       },
+       {
+        "Id": "315670005"
+       },
+       {
+        "Id": "470249896"
+       },
+       {
+        "Id": "614241373"
+       },
+       {
+        "Id": "920098082"
+       },
+       {
+        "Id": "969249481"
+       }
+      ]
+     },
+     {
+      "Id": "3448274447",
+      "Name": "Heal",
+      "ObjectPath": "\\Events\\Default Work Unit\\Combat\\Heal",
+      "GUID": "{E61A666B-9B23-4E41-B239-C248E04FCB92}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.7",
+      "DurationMax": "0.7",
+      "MediaRefs": [
+       {
+        "Id": "14440583"
+       }
+      ]
+     },
+     {
+      "Id": "2179486487",
+      "Name": "Heartbeat",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Heartbeat",
+      "GUID": "{64118A3A-E13F-4CD2-BBEF-9EC0DA397E7B}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "1071577431"
+       }
+      ]
+     },
+     {
+      "Id": "2505566487",
+      "Name": "HeartbeatStop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\HeartbeatStop",
+      "GUID": "{E36BA946-2EA3-4E85-ABFC-8F366AFE6AE6}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0"
+     },
+     {
+      "Id": "2101893612",
+      "Name": "HoverTimeline",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\HoverTimeline",
+      "GUID": "{22A9F516-969F-4309-AAC7-2CB716ACE7E4}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "877503465"
+       }
+      ]
+     },
+     {
+      "Id": "3725383432",
+      "Name": "Jingle_Defeat",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\Jingle_Defeat",
+      "GUID": "{BDF8BFEE-7ED3-4D9B-BA32-B643FE7176AB}",
+      "DurationType": "OneShot",
+      "DurationMin": "6.5",
+      "DurationMax": "6.5",
+      "MediaRefs": [
+       {
+        "Id": "422981610"
+       }
+      ]
+     },
+     {
+      "Id": "3852397229",
+      "Name": "Jingle_Victory",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\Jingle_Victory",
+      "GUID": "{7ADC8A1D-381B-4F22-8AF5-B932DB797797}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.6",
+      "DurationMax": "5.6",
+      "MediaRefs": [
+       {
+        "Id": "15733296"
+       }
+      ]
+     },
+     {
+      "Id": "896402265",
+      "Name": "Kameiko_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Kameiko_Death",
+      "GUID": "{3BEBB264-8A50-4B98-A3F6-6AEF95B38B07}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.3",
+      "DurationMax": "1.3",
+      "MediaRefs": [
+       {
+        "Id": "492235978"
+       }
+      ]
+     },
+     {
+      "Id": "2649885087",
+      "Name": "Kameiko_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\Kameiko_Footstep",
+      "GUID": "{2A467A4A-A17F-4684-BBB7-7F93ACAB4563}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.14107539",
+      "DurationMax": "0.22332145",
+      "MediaRefs": [
+       {
+        "Id": "31193758"
+       },
+       {
+        "Id": "141886452"
+       },
+       {
+        "Id": "390715910"
+       },
+       {
+        "Id": "528222007"
+       },
+       {
+        "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "3721702490",
+      "Name": "Kameiko_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Kameiko_Hurt",
+      "GUID": "{C71ECD80-DDBD-4E1C-95E6-CA6D9158A2BA}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.22",
+      "DurationMax": "0.28",
+      "MediaRefs": [
+       {
+        "Id": "423992112"
+       },
+       {
+        "Id": "610013277"
+       }
+      ]
+     },
+     {
+      "Id": "234843592",
+      "Name": "Kameiko_Slash",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Kameiko\\Kameiko_Slash",
+      "GUID": "{F7DC0345-47E3-48AC-A1B7-87DA06186DB3}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.2500209",
+      "DurationMax": "1.854375",
+      "MediaRefs": [
+       {
+        "Id": "217089401"
+       },
+       {
+        "Id": "278254079"
+       },
+       {
+        "Id": "378441929"
+       },
+       {
+        "Id": "539746094"
+       },
+       {
+        "Id": "620607299"
+       },
+       {
+        "Id": "654973959"
+       },
+       {
+        "Id": "811771530"
+       }
+      ]
+     },
+     {
+      "Id": "3383686802",
+      "Name": "MoveConfirm",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\MoveConfirm",
+      "GUID": "{AD31900C-DFDE-4DC3-A7F7-E29935BB5725}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.09",
+      "DurationMax": "0.09",
+      "MediaRefs": [
+       {
+        "Id": "98369680"
+       }
+      ]
+     },
+     {
+      "Id": "839361464",
+      "Name": "Nanuko_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Nanuko_Death",
+      "GUID": "{919B610E-2614-4959-B474-5B9E37ABC759}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.5",
+      "DurationMax": "2.5",
+      "MediaRefs": [
+       {
+        "Id": "30077384"
+       }
+      ]
+     },
+     {
+      "Id": "2362494888",
+      "Name": "Nanuko_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\Nanuko_Footstep",
+      "GUID": "{C5964421-1900-4D69-AB28-97E570414568}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.4969611",
+      "DurationMax": "0.7866863",
+      "MediaRefs": [
+       {
+        "Id": "31193758"
+       },
+       {
+        "Id": "141886452"
+       },
+       {
+        "Id": "390715910"
+       },
+       {
+        "Id": "528222007"
+       },
+       {
+        "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "3289714114",
+      "Name": "Nanuko_Haunting",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Nanuko\\Nanuko_Haunting",
+      "GUID": "{5473EF30-7533-4607-92C7-C57860B5E177}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.734854",
+      "DurationMax": "5.734854",
+      "MediaRefs": [
+       {
+        "Id": "192618521"
+       },
+       {
+        "Id": "315670005"
+       },
+       {
+        "Id": "470249896"
+       },
+       {
+        "Id": "546955335"
+       },
+       {
+        "Id": "614241373"
+       },
+       {
+        "Id": "920098082"
+       }
+      ]
+     },
+     {
+      "Id": "607706629",
+      "Name": "Nanuko_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Nanuko_Hurt",
+      "GUID": "{2FCF6DC3-A685-4006-9F02-DEE49C7A73C3}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.36",
+      "DurationMax": "0.42",
+      "MediaRefs": [
+       {
+        "Id": "90759563"
+       },
+       {
+        "Id": "985052034"
+       }
+      ]
+     },
+     {
+      "Id": "1593108992",
+      "Name": "Nanuko_Strike",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\Nanuko\\Nanuko_Strike",
+      "GUID": "{11AD35BB-DC6B-410B-81A7-0EFDA514CE2F}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.039375",
+      "DurationMax": "1.3436042",
+      "MediaRefs": [
+       {
+        "Id": "100141522"
+       },
+       {
+        "Id": "192618521"
+       },
+       {
+        "Id": "315670005"
+       },
+       {
+        "Id": "470249896"
+       },
+       {
+        "Id": "614241373"
+       },
+       {
+        "Id": "920098082"
+       }
+      ]
+     },
+     {
+      "Id": "2161869263",
+      "Name": "OpenInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\OpenInventory",
+      "GUID": "{8E74DA9E-A67B-40F1-9AB3-780147D4B72F}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.0044583",
+      "DurationMax": "1.0044583",
+      "MediaRefs": [
+       {
+        "Id": "449488708"
+       }
+      ]
+     },
+     {
+      "Id": "820366153",
+      "Name": "OpenPause",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Pause\\OpenPause",
+      "GUID": "{5E057E6E-4F57-494E-9A57-6C716E96953A}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.3488889",
+      "DurationMax": "1.3488889",
+      "MediaRefs": [
+       {
+        "Id": "418350752"
+       }
+      ]
+     },
+     {
+      "Id": "2340979684",
+      "Name": "PickArtifactInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\PickArtifactInventory",
+      "GUID": "{A2860BB1-DE19-47DB-AC95-B59041CAAA09}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "1067560038"
+       }
+      ]
+     },
+     {
+      "Id": "418426459",
+      "Name": "PickOrb_Common",
+      "ObjectPath": "\\Events\\Default Work Unit\\Loot\\PickOrb_Common",
+      "GUID": "{4DF3E9E2-5FF4-40AD-9C06-33C0D68C3AE4}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.8286167",
+      "DurationMax": "1.8286167",
+      "MediaRefs": [
+       {
+        "Id": "376491665"
+       }
+      ]
+     },
+     {
+      "Id": "3035407607",
+      "Name": "PickOrb_Epic",
+      "ObjectPath": "\\Events\\Default Work Unit\\Loot\\PickOrb_Epic",
+      "GUID": "{E846E47F-7278-4B5D-99D1-BCB394712DFD}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.326009",
+      "DurationMax": "2.326009",
+      "MediaRefs": [
+       {
+        "Id": "84248550"
+       }
+      ]
+     },
+     {
+      "Id": "3107587015",
+      "Name": "PickOrb_Legendary",
+      "ObjectPath": "\\Events\\Default Work Unit\\Loot\\PickOrb_Legendary",
+      "GUID": "{E7836855-0875-49EC-B505-7CF917BF6354}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.9024036",
+      "DurationMax": "1.9024036",
+      "MediaRefs": [
+       {
+        "Id": "120037348"
+       }
+      ]
+     },
+     {
+      "Id": "2594793736",
+      "Name": "PickOrb_Rare",
+      "ObjectPath": "\\Events\\Default Work Unit\\Loot\\PickOrb_Rare",
+      "GUID": "{DE2EA0BD-F8A6-42E6-8D85-D18BE3F265B8}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.466644",
+      "DurationMax": "1.466644",
+      "MediaRefs": [
+       {
+        "Id": "677079497"
+       }
+      ]
+     },
+     {
+      "Id": "1960112646",
+      "Name": "Player_Barrier",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Barrier",
+      "GUID": "{F130D4C0-2619-40A5-B967-AE1D78C291F9}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.6845",
+      "DurationMax": "3.6845",
+      "MediaRefs": [
+       {
+        "Id": "106952548"
+       }
+      ]
+     },
+     {
+      "Id": "1804795302",
+      "Name": "Player_BasicDamage",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_BasicDamage",
+      "GUID": "{4763BDA9-E2C0-461E-8721-CAF6FBC0A172}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.0072083",
+      "DurationMax": "1.0072083",
+      "MediaRefs": [
+       {
+        "Id": "1037743892"
+       }
+      ]
+     },
+     {
+      "Id": "4278167278",
+      "Name": "Player_BasicShield",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_BasicShield",
+      "GUID": "{EFC837DF-311B-4A6F-8933-D5527A0FAFE4}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.5750208",
+      "DurationMax": "2.5750208",
+      "MediaRefs": [
+       {
+        "Id": "8702693"
+       }
+      ]
+     },
+     {
+      "Id": "3841585403",
+      "Name": "Player_Bastion",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Bastion",
+      "GUID": "{DD34E5F0-0104-4AEF-AEF8-CE240B6465BB}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.325625",
+      "DurationMax": "3.325625",
+      "MediaRefs": [
+       {
+        "Id": "301792485"
+       }
+      ]
+     },
+     {
+      "Id": "857229744",
+      "Name": "Player_CelestialSword",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_CelestialSword",
+      "GUID": "{4B1EE4BA-4E93-4CC2-B124-5FCAB18765A9}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.9",
+      "DurationMax": "4.5",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "253064273"
+         },
+         {
+          "Id": "407355092"
+         },
+         {
+          "Id": "913994134"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "390893914"
+         },
+         {
+          "Id": "502931193"
+         },
+         {
+          "Id": "778052530"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "2256900654",
+      "Name": "Player_CriticalShot",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_CriticalShot",
+      "GUID": "{57B5A9C1-8388-45D4-B687-DCA82137B96C}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.5",
+      "DurationMax": "0.5",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "722000662"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3999615044",
+      "Name": "Player_DefensiveFluid",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_DefensiveFluid",
+      "GUID": "{17C670AC-8E6B-4D98-8CC7-F9793DF9E387}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.5654376",
+      "DurationMax": "2.5654376",
+      "MediaRefs": [
+       {
+        "Id": "596049705"
+       }
+      ]
+     },
+     {
+      "Id": "1382208998",
+      "Name": "Player_DuelMastery",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_DuelMastery",
+      "GUID": "{ACC3AC81-574C-4FD3-A5DC-8620CCB3F5FC}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.4424167",
+      "DurationMax": "3.4424167",
+      "MediaRefs": [
+       {
+        "Id": "677130565"
+       }
+      ]
+     },
+     {
+      "Id": "4286791498",
+      "Name": "Player_EchoBomb",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_EchoBomb",
+      "GUID": "{87005D1F-09F7-4CBF-9245-DE2C2FC0E87D}",
+      "DurationType": "OneShot",
+      "DurationMin": "6.476021",
+      "DurationMax": "6.476021",
+      "MediaRefs": [
+       {
+        "Id": "537785685"
+       }
+      ]
+     },
+     {
+      "Id": "2486064717",
+      "Name": "Player_Estoc",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Estoc",
+      "GUID": "{73494912-E318-4D0E-ACA7-EEAA81300342}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.73227084",
+      "DurationMax": "1.5822709",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "886806238"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "161832892"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "342858225",
+      "Name": "Player_ExplosiveSacrifice",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_ExplosiveSacrifice",
+      "GUID": "{B009D314-89EF-4044-9AF2-ECA4D28BAED7}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.6097505",
+      "DurationMax": "3.2397506",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "261116934"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "679277915"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3892204712",
+      "Name": "Player_FightingSpirit",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_FightingSpirit",
+      "GUID": "{A3B337FA-FA0E-487D-A237-F71CD210C35E}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.24575",
+      "DurationMax": "5.24575",
+      "MediaRefs": [
+       {
+        "Id": "235337259"
+       }
+      ]
+     },
+     {
+      "Id": "2453392179",
+      "Name": "Player_Footstep",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\Player_Footstep",
+      "GUID": "{D4A75BD2-7135-40EC-B522-D2EDE68EB6BE}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.27253968",
+      "DurationMax": "0.43142858",
+      "MediaRefs": [
+       {
+        "Id": "31193758"
+       },
+       {
+        "Id": "141886452"
+       },
+       {
+        "Id": "390715910"
+       },
+       {
+        "Id": "528222007"
+       },
+       {
+        "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "3888364453",
+      "Name": "Player_GunShot",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_GunShot",
+      "GUID": "{163F0651-635F-4EE0-91D4-E8469344BE1E}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.5663126",
+      "DurationMax": "1.5663126",
+      "MediaRefs": [
+       {
+        "Id": "617245487"
+       }
+      ]
+     },
+     {
+      "Id": "1363885785",
+      "Name": "Player_Haunting",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Haunting",
+      "GUID": "{D8DF3EBD-C1A2-4A4D-B54D-F0C3FC9342B7}",
+      "DurationType": "OneShot",
+      "DurationMin": "5.734854",
+      "DurationMax": "5.734854",
+      "MediaRefs": [
+       {
+        "Id": "546955335"
+       }
+      ]
+     },
+     {
+      "Id": "3974103967",
+      "Name": "Player_HitBuff",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_HitBuff",
+      "GUID": "{BCD0E0E9-658F-4179-93E8-46BA98EF897F}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.9",
+      "DurationMax": "0.9",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "150080993"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "2530813459",
+      "Name": "Player_Impale",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Impale",
+      "GUID": "{D720D4A3-9F88-4E34-B720-3917011F0409}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.0677707",
+      "DurationMax": "2.5677707",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "889460345"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "1024546234"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3535349253",
+      "Name": "Player_LightningExecution",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_LightningExecution",
+      "GUID": "{B1F82622-3D17-46A0-B7EA-CAE592527DB8}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.1889375",
+      "DurationMax": "1.8689375",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "472079886"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "308279864"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "1952421402",
+      "Name": "Player_OffensiveFluid",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_OffensiveFluid",
+      "GUID": "{567DC7B4-EF10-49BD-8547-B669B21B265F}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.3296876",
+      "DurationMax": "2.3296876",
+      "MediaRefs": [
+       {
+        "Id": "64954317"
+       }
+      ]
+     },
+     {
+      "Id": "3291501464",
+      "Name": "Player_OrbitalShot",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_OrbitalShot",
+      "GUID": "{4B87415E-209E-44F4-AF5E-DB64EA112AF1}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.45",
+      "DurationMax": "1.45",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "488930786"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "3964002023",
+      "Name": "Player_PrecisionShot",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_PrecisionShot",
+      "GUID": "{65FF8242-F905-487F-ABAA-7F08B54E13CE}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.5353959",
+      "DurationMax": "1.7618542",
+      "MediaRefs": [
+       {
+        "Id": "412483871"
+       },
+       {
+        "Id": "444220447"
+       },
+       {
+        "Id": "591701433"
+       },
+       {
+        "Id": "718128442"
+       }
+      ]
+     },
+     {
+      "Id": "3364863324",
+      "Name": "Player_ProtectiveEnvelope",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_ProtectiveEnvelope",
+      "GUID": "{8ABBB71E-59ED-4936-B4BE-1B6C8335AA7A}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.674875",
+      "DurationMax": "2.674875",
+      "MediaRefs": [
+       {
+        "Id": "612608247"
+       }
+      ]
+     },
+     {
+      "Id": "3843302469",
+      "Name": "Player_Puddle",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Puddle",
+      "GUID": "{F5435123-E4B1-444A-AFD2-434821BB0AFE}",
+      "DurationType": "OneShot",
+      "DurationMin": "7.262146",
+      "DurationMax": "7.262146",
+      "MediaRefs": [
+       {
+        "Id": "527511529"
+       }
+      ]
+     },
+     {
+      "Id": "4237746237",
+      "Name": "Player_Push",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Push",
+      "GUID": "{800CF479-5224-4C22-8725-6A75798E7F7A}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.5257292",
+      "DurationMax": "1.5257292",
+      "MediaRefs": [
+       {
+        "Id": "270277204"
+       }
+      ]
+     },
+     {
+      "Id": "1011378677",
+      "Name": "Player_RockFall",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_RockFall",
+      "GUID": "{8015AFE8-821E-4BE3-A5F7-333235CDBB88}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.6113541",
+      "DurationMax": "1.9613541",
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "1168076861",
+         "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}",
+         "Default": "true"
+        },
+        "MediaRefs": [
+         {
+          "Id": "339803259"
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "2952252989",
+         "Id": "269384475",
+         "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+        },
+        "MediaRefs": [
+         {
+          "Id": "339803259"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "Id": "418137211",
+      "Name": "Player_Rush",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Rush",
+      "GUID": "{FE936D58-0FCD-474B-B377-7512F7BF11F6}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.9563959",
+      "DurationMax": "1.9563959",
+      "MediaRefs": [
+       {
+        "Id": "969249481"
+       }
+      ]
+     },
+     {
+      "Id": "1674789534",
+      "Name": "Player_ShockWave",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_ShockWave",
+      "GUID": "{E162CDB1-FAFB-429B-9924-A92D29C52358}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.1565833",
+      "DurationMax": "3.1565833",
+      "MediaRefs": [
+       {
+        "Id": "305756451"
+       }
+      ]
+     },
+     {
+      "Id": "3243998960",
+      "Name": "Player_SlashAttack",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_SlashAttack",
+      "GUID": "{D0C71AB7-2C84-497F-8A7D-29869CB1A0D2}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.1079592",
+      "DurationMax": "1.1079592",
+      "MediaRefs": [
+       {
+        "Id": "378441929"
+       },
+       {
+        "Id": "620607299"
+       }
+      ]
+     },
+     {
+      "Id": "119291475",
+      "Name": "Player_Strike",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Strike",
+      "GUID": "{1BF80932-637A-4749-825B-9909EEB087BD}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.9220833",
+      "DurationMax": "0.9220833",
+      "MediaRefs": [
+       {
+        "Id": "100141522"
+       }
+      ]
+     },
+     {
+      "Id": "1601098997",
+      "Name": "Player_Vampirism",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_Vampirism",
+      "GUID": "{841DC503-03D7-42D7-A54E-48F0FA72331F}",
+      "DurationType": "OneShot",
+      "DurationMin": "4.944667",
+      "DurationMax": "4.944667",
+      "MediaRefs": [
+       {
+        "Id": "1073643099"
+       }
+      ]
+     },
+     {
+      "Id": "4244580884",
+      "Name": "Player_WaterBlade",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_WaterBlade",
+      "GUID": "{082D0D14-A3AF-47A8-922A-56659BCFF48B}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.1075625",
+      "DurationMax": "1.1075625",
+      "MediaRefs": [
+       {
+        "Id": "534160257"
+       }
+      ]
+     },
+     {
+      "Id": "2242634357",
+      "Name": "Player_WithoutFear",
+      "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_WithoutFear",
+      "GUID": "{362E609A-1D38-4D21-BC20-F97FC49FC1E7}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.1058958",
+      "DurationMax": "2.1058958",
+      "MediaRefs": [
+       {
+        "Id": "866955731"
+       }
+      ]
+     },
+     {
+      "Id": "2330309642",
+      "Name": "Portal_Click",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Portal_Click",
+      "GUID": "{7691496E-88DD-4134-B573-F255488F0B58}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.2",
+      "DurationMax": "1.2",
+      "MediaRefs": [
+       {
+        "Id": "110939586"
+       }
+      ]
+     },
+     {
+      "Id": "2062853598",
+      "Name": "Portal_Close",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Portal_Close",
+      "GUID": "{A3DCCDFE-95F6-4161-8C8D-AE462604F7DB}",
+      "DurationType": "OneShot",
+      "DurationMin": "1",
+      "DurationMax": "1",
+      "MediaRefs": [
+       {
+        "Id": "387792689"
+       }
+      ]
+     },
+     {
+      "Id": "1130896320",
+      "Name": "Portal_Hover",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Portal_Hover",
+      "GUID": "{D6853DDF-8D98-4018-9079-56E1DF4BC455}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.75",
+      "DurationMax": "0.75",
+      "MediaRefs": [
+       {
+        "Id": "744531282"
+       }
+      ]
+     },
+     {
+      "Id": "762878330",
+      "Name": "Portal_Open",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Portal_Open",
+      "GUID": "{3B33C1EB-6521-4E86-8296-E07E54BD25F2}",
+      "DurationType": "OneShot",
+      "DurationMin": "2.4",
+      "DurationMax": "2.4",
+      "MediaRefs": [
+       {
+        "Id": "624780083"
+       }
+      ]
+     },
+     {
+      "Id": "1927599165",
+      "Name": "RefuseArtifactInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\RefuseArtifactInventory",
+      "GUID": "{B078D8DC-060A-4440-A52F-0605165BD970}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.39312926",
+      "DurationMax": "0.39312926",
+      "MediaRefs": [
+       {
+        "Id": "1049709911"
+       }
+      ]
+     },
+     {
+      "Id": "868983601",
+      "Name": "RefuseCombat",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\RefuseCombat",
+      "GUID": "{9E7004A2-7A8D-4DF6-B0BA-72E9EB1F8220}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.4581179",
+      "DurationMax": "0.4581179",
+      "MediaRefs": [
+       {
+        "Id": "289140174"
+       }
+      ]
+     },
+     {
+      "Id": "1147395805",
+      "Name": "Relic_Hover",
+      "ObjectPath": "\\Events\\Default Work Unit\\Loot\\Relic_Hover",
+      "GUID": "{9A0ED049-0328-475A-91FD-95641405AE33}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.62",
+      "DurationMax": "0.62",
+      "MediaRefs": [
+       {
+        "Id": "424138116"
+       }
+      ]
+     },
+     {
+      "Id": "2748263302",
+      "Name": "RotateArtifactInventory",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\RotateArtifactInventory",
+      "GUID": "{48A320C0-7B70-4084-A7B4-26229E7188DF}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.32141668",
+      "DurationMax": "0.32141668",
+      "MediaRefs": [
+       {
+        "Id": "369963126"
+       }
+      ]
+     },
+     {
+      "Id": "3827058668",
+      "Name": "StartMusic",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\StartMusic",
+      "GUID": "{71B389BE-7204-47B1-9742-6DF04BBFADD6}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "327334620"
+       }
+      ],
+      "SwitchContainers": [
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "3826569560",
+         "Id": "89505537",
+         "GUID": "{424C8007-EF68-4C35-A2A3-BB9D0A5889BC}"
+        },
+        "Children": [
+         {
+          "SwitchValue": {
+           "GroupType": "State",
+           "GroupId": "762757699",
+           "Id": "2764240573",
+           "GUID": "{ECD4B238-0D57-44F1-A4AA-060A4AE970F8}"
+          },
+          "Children": [
+           {
+            "SwitchValue": {
+             "GroupType": "State",
+             "GroupId": "1560169506",
+             "Id": "0",
+             "GUID": "{A4AD30D6-3330-43BF-8E48-D65271D22F93}"
+            },
+            "MediaRefs": [
+             {
+              "Id": "169907820"
+             },
+             {
+              "Id": "255560637"
+             },
+             {
+              "Id": "467240018"
+             },
+             {
+              "Id": "488330539"
+             },
+             {
+              "Id": "797813137"
+             },
+             {
+              "Id": "942360552"
+             },
+             {
+              "Id": "954936095"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "3826569560",
+         "Id": "89505537",
+         "GUID": "{424C8007-EF68-4C35-A2A3-BB9D0A5889BC}"
+        },
+        "Children": [
+         {
+          "SwitchValue": {
+           "GroupType": "State",
+           "GroupId": "762757699",
+           "Id": "579523862",
+           "GUID": "{38CAF98C-CCEC-4F7F-B520-8F245022BB9F}"
+          },
+          "Children": [
+           {
+            "SwitchValue": {
+             "GroupType": "State",
+             "GroupId": "1560169506",
+             "Id": "0",
+             "GUID": "{A4AD30D6-3330-43BF-8E48-D65271D22F93}"
+            },
+            "MediaRefs": [
+             {
+              "Id": "81198912"
+             },
+             {
+              "Id": "608264165"
+             },
+             {
+              "Id": "679485316"
+             },
+             {
+              "Id": "822214144"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "3826569560",
+         "Id": "1560169506",
+         "GUID": "{23020C99-2102-4FFC-9C45-B47CECB8D360}"
+        },
+        "Children": [
+         {
+          "SwitchValue": {
+           "GroupType": "State",
+           "GroupId": "762757699",
+           "Id": "579523862",
+           "GUID": "{38CAF98C-CCEC-4F7F-B520-8F245022BB9F}"
+          },
+          "Children": [
+           {
+            "SwitchValue": {
+             "GroupType": "State",
+             "GroupId": "1560169506",
+             "Id": "0",
+             "GUID": "{A4AD30D6-3330-43BF-8E48-D65271D22F93}"
+            },
+            "MediaRefs": [
+             {
+              "Id": "541622949"
+             },
+             {
+              "Id": "632492103"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "3826569560",
+         "Id": "1560169506",
+         "GUID": "{23020C99-2102-4FFC-9C45-B47CECB8D360}"
+        },
+        "Children": [
+         {
+          "SwitchValue": {
+           "GroupType": "State",
+           "GroupId": "762757699",
+           "Id": "2764240573",
+           "GUID": "{ECD4B238-0D57-44F1-A4AA-060A4AE970F8}"
+          },
+          "Children": [
+           {
+            "SwitchValue": {
+             "GroupType": "State",
+             "GroupId": "1560169506",
+             "Id": "1622949421",
+             "GUID": "{96E8ED9A-F3C1-471A-BFE3-E96EEFF9685C}"
+            },
+            "MediaRefs": [
+             {
+              "Id": "61243211"
+             },
+             {
+              "Id": "169907820"
+             },
+             {
+              "Id": "255560637"
+             },
+             {
+              "Id": "308595340"
+             },
+             {
+              "Id": "447905789"
+             },
+             {
+              "Id": "488330539"
+             },
+             {
+              "Id": "567118076"
+             },
+             {
+              "Id": "942360552"
+             },
+             {
+              "Id": "954936095"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "SwitchValue": {
+         "GroupType": "State",
+         "GroupId": "3826569560",
+         "Id": "1560169506",
+         "GUID": "{23020C99-2102-4FFC-9C45-B47CECB8D360}"
+        },
+        "Children": [
+         {
+          "SwitchValue": {
+           "GroupType": "State",
+           "GroupId": "762757699",
+           "Id": "2764240573",
+           "GUID": "{ECD4B238-0D57-44F1-A4AA-060A4AE970F8}"
+          },
+          "Children": [
+           {
+            "SwitchValue": {
+             "GroupType": "State",
+             "GroupId": "1560169506",
+             "Id": "1622949422",
+             "GUID": "{19E3F9B0-BB54-4E32-93D1-2AD74E919929}"
+            },
+            "MediaRefs": [
+             {
+              "Id": "61243211"
+             },
+             {
+              "Id": "169907820"
+             },
+             {
+              "Id": "255560637"
+             },
+             {
+              "Id": "447905789"
+             },
+             {
+              "Id": "488330539"
+             },
+             {
+              "Id": "567118076"
+             },
+             {
+              "Id": "942360552"
+             },
+             {
+              "Id": "954936095"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "ActionSetState": [
+       {
+        "GroupId": "3826569560",
+        "Id": "89505537",
+        "Name": "Gameplay",
+        "ObjectPath": "\\States\\Music\\Music_State\\Gameplay",
+        "GUID": "{424C8007-EF68-4C35-A2A3-BB9D0A5889BC}"
+       },
+       {
+        "GroupId": "762757699",
+        "Id": "579523862",
+        "Name": "Explore",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Explore",
+        "GUID": "{38CAF98C-CCEC-4F7F-B520-8F245022BB9F}"
+       }
+      ]
+     },
+     {
+      "Id": "2384544525",
+      "Name": "Status_Buff",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\Status_Buff",
+      "GUID": "{3A4AE936-E73E-4E17-99DB-6A306CD1FFBD}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.55",
+      "DurationMax": "0.55",
+      "MediaRefs": [
+       {
+        "Id": "801045596"
+       }
+      ]
+     },
+     {
+      "Id": "279469812",
+      "Name": "Status_Debuff",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\Status_Debuff",
+      "GUID": "{73DAFD47-7078-47F0-8FCD-B8BC205E6976}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.5",
+      "DurationMax": "0.5",
+      "MediaRefs": [
+       {
+        "Id": "340653934"
+       }
+      ]
+     },
+     {
+      "Id": "938339143",
+      "Name": "Stinger_CombatEnd",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\Stinger_CombatEnd",
+      "GUID": "{D9F657B9-119F-4F25-85D0-AA373E1DC86E}",
+      "DurationType": "OneShot",
+      "DurationMin": "4.3",
+      "DurationMax": "4.3",
+      "MediaRefs": [
+       {
+        "Id": "191682685"
+       }
+      ]
+     },
+     {
+      "Id": "3086540886",
+      "Name": "StopAll",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\StopAll",
+      "GUID": "{3BE3290E-D408-4E33-B044-3EA583B74E80}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0"
+     },
+     {
+      "Id": "2817802306",
+      "Name": "SwitchBoss",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\SwitchBoss",
+      "GUID": "{E15A0DF1-A347-4F2D-BE2B-26BCD99D0918}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0",
+      "ActionSetState": [
+       {
+        "GroupId": "3826569560",
+        "Id": "1560169506",
+        "Name": "Boss",
+        "ObjectPath": "\\States\\Music\\Music_State\\Boss",
+        "GUID": "{23020C99-2102-4FFC-9C45-B47CECB8D360}"
+       }
+      ]
+     },
+     {
+      "Id": "2184953053",
+      "Name": "SwitchCombat",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\SwitchCombat",
+      "GUID": "{E9837136-921F-4177-B904-BA74DDE46CC1}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0",
+      "ActionSetState": [
+       {
+        "GroupId": "762757699",
+        "Id": "2764240573",
+        "Name": "Combat",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Combat",
+        "GUID": "{ECD4B238-0D57-44F1-A4AA-060A4AE970F8}"
+       }
+      ]
+     },
+     {
+      "Id": "1080227510",
+      "Name": "SwitchExplore",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\SwitchExplore",
+      "GUID": "{3FA98928-092B-4E62-999E-1C068CA2D932}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0",
+      "ActionSetState": [
+       {
+        "GroupId": "762757699",
+        "Id": "579523862",
+        "Name": "Explore",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Explore",
+        "GUID": "{38CAF98C-CCEC-4F7F-B520-8F245022BB9F}"
+       }
+      ]
+     },
+     {
+      "Id": "4136281889",
+      "Name": "SwitchGameplay",
+      "ObjectPath": "\\Events\\Default Work Unit\\Music\\SwitchGameplay",
+      "GUID": "{FDD4315F-9D04-41E7-AE59-F34E17C1BAA6}",
+      "MaxAttenuation": "0",
+      "DurationType": "OneShot",
+      "DurationMin": "0",
+      "DurationMax": "0",
+      "ActionSetState": [
+       {
+        "GroupId": "3826569560",
+        "Id": "89505537",
+        "Name": "Gameplay",
+        "ObjectPath": "\\States\\Music\\Music_State\\Gameplay",
+        "GUID": "{424C8007-EF68-4C35-A2A3-BB9D0A5889BC}"
+       }
+      ]
+     },
+     {
+      "Id": "3919849458",
+      "Name": "Transition_In",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Transition\\Transition_In",
+      "GUID": "{284365C9-29C7-43B2-A824-3C53A030BFC4}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.4",
+      "DurationMax": "0.4",
+      "MediaRefs": [
+       {
+        "Id": "527301853"
+       }
+      ]
+     },
+     {
+      "Id": "2858725581",
+      "Name": "Transition_Out",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Transition\\Transition_Out",
+      "GUID": "{2E1740D1-211C-4C02-8EA2-71C75DC2F5E8}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.4",
+      "DurationMax": "0.4",
+      "MediaRefs": [
+       {
+        "Id": "25045390"
+       }
+      ]
+     },
+     {
+      "Id": "2824303332",
+      "Name": "Water_Drip",
+      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Water_Drip",
+      "GUID": "{2BEC6752-9071-447D-A674-C6339B5AB300}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.4",
+      "DurationMax": "0.4",
+      "MediaRefs": [
+       {
+        "Id": "232392924"
+       },
+       {
+        "Id": "474035099"
+       },
+       {
+        "Id": "983577309"
+       }
+      ]
+     }
+    ],
+    "GameParameters": [
+     {
+      "Id": "1017222595",
+      "Name": "LowHealth",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\LowHealth",
+      "GUID": "{98A089C7-2C79-45D9-8C22-841A0188D209}"
+     },
+     {
+      "Id": "1253610732",
+      "Name": "CombatIntensity",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\CombatIntensity",
+      "GUID": "{A31A81E1-81D8-48AF-9965-0443DF3D79D7}"
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Edition",
+      "GUID": "{72EC36E9-2D67-4588-ABE0-4DD723DD9427}"
+     }
+    ],
+    "StateGroups": [
+     {
+      "Id": "762757699",
+      "Name": "Gameplay_State",
+      "ObjectPath": "\\States\\Music\\Gameplay_State",
+      "GUID": "{5C5689A2-B055-4D83-8009-03A56D96C99E}",
+      "States": [
+       {
+        "Id": "579523862",
+        "Name": "Explore",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Explore",
+        "GUID": "{38CAF98C-CCEC-4F7F-B520-8F245022BB9F}"
+       },
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\None",
+        "GUID": "{4212E0D3-3485-4D07-B192-9AD8EC368716}"
+       },
+       {
+        "Id": "2764240573",
+        "Name": "Combat",
+        "ObjectPath": "\\States\\Music\\Gameplay_State\\Combat",
+        "GUID": "{ECD4B238-0D57-44F1-A4AA-060A4AE970F8}"
+       }
+      ]
+     },
+     {
+      "Id": "1560169506",
+      "Name": "Boss",
+      "ObjectPath": "\\States\\Music\\Boss",
+      "GUID": "{A4AD30D6-3330-43BF-8E48-D65271D22F93}",
+      "States": [
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Music\\Boss\\None",
+        "GUID": "{017078EE-D946-4722-B4AD-2533D0DDE883}"
+       },
+       {
+        "Id": "1622949421",
+        "Name": "Phase_2",
+        "ObjectPath": "\\States\\Music\\Boss\\Phase_2",
+        "GUID": "{96E8ED9A-F3C1-471A-BFE3-E96EEFF9685C}"
+       },
+       {
+        "Id": "1622949422",
+        "Name": "Phase_1",
+        "ObjectPath": "\\States\\Music\\Boss\\Phase_1",
+        "GUID": "{19E3F9B0-BB54-4E32-93D1-2AD74E919929}"
+       }
+      ]
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\States\\Default Work Unit\\Edition",
+      "GUID": "{4799D275-5E54-41F3-A31E-E2222890BBAE}",
+      "States": [
+       {
+        "Id": "269384475",
+        "Name": "Classic",
+        "ObjectPath": "\\States\\Default Work Unit\\Edition\\Classic",
+        "GUID": "{D2D6A5E3-2B1E-431D-ABAC-27FDE824B027}"
+       },
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Default Work Unit\\Edition\\None",
+        "GUID": "{345B454C-9762-470E-8C0C-996FECB4017E}"
+       },
+       {
+        "Id": "1168076861",
+        "Name": "Anniversary",
+        "ObjectPath": "\\States\\Default Work Unit\\Edition\\Anniversary",
+        "GUID": "{255E38C9-9B1A-427C-8C29-3DC926B874D2}"
+       }
+      ]
+     },
+     {
+      "Id": "3826569560",
+      "Name": "Music_State",
+      "ObjectPath": "\\States\\Music\\Music_State",
+      "GUID": "{91811022-CD8A-4C7E-B0F5-D29EDA749C94}",
+      "States": [
+       {
+        "Id": "89505537",
+        "Name": "Gameplay",
+        "ObjectPath": "\\States\\Music\\Music_State\\Gameplay",
+        "GUID": "{424C8007-EF68-4C35-A2A3-BB9D0A5889BC}"
+       },
+       {
+        "Id": "748895195",
+        "Name": "None",
+        "ObjectPath": "\\States\\Music\\Music_State\\None",
+        "GUID": "{09F9FF63-042B-4665-896B-197117B94710}"
+       },
+       {
+        "Id": "1560169506",
+        "Name": "Boss",
+        "ObjectPath": "\\States\\Music\\Music_State\\Boss",
+        "GUID": "{23020C99-2102-4FFC-9C45-B47CECB8D360}"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "FileHash": "{982EC036-9315-6053-165F-4D7C101E0033}"
+ }
+}
