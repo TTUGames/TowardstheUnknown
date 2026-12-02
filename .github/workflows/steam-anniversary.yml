@@ -57,7 +57,7 @@ jobs:
       # (10 Go, une heure d'import). Le nettoyage d'apres ne retire que les
       # fichiers non ignores, et le reset rend ceux que le build reecrit
       # (metas Wwise, reglages URP, ProjectSettings).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           clean: false
           persist-credentials: false
@@ -91,7 +91,7 @@ jobs:
 
       - name: Upload the Unity log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unity-build-log
           path: ${{ runner.temp }}/unity-build.log
