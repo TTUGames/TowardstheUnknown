@@ -132,7 +132,8 @@ def compose(clip, title, subtitle):
     filters.append('drawbox=x=0:y=ih-8:w=iw:h=8:color=black@0.6:t=fill')
     for t in marks:
         filters.append(f'drawbox=x={t / dur:.5f}*iw-2:y=ih-8:w=5:h=8:color={ACCENT}:t=fill')
-    filters.append(f"drawbox=x='t/{dur:.3f}*iw':y=ih-12:w=3:h=12:color=white:t=fill")
+    # drawbox computes its position once (ffmpeg 9 refuses a t in it): drawtext moves, a transparent glyph in a white box
+    filters.append(f"drawtext=fontfile='{BODY}':text='I':fontsize=10:fontcolor=white@0:box=1:boxcolor=white:boxborderw=0|1:x='t/{dur:.3f}*w':y=h-12")
 
     vf = ','.join(filters)
     script = f'{TMP}/{clip}_vf.txt'
