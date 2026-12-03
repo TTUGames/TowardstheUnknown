@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -16,9 +17,13 @@ public enum GameEdition { Anniversary, Classic }
 public static class Edition
 {
     private const string Key = "Edition";
+    // Shader variants compiled each frame of a switch, behind its wipe (as many as the splash)
+    private const int VariantsPerFrame = 8;
 
     private static GameEdition? current;
     private static bool switching;
+    // The editions rendered since the launch: the first frame of another one compiles its pipeline states (Metal, Vulkan)
+    private static readonly System.Collections.Generic.HashSet<GameEdition> shown = new();
 
     /// <summary>
     /// Fired once the edition is set, its render pipeline and materials applied
@@ -43,6 +48,7 @@ public static class Edition
         current = null;
         profile = null;
         switching = false;
+        shown.Clear();
         Changed = null;
     }
 
@@ -50,6 +56,7 @@ public static class Edition
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void ApplyOnStart()
     {
+        shown.Add(Current);
         ApplyPipeline();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -66,10 +73,29 @@ public static class Edition
     {
         if (switching || edition == Current || SceneTransition.IsPlaying) return;
         switching = true;
-        SceneTransition.Play(() => Set(edition), () => {
+        SceneTransition.Play(Switching(edition), () => {
             switching = false;
             onDone?.Invoke();
         }, announce ? () => string.Format(Localization.UI("EditionToast"), Localization.UI("Edition" + Current)) : null);
+    }
+
+    // The slow part of a switch (the Classic's assets, the new edition's shader variants) loads and compiles a little each
+    // frame, so that the wipe's loading diamond shows and turns; then the edition is set at once
+    private static IEnumerator Switching(GameEdition edition)
+    {
+        if (edition == GameEdition.Classic && GameAssets.Instance.classicSkin != null)
+            yield return GameAssets.Instance.classicSkin.Preload();
+        EditionProfile next = GameAssets.Instance.EditionProfile(edition);
+        while (!ShaderWarmup.Step(next, VariantsPerFrame)) yield return null;
+        // Its first frame blocks a while (several seconds on a Mac): the loading diamond is drawn before it
+        if (shown.Add(edition))
+        {
+            SceneTransition.ShowLoading();
+            yield return null;
+        }
+        Set(edition);
+        // Lets the change show: the new materials render and the style sheets resolve
+        yield return null;
     }
 
     /// <summary>
@@ -86,6 +112,7 @@ public static class Edition
         if (edition == Current) return;
         current = edition;
         profile = null;
+        shown.Add(edition);
         Prefs.SetInt(Key, (int)edition);
         Prefs.Save();
 #if UNITY_EDITOR

@@ -216,6 +216,11 @@
     opacity: 1;
 }
 
+/* Shown at once, ahead of a long frame (SceneTransition.ShowLoading) */
+.loading-diamond--now {
+    transition-duration: 0s;
+}
+
 /* A key in a chip: on the corner of the HUD's buttons (key-hint, hud-bag__key), beside the options' tabs (options__page-key) */
 .key-cap {
     font-size: var(--font-size-xs);

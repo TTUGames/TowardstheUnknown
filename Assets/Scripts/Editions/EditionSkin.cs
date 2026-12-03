@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -106,6 +107,29 @@ public class EditionSkin : ScriptableObject
         foreach (ClipPair pair in clips)
             if (pair.anniversary != null)
                 classicClips[pair.anniversary] = pair.classic;
+    }
+
+    /// <summary>
+    /// Loads the addressable Classic sides in the background, then builds the cache from them: a switch to the Classic waits
+    /// for it behind its wipe, a few frames rather than one long one. Nothing if the cache is built
+    /// </summary>
+    public IEnumerator Preload()
+    {
+        if (toClassic != null) yield break;
+        var pending = new List<AsyncOperationHandle>();
+        foreach (MaterialPair pair in materials)
+            if (pair.classic == null) StartLoad(pair.classicAsset, pending);
+        foreach (PrefabPair pair in prefabs)
+            if (pair.classic == null) StartLoad(pair.classicAsset, pending);
+        while (pending.Exists(handle => !handle.IsDone)) yield return null;
+        // Loaded: the cache's own loads complete at once
+        if (toClassic == null) BuildCache();
+        foreach (AsyncOperationHandle handle in pending) handle.Release();
+    }
+
+    private static void StartLoad<T>(AssetReferenceT<T> reference, List<AsyncOperationHandle> pending) where T : UnityEngine.Object
+    {
+        if (reference != null && reference.RuntimeKeyIsValid()) pending.Add(Addressables.LoadAssetAsync<T>(reference.RuntimeKey));
     }
 
     private T Load<T>(AssetReferenceT<T> reference) where T : UnityEngine.Object

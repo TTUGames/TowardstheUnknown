@@ -16,6 +16,10 @@ public class SceneTransition : MonoBehaviour
 
     private SlantedWipe wipe;
     private static int playing;
+    // The transition covering the screen, for ShowLoading
+    private static SceneTransition covering;
+    private VisualElement loading;
+    private bool loadingNow;
     // How long the announcement after the reveal stays, then fades out (UssTime), set on it by Common.uss
     private static readonly CustomStyleProperty<string> showDurationProperty = new("--show-duration");
     private static readonly CustomStyleProperty<string> hideDurationProperty = new("--hide-duration");
@@ -29,7 +33,24 @@ public class SceneTransition : MonoBehaviour
     public static bool IsPlaying => playing > 0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => playing = 0;
+    private static void ResetStatics()
+    {
+        playing = 0;
+        covering = null;
+    }
+
+    /// <summary>
+    /// Shows the loading diamond at once, without its delay nor its fade: the change behind the wipe is about to block on one
+    /// long frame (an edition shown for the first time compiles its pipeline states as it renders), during which the
+    /// diamond can't turn; drawn on the next frame, it stays on screen meanwhile. Nothing in a cut
+    /// </summary>
+    public static void ShowLoading()
+    {
+        if (covering == null || covering.loading == null) return;
+        covering.loadingNow = true;
+        covering.loading.AddToClassList("loading-diamond--now");
+        covering.loading.AddToClassList("loading-diamond--shown");
+    }
 
     /// <summary>
     /// Loads the build scene <paramref name="sceneIndex"/> behind a wipe, then calls <paramref name="onDone"/>
@@ -43,11 +64,12 @@ public class SceneTransition : MonoBehaviour
     }
 
     /// <summary>
-    /// Calls <paramref name="whileCovered"/> behind a wipe, then <paramref name="onDone"/> once the screen is revealed, and shows
-    /// the text <paramref name="announcement"/> gives then, if any, a moment at the top of the screen
+    /// Runs <paramref name="whileCovered"/> behind a wipe, then calls <paramref name="onDone"/> once the screen is revealed, and
+    /// shows the text <paramref name="announcement"/> gives then, if any, a moment at the top of the screen. A long change
+    /// spreads over frames, so that the loading diamond turns
     /// </summary>
-    public static void Play(Action whileCovered, Action onDone, Func<string> announcement = null) =>
-        Create().Run(Call(whileCovered), onDone, announcement);
+    public static void Play(IEnumerator whileCovered, Action onDone, Func<string> announcement = null) =>
+        Create().Run(whileCovered, onDone, announcement);
 
     private static SceneTransition Create()
     {
@@ -86,12 +108,15 @@ public class SceneTransition : MonoBehaviour
         // and shaders on the first switch), and would freeze the screen on the bands just short of covering it
         yield return null;
         // A cut (the Classic) shows nothing while it loads
-        VisualElement loading = wipe.Instant ? null : AddLoadingDiamond();
+        loading = wipe.Instant ? null : AddLoadingDiamond();
+        covering = this;
         bool covered = true;
-        if (loading != null) StartCoroutine(TurnLoadingDiamond(loading, () => covered));
+        if (loading != null) StartCoroutine(TurnLoadingDiamond(loading, () => covered, () => loadingNow));
         yield return whileCovered;
         covered = false;
+        covering = null;
         loading?.RemoveFromHierarchy();
+        loading = null;
         yield return wipe.Reveal(unscaledTime: true);
         playing--;
         onDone?.Invoke();
@@ -108,7 +133,7 @@ public class SceneTransition : MonoBehaviour
     }
 
     // Shown once the cover lasts, turning in real time while the screen stays covered
-    private static IEnumerator TurnLoadingDiamond(VisualElement diamond, Func<bool> covered)
+    private static IEnumerator TurnLoadingDiamond(VisualElement diamond, Func<bool> covered, Func<bool> now)
     {
         // Once its style is resolved
         yield return null;
@@ -117,7 +142,7 @@ public class SceneTransition : MonoBehaviour
         while (covered())
         {
             float time = Time.unscaledTime - start;
-            diamond.EnableInClassList("loading-diamond--shown", time >= delay);
+            diamond.EnableInClassList("loading-diamond--shown", time >= delay || now());
             diamond.style.rotate = new Rotate(45 + time * LoadingTurnSpeed);
             yield return null;
         }
@@ -151,13 +176,6 @@ public class SceneTransition : MonoBehaviour
     {
         yield return SceneManager.LoadSceneAsync(sceneIndex);
         // Lets the new scene run its Start (the map loads its first room)
-        yield return null;
-    }
-
-    private static IEnumerator Call(Action action)
-    {
-        action();
-        // Lets the change show: the new materials render and the style sheets resolve
         yield return null;
     }
 }
