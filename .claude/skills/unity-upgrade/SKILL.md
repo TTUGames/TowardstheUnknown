@@ -16,6 +16,7 @@ pwsh .claude/skills/unity-upgrade/scripts/upgrade.ps1 -Version 7000.0.0a17
    - replay a saved combat (`unity-playtest`: `Replay.Start` on a journal, then `Replay.Status`): every state identical, as on the previous version;
    - read the console (`playtest.sh errors`): no exception from the patched vendored code below, no shader error;
    - build (`unity-build`) and launch the player: Steam initializes (`Player.log`: no `DllNotFoundException` for `steam_api`).
+   - re-record the editions' shader warmup (`record_shaders.sh` of `unity-playtest`, both editions): URP's keywords move between versions, and the old collections warm variants that no longer exist.
 3. Commit `chore(deps): upgrade the project to Unity <version>` with what broke and how it was fixed, update the version in `CLAUDE.md` and [Unity 7](../../../docs/tech/unity7.md), then open the PR to `anniversary-edition`.
 
 Going back: `git switch anniversary-edition` and delete the branch; a version already merged is undone by reverting its commit. The last Unity 6.6 commit is tagged `last-unity-6.6` (its assets don't open in Unity 7's format the other way round).
