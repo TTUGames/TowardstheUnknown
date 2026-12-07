@@ -137,7 +137,8 @@ public class CompendiumView
             text.Add(Text(Localization.UI("CompendiumAttacks").ToUpperInvariant(), "compendium-entry__heading"));
             text.Add(Text(attacks, "compendium-entry__text"));
         }
-        text.Add(Text(string.Format(Localization.UI("CompendiumDefeats"), Localization.Stat(Discoveries.Defeats(enemy.ID))), "compendium-entry__defeats"));
+        int defeats = Discoveries.Defeats(enemy.ID);
+        text.Add(Text(defeats > 0 ? Localization.UI("CompendiumDefeats", defeats) : Localization.UI("CompendiumNeverDefeated"), "compendium-entry__defeats"));
         return entry;
     }
 

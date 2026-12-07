@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 0985f6ed7fb974c4c891c0af6da93396, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 7170786308968153312
   m_TableData:
   - m_Id: 728678400
     m_Localized: Play
@@ -175,19 +176,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 753844262
-    m_Localized: Absolute zero...
+    m_Localized: "Absolute zero\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 753844263
-    m_Localized: I can feel the freezing cold taking hold of me, I have to head for a warmer part of the Rift as fast as I can. But there is almost no escaping all these creatures, I have to take them down to clear a path and go on with the expedition.
+    m_Localized: 'I can feel the freezing cold taking hold of me, I have to head for a warmer part of the Rift as fast as I can.
+
+      But there is almost no escaping all these creatures, I have to take them down to clear a path and go on with the expedition.'
     m_Metadata:
       m_Items: []
   - m_Id: 753844264
-    m_Localized: The garden of illusions...
+    m_Localized: "The garden of illusions\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 753844265
-    m_Localized: This place is beautiful, with the Eko flowing from these fluorescent plants. It looks so peaceful, but I have to stay on my guard. For a moment, I even caught a glimpse of a silhouette in the distance that looked like me. My tiredness is starting to play tricks on me...
+    m_Localized: "This place is beautiful, with the Eko flowing from these fluorescent plants; it looks so peaceful, but I have to stay on my guard.\nFor a moment, I even caught a glimpse of a silhouette in the distance that looked like me. My tiredness is starting to play tricks on me\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 753844266
@@ -195,7 +198,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 753844267
-    m_Localized: Drareg met his end
+    m_Localized: You defeated Drareg
     m_Metadata:
       m_Items: []
   - m_Id: 753844268
@@ -211,15 +214,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 753844271
-    m_Localized: Warning
+    m_Localized: Welcome
     m_Metadata:
       m_Items: []
   - m_Id: 753844272
-    m_Localized: The content you are about to play is made by students for a limited time during our studies, thank you for your understanding.
+    m_Localized: 'This is the Anniversary edition of Towards the Unknown, born as a student project and carefully revisited: new effects, sounds and comfort. The original game is still at hand: pick the Original edition in the options, or press F2 at any time.'
     m_Metadata:
       m_Items: []
   - m_Id: 753844273
-    m_Localized: Got it
+    m_Localized: Let's go
     m_Metadata:
       m_Items: []
   - m_Id: 569013401731072
@@ -443,7 +446,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3234392011882496
-    m_Localized: "Drag: move \xB7 Double click: store\nR or right click: rotate \xB7 Esc: close"
+    m_Localized: "Drag: move \xB7 Double click: equip / remove\nR or right click: rotate \xB7 Esc: close"
     m_Metadata:
       m_Items: []
   - m_Id: 3235879148503040
@@ -531,11 +534,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3766034916884480
-    m_Localized: Opening a relic
+    m_Localized: Facing a relic
     m_Metadata:
       m_Items: []
   - m_Id: 3766041048956928
-    m_Localized: "At the garden\u2019s gate"
+    m_Localized: At the garden's gate
     m_Metadata:
       m_Items: []
   - m_Id: 3766047252332544
@@ -559,7 +562,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3647415578968064
-    m_Localized: Rift cliffs
+    m_Localized: Rift cliff
     m_Metadata:
       m_Items: []
   - m_Id: 3647422168219648
@@ -579,9 +582,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3776719436562432
-    m_Localized: '{0} error(s) logged'
+    m_Localized: '{0:plural:{} error logged|{} errors logged}'
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7170786308968153312
   - m_Id: 3656059020296192
     m_Localized: Anniversary Edition
     m_Metadata:
@@ -595,7 +599,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3656970748739584
-    m_Localized: 'Time played: {0}'
+    m_Localized: 'Time: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 3738807550525440
@@ -671,7 +675,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3748651640733696
-    m_Localized: 'Rooms crossed: {0}'
+    m_Localized: 'Rooms visited: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 3748657806360576
@@ -915,9 +919,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27076644091686912
-    m_Localized: Defeated {0} times
+    m_Localized: Defeated {0:plural:once|{} times}
+    m_Metadata:
+      m_Items:
+      - rid: 7170786308968153312
+  - m_Id: 27156539366928384
+    m_Localized: Never defeated
     m_Metadata:
       m_Items: []
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7170786308968153312
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 27076644091686912
+        - id: 3776719436562432

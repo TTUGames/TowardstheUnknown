@@ -64,7 +64,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311364
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -118,7 +118,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311374
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -194,12 +194,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311388
-    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> damage and decreases the target's defense for <D>{defenseDownTurns}</D> {defenseDownTurns:plural:turn|turns}
+    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> damage and decreases the target's defense {defenseDownTurns:choose(1):for your hits this turn|for <D>{}</D> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311389
-    m_Localized: 'Range: {minRange} to {maxRange}'
+    m_Localized: 'Range: line from {minRange} to {maxRange}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -226,7 +226,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311394
-    m_Localized: 'Range: Around self / Area of effect: {minArea} to {maxArea}'
+    m_Localized: 'Range: around self / Area of effect: {minArea} to {maxArea}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -275,12 +275,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311403
-    m_Localized: Deals <D>{minSelfDamage}</D> to <D>{maxSelfDamage}</D> damage to self and increases attack {attackUpTurns:choose(1):until the end of the turn|for <B>{}</B> turns}
+    m_Localized: Deals <D>{minSelfDamage}</D> to <D>{maxSelfDamage}</D> damage to self and increases attack {attackUpTurns:choose(1):until your next turn|for <B>{}</B> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311404
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -334,7 +334,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311414
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -388,7 +388,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311424
-    m_Localized: 'Range: Line from {minRange} to {maxRange}'
+    m_Localized: 'Range: line from {minRange} to {maxRange}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -410,7 +410,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311428
-    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> area damage and decreases the target's defense for <D>{defenseDownTurns}</D> {defenseDownTurns:plural:turn|turns}
+    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> area damage and decreases the targets' defense {defenseDownTurns:choose(1):for your hits this turn|for <D>{}</D> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -496,7 +496,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311444
-    m_Localized: 'Range: Around self / Area of effect: {minArea}'
+    m_Localized: 'Range: around self / Area of effect: {minArea}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -572,7 +572,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311458
-    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> damage and decreases the target's attack for <D>{attackDownTurns}</D> {attackDownTurns:plural:turn|turns}
+    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> area damage and decreases the targets' attack {attackDownTurns:choose(1):during their next turn|for <D>{}</D> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -599,12 +599,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311463
-    m_Localized: Decreases defense {defenseDownTurns:choose(1):until the end of the turn|for <D>{}</D> turns} and rushes an enemy to deal <D>{minDamage}</D> to <D>{maxDamage}</D> damage
+    m_Localized: Decreases defense {defenseDownTurns:choose(1):until your next turn|for <D>{}</D> turns} and rushes an enemy to deal <D>{minDamage}</D> to <D>{maxDamage}</D> damage
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311464
-    m_Localized: 'Range: Line from {minRange} to {maxRange}'
+    m_Localized: 'Range: line from {minRange} to {maxRange}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -626,12 +626,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311468
-    m_Localized: Increases attack {attackUpTurns:choose(1):until the end of the turn|for <B>{}</B> turns}
+    m_Localized: Increases attack {attackUpTurns:choose(1):until your next turn|for <B>{}</B> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311469
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -653,12 +653,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1735311473
-    m_Localized: Grants <B>{armor}</B> armor and increases defense {defenseUpTurns:choose(1):until the end of the turn|for <B>{}</B> turns}
+    m_Localized: Grants <B>{armor}</B> armor and increases defense {defenseUpTurns:choose(1):until your next turn|for <B>{}</B> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311474
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -712,7 +712,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1735311484
-    m_Localized: 'Range: Line from {minRange} to {maxRange}'
+    m_Localized: 'Range: line from {minRange} to {maxRange}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -739,7 +739,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1739505666
-    m_Localized: 'Range: Around self / Area of effect: {minArea}'
+    m_Localized: 'Range: around self / Area of effect: {minArea}'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -761,7 +761,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1739505670
-    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> damage and increases attack {attackUpTurns:choose(1):until the end of the turn|for <B>{}</B> turns}
+    m_Localized: Deals <D>{minDamage}</D> to <D>{maxDamage}</D> damage and increases attack {attackUpTurns:choose(1):until your next turn|for <B>{}</B> turns}
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518
@@ -820,7 +820,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1441196401341759518
   - m_Id: 1739505681
-    m_Localized: 'Range: Self'
+    m_Localized: 'Range: self'
     m_Metadata:
       m_Items:
       - rid: 1441196401341759518

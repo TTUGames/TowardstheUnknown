@@ -215,7 +215,7 @@ public class OptionsView
     private void ShowLogErrors()
     {
         int count = ErrorLog.Count;
-        root.Q<Label>("LogErrors").text = count > 0 ? string.Format(Localization.UI("OptionsLogErrors"), count) : "";
+        root.Q<Label>("LogErrors").text = count > 0 ? Localization.UI("OptionsLogErrors", count) : "";
     }
 
     private void ShowPage(int index)

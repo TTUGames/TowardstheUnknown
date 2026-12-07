@@ -51,6 +51,6 @@ unity --json command script run --file $L --entry LocKeys.Get --args '["UI","Che
 unity --json command script run --file $L --entry LocKeys.Remove --args '["UI","BannerPlayerTurnNumber"]'
 ```
 
-Smart strings (`{value:plural:tour|tours}`, `{turns:choose(1):…|…}`) go in as they are; pass texts with quotes or accents from a script (Python `json.dumps`) rather than through the shell. It saves the dirty assets: check `git status` afterwards for a project setting saved with them.
+Smart strings (`{value:plural:tour|tours}`, `{turns:choose(1):…|…}`) go in as they are; a `UI` key read with arguments (`Localization.UI(key, arguments)`) is written with `LocKeys.SetSmart`, which marks the entry smart (`{0:plural:fois|fois}` then gets the argument as `{0}`); pass texts with quotes or accents from a script (Python `json.dumps`) rather than through the shell. It saves the dirty assets: check `git status` afterwards for a project setting saved with them.
 
 Leave the vendored folders (`Assets/Wwise`, `Assets/Plugins`, `Assets/ThirdParty`) untouched. A material edited in YAML must be validated by its shader before being committed (see `docs/tech/editor-tooling.md`).

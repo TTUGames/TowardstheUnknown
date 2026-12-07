@@ -46,6 +46,11 @@ public static class Localization
     public static string UI(string id) => Get(UITable, id);
 
     /// <summary>
+    /// A UI text formatted with an argument: a smart string reads it as {0} (a count agreeing through {0:plural:…|…})
+    /// </summary>
+    public static string UI(string id, object argument) => Get(UITable, id, argument);
+
+    /// <summary>
     /// A score or a rank as the edition reads it: its thousands grouped (EditionProfile.readableStats), or bare as the original
     /// </summary>
     public static string Stat(int value) => Edition.Profile.readableStats ? Number(value) : value.ToString();

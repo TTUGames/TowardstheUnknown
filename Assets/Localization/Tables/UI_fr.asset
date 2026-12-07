@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: fr
   m_SharedData: {fileID: 11400000, guid: 0985f6ed7fb974c4c891c0af6da93396, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 7170786308968153311
   m_TableData:
   - m_Id: 728678400
     m_Localized: Jouer
@@ -175,7 +176,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 753844262
-    m_Localized: "Le z\xE9ro absolu..."
+    m_Localized: "Le z\xE9ro absolu\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 753844263
@@ -183,11 +184,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 753844264
-    m_Localized: Le jardin des illusions...
+    m_Localized: "Le jardin des illusions\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 753844265
-    m_Localized: "L'endroit est magnifique avec l'Eko qui \xE9mane de ces plantes fluorescentes, \xE7a para\xEEt si paisible mais je dois rester sur ma garde.\nJ'ai m\xEAme aper\xE7u au loin une silhouette qui me ressemblait l'espace d'un instant, ma fatigue commence \xE0 me jouer des tours..."
+    m_Localized: "L'endroit est magnifique avec l'Eko qui \xE9mane de ces plantes fluorescentes, \xE7a para\xEEt si paisible mais je dois rester sur ma garde.\nJ'ai m\xEAme aper\xE7u au loin une silhouette qui me ressemblait l'espace d'un instant, ma fatigue commence \xE0 me jouer des tours\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 753844266
@@ -211,15 +212,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 753844271
-    m_Localized: Attention
+    m_Localized: Bienvenue
     m_Metadata:
       m_Items: []
   - m_Id: 753844272
-    m_Localized: "Le contenu auquel vous vous appr\xEAtez \xE0 jouer est r\xE9alis\xE9 par des \xE9tudiants dans un temps limit\xE9 durant nos \xE9tudes, merci de votre compr\xE9hension."
+    m_Localized: "Voici l'\xE9dition Anniversaire de Towards the Unknown, n\xE9 d'un projet \xE9tudiant et repris avec soin : nouveaux effets, sons et confort de jeu. Le jeu d'origine reste \xE0 port\xE9e de main : choisissez l'\xE9dition Originale dans les options, ou appuyez sur F2 \xE0 tout moment."
     m_Metadata:
       m_Items: []
   - m_Id: 753844273
-    m_Localized: J'ai compris
+    m_Localized: C'est parti
     m_Metadata:
       m_Items: []
   - m_Id: 569013401731072
@@ -443,7 +444,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3234392011882496
-    m_Localized: "Glisser : d\xE9placer \xB7 Double clic : ranger\nR ou clic droit : pivoter \xB7 \xC9chap : fermer"
+    m_Localized: "Glisser : d\xE9placer \xB7 Double clic : \xE9quiper / retirer\nR ou clic droit : pivoter \xB7 \xC9chap : fermer"
     m_Metadata:
       m_Items: []
   - m_Id: 3235879148503040
@@ -503,11 +504,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3778256258908160
-    m_Localized: "Volume de l\u2019interface"
+    m_Localized: Volume de l'interface
     m_Metadata:
       m_Items: []
   - m_Id: 3779210362404864
-    m_Localized: "Volume de l\u2019ambiance"
+    m_Localized: Volume de l'ambiance
     m_Metadata:
       m_Items: []
   - m_Id: 3780509741006848
@@ -579,9 +580,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3776719436562432
-    m_Localized: "{0} erreur(s) enregistr\xE9e(s)"
+    m_Localized: "{0:plural:{} erreur enregistr\xE9e|{} erreurs enregistr\xE9es}"
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 7170786308968153311
   - m_Id: 3656059020296192
     m_Localized: "\xC9dition Anniversaire"
     m_Metadata:
@@ -595,7 +597,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3656970748739584
-    m_Localized: 'Temps de jeu : {0}'
+    m_Localized: "Dur\xE9e : {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 3738807550525440
@@ -671,7 +673,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3748651640733696
-    m_Localized: "Salles travers\xE9es : {0}"
+    m_Localized: "Salles visit\xE9es : {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 3748657806360576
@@ -687,15 +689,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3753856205766656
-    m_Localized: "Cliquez une case en surbrillance pour choisir o\xF9 commencer, puis lancez le combat avec le bouton d\u2019action ou {0}."
+    m_Localized: "Cliquez une case en surbrillance pour choisir o\xF9 commencer, puis lancez le combat avec le bouton d'action ou {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 3753862631440384
-    m_Localized: "Cliquez une case pour vous y d\xE9placer. Pour attaquer, choisissez un artefact dans la barre (clic ou touches {0}, {1}\u2026) puis une case cibl\xE9e ; clic droit pour annuler. Bouger et attaquer co\xFBtent de l\u2019\xE9nergie."
+    m_Localized: "Cliquez une case pour vous y d\xE9placer. Pour attaquer, choisissez un artefact dans la barre (clic ou touches {0}, {1}\u2026) puis une case cibl\xE9e ; clic droit pour annuler. Bouger et attaquer co\xFBtent de l'\xE9nergie."
     m_Metadata:
       m_Items: []
   - m_Id: 3753868457328640
-    m_Localized: "Plus d\u2019\xE9nergie : finissez le tour avec le bouton d\u2019action ou {0}. Elle revient pleine \xE0 votre prochain tour."
+    m_Localized: "Plus d'\xE9nergie : finissez le tour avec le bouton d'action ou {0}. Elle revient pleine \xE0 votre prochain tour."
     m_Metadata:
       m_Items: []
   - m_Id: 3753874597789696
@@ -835,7 +837,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15220867867860992
-    m_Localized: Seed
+    m_Localized: Graine
     m_Metadata:
       m_Items: []
   - m_Id: 15220872875859968
@@ -847,7 +849,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15220881620983808
-    m_Localized: Seed {0}
+    m_Localized: Graine {0}
     m_Metadata:
       m_Items: []
   - m_Id: 15220890458382336
@@ -859,11 +861,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27074646181113856
-    m_Localized: "Aucune run termin\xE9e pour l'instant : elles appara\xEEtront ici."
+    m_Localized: "Aucune partie termin\xE9e pour l'instant : elles appara\xEEtront ici."
     m_Metadata:
       m_Items: []
   - m_Id: 27074652388683776
-    m_Localized: Rejouer cette seed
+    m_Localized: Rejouer cette graine
     m_Metadata:
       m_Items: []
   - m_Id: 27074658201989120
@@ -915,9 +917,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27076644091686912
-    m_Localized: Vaincu {0} fois
+    m_Localized: Vaincu {0:plural:une fois|{} fois}
+    m_Metadata:
+      m_Items:
+      - rid: 7170786308968153311
+  - m_Id: 27156539366928384
+    m_Localized: Jamais vaincu
     m_Metadata:
       m_Items: []
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7170786308968153311
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 27076644091686912
+        - id: 3776719436562432
