@@ -7,7 +7,7 @@ Texts use the Unity Localization package: string tables `Artifacts`, `UI` and `E
 | Table | Keys |
 |---|---|
 | `Artifacts` | `<ID>.Title`, `.Description`, `.Effects`, `.Range`, `.Cooldown`; the ID is the `ArtifactData` asset name |
-| `Entities` | The `EntityData` asset names (`Player`, `Kameiko`, `GreatKameiko`...), `<ID>Description` for each enemy: one line on what it does, shown in its info panel and the journal's bestiary, `<ID>Title` for a boss with a title under its name in its banner (`DraregTitle`, read by `EntityTitle`, null without the key), and the `EnemyPatternData` asset names (`KameikoSlashPattern`...): the attack's name in the bestiary, which `CompendiumBaker` stores by that name |
+| `Entities` | The `EntityData` asset names (`Player`, `Kameiko`, `GreatKameiko`...), `<ID>Description` for each enemy: one line on what it does, shown in the journal's bestiary (`DraregPhase2Description` for the boss's second phase, its ultimate), `<ID>Title` for a boss with a title under its name in its banner (`DraregTitle`, read by `EntityTitle`, null without the key), and the `EnemyPatternData` asset names (`KameikoSlashPattern`...): the attack's name in the bestiary, which `CompendiumBaker` stores by that name |
 | `UI` | Free keys, read by the code and by the `key` attribute of `LocalizedLabel` and the buttons in UXML; some are built from an enum (`Edition<GameEdition>`, `Status<asset name>`) |
 
 Renaming an artifact, an entity or an enemy pattern asset requires renaming its keys.

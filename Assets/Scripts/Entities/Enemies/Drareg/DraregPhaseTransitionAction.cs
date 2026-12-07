@@ -91,6 +91,7 @@ public class DraregPhaseTransitionAction : GameAction {
 
 		GameObject.Destroy(chainsVFX);
 		GameObject.Destroy(orbVFX);
+		if (drareg != null) drareg.AnnounceUltimate();
 		isDone = true;
 	}
 }

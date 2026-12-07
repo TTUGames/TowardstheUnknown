@@ -59,6 +59,16 @@ public class EditionProfile : ScriptableObject
     public bool deathAnimation = true;
     [BoxGroup("Entities"), Tooltip("The boss makes its entrance before the first turn of its combat: the camera turns to it, its name shows and it plays a gesture; the original had none")]
     public bool bossIntro = true;
+    [BoxGroup("Entities"), Tooltip("The boss's ultimate shows its countdown as soon as its second phase begins, a turn more to see it come; otherwise from the end of its next turn, as the original")]
+    public bool earlyBossCountdown = true;
+    [BoxGroup("Entities"), Tooltip("During the last turn before the boss's ultimate, the tiles close enough for it to miss are marked as a refuge (Tile.IsRefuge)")]
+    public bool ultimateRefuge = true;
+    [BoxGroup("Entities"), Tooltip("An entity whose hit reactions share one clip (the wolves, the bears, the Golem) reacts with its weight: a scratch is a start, a heavy blow the whole flinch; otherwise always the whole clip, as the original")]
+    public bool weightedHits = true;
+    [BoxGroup("Entities"), Tooltip("An attack plays one of its clips at random (AbilityData.animationVariants); otherwise always its first, as the original")]
+    public bool variedAttacks = true;
+    [BoxGroup("Entities"), Tooltip("The hit sparks start at the entity's own height (EntityData.hitHeight), a Great one higher than the prefab it shares; otherwise at the prefab's (EntityFeedback.hitVFXHeight), as the original")]
+    public bool sizedHitHeight = true;
     [BoxGroup("Entities"), Min(0), SuffixLabel("s"), Tooltip("Real seconds between the player's death and the results: a slow motion, the camera closing in on the body and the colors fading, the body staying; 0 shows the results at once, as the original")]
     public float defeatBeat = 2.2f;
     [BoxGroup("Entities"), Tooltip("A dying entity plays one of its deaths at random (EntityData.deathVariants); otherwise always its own, as the original")]

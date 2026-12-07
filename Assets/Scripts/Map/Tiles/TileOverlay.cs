@@ -51,15 +51,16 @@ public class TileOverlay : MonoBehaviour
 
 	/// <summary>
 	/// What a tile shows over its selection: the entities an aimed artifact hits, where an aimed push or dash would leave an
-	/// entity (MovePreview, the deploy material), what a hovered enemy can hit, the aimed range an obstacle hides
+	/// entity (MovePreview, the deploy material), what a hovered enemy can hit, where the boss's ultimate misses (Refuge, the
+	/// deploy material: where to stand), the aimed range an obstacle hides
 	/// </summary>
-	public enum Mark { Target, MovePreview, Threat, OutOfSight }
+	public enum Mark { Target, MovePreview, Threat, OutOfSight, Refuge }
 
 	public void Show(Mark mark) {
 		meshRenderer.enabled = true;
 		Paint(mark switch {
 			Mark.Target => targetMaterial,
-			Mark.MovePreview => deployMaterial,
+			Mark.MovePreview or Mark.Refuge => deployMaterial,
 			Mark.Threat => threatMaterial,
 			_ => blockedMaterial,
 		});
@@ -89,18 +90,17 @@ public class TileOverlay : MonoBehaviour
 	}
 
 	/// <summary>
-	/// Shows the threat material for <paramref name="seconds"/> real seconds and until <paramref name="untilGameSeconds"/>
+	/// Shows the threat material (or another mark's) for <paramref name="seconds"/> real seconds and until <paramref name="untilGameSeconds"/>
 	/// game seconds have passed (the strike: a hit stop or a slow motion holds it), then the tile paints itself again: an
-	/// enemy's attack is aimed at it
+	/// enemy's attack is aimed at it, or will leave an entity there
 	/// </summary>
-	public void Flash(Tile tile, float seconds, float untilGameSeconds = 0) {
+	public void Flash(Tile tile, float seconds, float untilGameSeconds = 0, Mark mark = Mark.Threat) {
 		if (blinking != null) StopCoroutine(blinking);
-		blinking = StartCoroutine(Hold(tile, seconds, untilGameSeconds));
+		blinking = StartCoroutine(Hold(tile, seconds, untilGameSeconds, mark));
 	}
 
-	private IEnumerator Hold(Tile tile, float seconds, float untilGameSeconds) {
-		meshRenderer.enabled = true;
-		Paint(threatMaterial);
+	private IEnumerator Hold(Tile tile, float seconds, float untilGameSeconds, Mark mark) {
+		Show(mark);
 		float realEnd = Time.unscaledTime + seconds, gameEnd = Time.time + untilGameSeconds;
 		while (Time.unscaledTime < realEnd || Time.time < gameEnd) yield return null;
 		blinking = null;

@@ -26,6 +26,8 @@ public class ImpactFeedback : MonoBehaviour
     [BoxGroup("Shake"), SerializeField, Tooltip("Trauma of a heavy hit")] private float heavyHitTrauma = 0.55f;
     [BoxGroup("Shake"), SerializeField, Tooltip("Trauma when the armor takes all of a hit")] private float blockedHitTrauma = 0.1f;
     [BoxGroup("Shake"), SerializeField, Tooltip("Trauma of a kill, when stronger than the lethal hit's")] private float killTrauma = 0.65f;
+    [BoxGroup("Shake"), SerializeField, SuffixLabel("m"), Tooltip("A step leaving a print this long or longer (FootstepDust.Planted) shakes the camera: the Golem's (0.3)")] private float heavyStepSize = 0.28f;
+    [BoxGroup("Shake"), SerializeField, Range(0, 1), Tooltip("Trauma added by such a step, squared and times the screen shake setting as the others: a faint tremor")] private float heavyStepTrauma = 0.2f;
     [BoxGroup("Shake"), SerializeField] private float bossPhaseTrauma = 0.8f;
 
     // The scale of the hits every feedback shares (HitWeight), in both editions: the health lost by a heavy hit, up to which
@@ -49,6 +51,9 @@ public class ImpactFeedback : MonoBehaviour
     [BoxGroup("Last kill"), SerializeField, SuffixLabel("s"), Tooltip("In real seconds")] private float lastKillZoomIn = 0.12f;
     [BoxGroup("Last kill"), SerializeField, SuffixLabel("s"), Tooltip("In real seconds, once the slow motion is over")] private float lastKillZoomOut = 0.8f;
     [BoxGroup("Last kill"), SerializeField, Tooltip("The finisher's accent, over the attack's sound, its tail stretching through the slow motion")] private AK.Wwise.Event lastKillSound = new AK.Wwise.Event();
+    [BoxGroup("Last kill"), SerializeField, Range(0.05f, 1), Tooltip("The boss's death, the end of the run: a longer, gentler slow motion")] private float bossKillTimeScale = 0.4f;
+    [BoxGroup("Last kill"), SerializeField, SuffixLabel("s"), Tooltip("In real seconds")] private float bossKillDuration = 1.5f;
+    [BoxGroup("Last kill"), SerializeField, SuffixLabel("s"), Tooltip("Real seconds the camera stays close on the boss after the slow motion, as its death plays out until the results")] private float bossKillZoomHold = 5f;
 
     [BoxGroup("Defeat"), SerializeField, Range(0.05f, 1), Tooltip("Time scale through the defeat's beat, from the player's death to the results")] private float defeatTimeScale = 0.3f;
     [BoxGroup("Defeat"), SerializeField, Range(0, 0.5f), Tooltip("Share of the view the camera zooms in by on the player's body, held under the results")] private float defeatZoom = 0.25f;
@@ -99,6 +104,13 @@ public class ImpactFeedback : MonoBehaviour
         GameEvents.EntityDied += OnEntityDied;
         GameEvents.BossPhaseChanged += OnBossPhaseChanged;
         GameEvents.RoomEntered += OnRoomEntered;
+        FootstepDust.Planted += OnStep;
+    }
+
+    // A heavy entity's step (FootstepDust, itself off in the Classic)
+    private void OnStep(Vector3 position, float heading, float printSize)
+    {
+        if (printSize >= heavyStepSize && Edition.Profile.impactShake) AddTrauma(heavyStepTrauma);
     }
 
     private void OnDisable()
@@ -107,6 +119,7 @@ public class ImpactFeedback : MonoBehaviour
         GameEvents.EntityDied -= OnEntityDied;
         GameEvents.BossPhaseChanged -= OnBossPhaseChanged;
         GameEvents.RoomEntered -= OnRoomEntered;
+        FootstepDust.Planted -= OnStep;
         if (arrivalWipe != null) arrivalWipe.Revealing -= OnRoomRevealing;
         arrivalWipe = null;
         arrivalHeld = false;
@@ -170,9 +183,8 @@ public class ImpactFeedback : MonoBehaviour
     /// </summary>
     private void Kick(EntityStats hit, float weight)
     {
-        EntityTurn attacker = TurnSystem.Instance != null ? TurnSystem.Instance.Current : null;
-        if (attacker == null || attacker.gameObject == hit.gameObject) return;
-        Vector3 along = hit.transform.position - attacker.transform.position;
+        Vector3 along = hit.AwayFromBlow();
+        if (along == Vector3.zero) return;
         Vector3 forward = shakenCamera.forward;
         Vector3 onScreen = along - Vector3.Dot(along, forward) * forward;
         if (onScreen.sqrMagnitude < 1e-4f) return;
@@ -202,8 +214,11 @@ public class ImpactFeedback : MonoBehaviour
         if (profile.hitStop && !reduced) GameTime.HitStop(killHitStop);
         if (entity.type != EntityType.PLAYER && IsLastEnemy(entity))
         {
-            if (profile.finisherSlowMotion && !reduced) GameTime.SlowMotion(lastKillTimeScale, lastKillDuration);
-            if (profile.finisherZoom && !reduced) ZoomOn(entity.transform.position, lastKillZoom, lastKillZoomIn, lastKillDuration, lastKillZoomOut);
+            // The boss's death ends the run: it plays out whole, the camera close on it (DraregStats waits for it)
+            bool boss = entity is DraregStats && profile.deathAnimation;
+            float slowMotion = boss ? bossKillDuration : lastKillDuration;
+            if (profile.finisherSlowMotion && !reduced) GameTime.SlowMotion(boss ? bossKillTimeScale : lastKillTimeScale, slowMotion);
+            if (profile.finisherZoom && !reduced) ZoomOn(entity.transform.position, lastKillZoom, lastKillZoomIn, boss ? slowMotion + bossKillZoomHold : slowMotion, lastKillZoomOut);
             if (profile.finisherSound) lastKillSound.Post(gameObject);
         }
         else if (entity.type == EntityType.PLAYER && profile.defeatBeat > 0)

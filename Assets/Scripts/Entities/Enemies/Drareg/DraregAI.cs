@@ -34,10 +34,49 @@ public class DraregAI : EnemyAI
     // The countdown's indicators, made once at the first showing, then shown one at a time
     private GameObject[] indicators;
     private EnemyPattern ultimate, ultimateMiss;
+    // The tiles marked as a refuge from the coming ultimate (EditionProfile.ultimateRefuge), and the tile it stood on then
+    private readonly List<Tile> refuge = new List<Tile>();
+    private Tile refugeFrom;
 
     private void OnEnable() => GameEvents.CombatStarted += OnCombatStarted;
 
-    private void OnDisable() => GameEvents.CombatStarted -= OnCombatStarted;
+    private void OnDisable()
+    {
+        GameEvents.CombatStarted -= OnCombatStarted;
+        ClearRefuge();
+    }
+
+    /// <summary>
+    /// While its next turn is the ultimate, marks the tiles where it would miss, found again if it is moved (a push)
+    /// </summary>
+    private void Update()
+    {
+        bool shown = isInSecondPhase && ultimateCountdown == 0 && Edition.Profile.ultimateRefuge && stats != null && !stats.IsDead
+            && TurnSystem.Instance != null && TurnSystem.Instance.IsCombat && TurnSystem.Instance.Current != this;
+        Tile from = shown ? stats.Tile : null;
+        if (from == refugeFrom) return;
+        ClearRefuge();
+        if (from == null) return;
+        refugeFrom = from;
+        TileSearch reach = ultimateSuccess.range.Create();
+        reach.SearchFrom(from);
+        TileSearch board = new CircleTileSearch(0, int.MaxValue, from);
+        board.Search();
+        foreach (Tile tile in board.Tiles)
+        {
+            if (tile == from || reach.Contains(tile)) continue;
+            refuge.Add(tile);
+            tile.IsRefuge = true;
+        }
+    }
+
+    private void ClearRefuge()
+    {
+        foreach (Tile tile in refuge)
+            if (tile != null) tile.IsRefuge = false;
+        refuge.Clear();
+        refugeFrom = null;
+    }
 
     // Its combat only: the turn order holds it
     private void OnCombatStarted()
@@ -91,9 +130,20 @@ public class DraregAI : EnemyAI
     }
 
     /// <summary>
+    /// Once its second phase has appeared, shows the countdown to the first ultimate at once, rather than at the end of its next
+    /// turn (<see cref="EditionProfile.earlyBossCountdown"/>): the turns left, that one included
+    /// </summary>
+    public void AnnounceUltimate()
+    {
+        if (isInSecondPhase && Edition.Profile.earlyBossCountdown && !stats.IsDead) ShowUltimateCountdown(ultimateCountdown + 1);
+    }
+
+    /// <summary>
     /// Shows the indicator of the turns remaining before the ultimate
     /// </summary>
-    private void ShowUltimateCountdown()
+    private void ShowUltimateCountdown() => ShowUltimateCountdown(ultimateCountdown);
+
+    private void ShowUltimateCountdown(int turns)
     {
         if (indicators == null)
         {
@@ -108,7 +158,7 @@ public class DraregAI : EnemyAI
         }
         // The count's indicator only, none at 0
         for (int i = 0; i < indicators.Length; i++)
-            indicators[i].SetActive(i == ultimateCountdown - 1);
+            indicators[i].SetActive(i == turns - 1);
     }
 
     public override void OnTurnStop()

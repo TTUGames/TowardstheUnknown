@@ -13,7 +13,7 @@ public class EntityFeedback : MonoBehaviour
 {
 
     [SerializeField, Tooltip("Played where the entity is hit")] private GameObject hitVFX;
-    [SerializeField, Tooltip("Height of the hit VFX above the entity's feet")] private float hitVFXHeight;
+    [SerializeField, Tooltip("Height of the hit VFX above the entity's feet; with EditionProfile.sizedHitHeight, its EntityData.hitHeight when set")] private float hitVFXHeight;
     [SerializeField, Tooltip("Time the death animation plays before the entity is removed, when its clip's length is unknown"), SuffixLabel("s")] private float deathDuration = 1.5f;
     [SerializeField, Tooltip("Time the corpse lies still between the end of its death clip and its vanish"), SuffixLabel("s"), Min(0)] private float deathHold = 0.3f;
     [SerializeField, Tooltip("The longest a death lasts, vanish included, whatever its clip"), SuffixLabel("s"), Min(0.1f)] private float maxDeathDuration = 4f;
@@ -103,7 +103,7 @@ public class EntityFeedback : MonoBehaviour
         // Above the entity, wherever it stands, and facing away from the attacker as the recoil
         Vector3 away = AwayFromAttacker();
         Quaternion rotation = away != Vector3.zero ? Quaternion.LookRotation(away) : Quaternion.identity;
-        VFXPool.Release(VFXPool.Get(hitVFX, transform.position + Vector3.up * hitVFXHeight, rotation), 0.5f);
+        VFXPool.Release(VFXPool.Get(hitVFX, transform.position + Vector3.up * HitHeight(), rotation), 0.5f);
         //A hit taken by the armor does not flash
         if (Edition.Profile.hitReactions)
         {
@@ -115,6 +115,12 @@ public class EntityFeedback : MonoBehaviour
         // The hit that kills is answered by the death cry only
         if (healthLost > 0 && stats.CurrentHealth > healthLost) PlayVoice(stats.Data.hurtSound);
     }
+
+    /// <summary>
+    /// Where the blow lands above the feet: the entity's own height (<see cref="EntityData.hitHeight"/>, a Great one larger than
+    /// the prefab it shares) with <see cref="EditionProfile.sizedHitHeight"/>, the prefab's otherwise
+    /// </summary>
+    private float HitHeight() => Edition.Profile.sizedHitHeight && stats.Data != null && stats.Data.hitHeight > 0 ? stats.Data.hitHeight : hitVFXHeight;
 
     // Posted from the entity, silent in an edition without voices
     private void PlayVoice(AK.Wwise.Event voice)
@@ -153,13 +159,7 @@ public class EntityFeedback : MonoBehaviour
     /// <summary>
     /// The horizontal direction from the entity playing its turn, the attacker, to this one; zero without one
     /// </summary>
-    private Vector3 AwayFromAttacker()
-    {
-        EntityTurn attacker = TurnSystem.Instance != null ? TurnSystem.Instance.Current : null;
-        Vector3 away = attacker != null && attacker.gameObject != gameObject ? transform.position - attacker.transform.position : Vector3.zero;
-        away.y = 0;
-        return away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.zero;
-    }
+    private Vector3 AwayFromAttacker() => stats.AwayFromBlow();
 
     private void LateUpdate()
     {
@@ -226,8 +226,14 @@ public class EntityFeedback : MonoBehaviour
     {
         float start = Time.time;
         deathLength = deathDuration;
-        yield return null;
-        float clip = animator != null ? animator.DeathLength : 0;
+        // The clip is known once the animator entered its state: its update comes after this frame's, a crossfade from a hit
+        // may take a few more, and a hit stop freezes it meanwhile (game time)
+        float clip = 0;
+        while (clip <= 0 && animator != null && Time.time - start < 0.3f)
+        {
+            yield return null;
+            clip = animator.DeathLength;
+        }
         if (clip > 0) deathLength = Mathf.Min(clip + deathHold + vanishDuration, maxDeathDuration);
         float duration = Mathf.Min(vanishDuration, deathLength);
         yield return new WaitForSeconds(start + deathLength - duration - Time.time);

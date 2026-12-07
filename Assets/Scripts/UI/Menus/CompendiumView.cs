@@ -101,6 +101,8 @@ public class CompendiumView
             }
             if (attacks.Length == 0) continue;
             text.Add(Text(heading.ToUpperInvariant(), "compendium-entry__heading"));
+            // The second phase's own description, its ultimate (<id>Phase2Description, Drareg's)
+            if (i == 1) text.Add(Text(Localization.Entity(enemy.id + "Phase2Description"), "compendium-entry__text"));
             text.Add(Text(attacks, "compendium-entry__text"));
         }
         int defeats = Discoveries.Defeats(enemy.id);

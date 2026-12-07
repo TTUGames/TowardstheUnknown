@@ -54,3 +54,15 @@ public class WaitAction : GameAction
         isDone = remaining <= 0;
     }
 }
+
+/// <summary>
+/// Holds the queue until a condition holds, checked at each frame
+/// </summary>
+public class WaitUntilAction : GameAction
+{
+    private readonly System.Func<bool> condition;
+
+    public WaitUntilAction(System.Func<bool> condition) => this.condition = condition;
+
+    public override void Apply() => isDone = condition();
+}

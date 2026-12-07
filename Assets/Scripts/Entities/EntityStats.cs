@@ -158,6 +158,29 @@ public abstract class EntityStats : MonoBehaviour
     public bool SelfInflictedHit { get; private set; }
 
     /// <summary>
+    /// Where the blows of the cast being applied come from, set by <see cref="Ability.Cast"/> around its effects: the middle of an
+    /// area for an entity struck off its center (an explosion, a sky strike), the caster otherwise; null out of a cast
+    /// </summary>
+    public Vector3? BlowOrigin { get; set; }
+
+    /// <summary>
+    /// The horizontal direction the blow pushes the entity, from where it comes (<see cref="BlowOrigin"/>, or the entity
+    /// playing its turn, the attacker); zero without one (its own turn)
+    /// </summary>
+    public Vector3 AwayFromBlow()
+    {
+        Vector3 away = Vector3.zero;
+        if (BlowOrigin.HasValue) away = transform.position - BlowOrigin.Value;
+        else
+        {
+            EntityTurn attacker = TurnSystem.Instance != null ? TurnSystem.Instance.Current : null;
+            if (attacker != null && attacker.gameObject != gameObject) away = transform.position - attacker.transform.position;
+        }
+        away.y = 0;
+        return away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.zero;
+    }
+
+    /// <summary>
     /// Grants armor to the entity
     /// </summary>
     public void GainArmor(int amount)

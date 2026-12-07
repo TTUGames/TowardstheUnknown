@@ -14,6 +14,8 @@ public class BossBar : IDisposable
     private readonly VisualElement notch;
     private readonly PlayerAttack attack;
     private DraregStats boss;
+    // Its health was set (Start, after the room raised its entry): 0 is then its death, not a health still unknown
+    private bool healthKnown;
 
     public BossBar(VisualElement panel, PlayerAttack attack)
     {
@@ -54,6 +56,7 @@ public class BossBar : IDisposable
         DraregStats found = room.GetComponentInChildren<DraregStats>();
         if (found == null || found.IsDead) return;
         boss = found;
+        healthKnown = false;
         boss.StatsChanged += Refresh;
         title.text = Localization.Entity(boss.ID);
         Refresh();
@@ -73,9 +76,11 @@ public class BossBar : IDisposable
     private void Refresh()
     {
         if (boss == null) return;
-        //The health is set in Start, after the room raised its entry
+        //The health is set in Start, after the room raised its entry; the full bar until then. Its death lowers it to 0 before
+        //IsDead is set: the bar stays empty while it dies
         int max = boss.MaxHealth;
-        int current = boss.CurrentHealth > 0 || boss.IsDead ? boss.CurrentHealth : max;
+        if (boss.CurrentHealth > 0) healthKnown = true;
+        int current = healthKnown || boss.IsDead ? boss.CurrentHealth : max;
         bar.Set(current, boss.Armor, max);
         notch.style.left = Length.Percent(100f * boss.PhaseThreshold / max);
         notch.EnableInClassList("hidden", boss.IsInSecondPhase);

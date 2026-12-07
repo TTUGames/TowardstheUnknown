@@ -20,6 +20,8 @@ public abstract class AbilityData : ScriptableObject
     [SerializeReference, ListDrawerSettings(ShowFoldout = false)] public List<CombatEffect> effects = new List<CombatEffect>();
 
     [BoxGroup("Animation"), Tooltip("Played by the caster, none if empty")] public AnimationClip animationClip;
+    [BoxGroup("Animation"), ShowIf("animationClip"), Tooltip("Drawn at random with the clip at each cast, in an edition with EditionProfile.variedAttacks, so that a pack doesn't repeat one gesture: the clip's mirror, or one striking at the same time (the timing is the clip's)")]
+    public AnimationClip[] animationVariants = System.Array.Empty<AnimationClip>();
     [BoxGroup("Animation"), ShowIf("animationClip"), Tooltip("Played after the clip, as its second part, none if empty")] public AnimationClip followUpClip;
     [BoxGroup("Animation"), ShowIf("animationClip"), MinValue(0.05f), Tooltip("Speed of the clips")] public float animationSpeed = 1;
     [BoxGroup("Animation"), ShowIf("followUpClip"), MinValue(0.05f), Tooltip("The follow-up clip's speed, times the clips' speed: a long second part (a roar) shortened")] public float followUpSpeed = 1;
@@ -37,6 +39,17 @@ public abstract class AbilityData : ScriptableObject
     /// The timing of an attack starting now, for the clip the edition plays: linear when the edition plays none. Without a clip
     /// (none set, or none in the Classic), it runs over the duration: nothing plays, but the impact, the VFX delays and the recovery follow it
     /// </summary>
+    /// <summary>
+    /// The clip this cast plays: the clip, or one of its variants with the edition's varied attacks. Purely visual, drawn outside
+    /// the game's random streams
+    /// </summary>
+    public AnimationClip DrawClip()
+    {
+        if (!Edition.Profile.variedAttacks || animationVariants.Length == 0) return animationClip;
+        int pick = Random.Range(0, animationVariants.Length + 1);
+        return pick < animationVariants.Length && animationVariants[pick] != null ? animationVariants[pick] : animationClip;
+    }
+
     public AttackClock Clock()
     {
         AnimationClip clip = GameAssets.Instance.classicSkin.Current(animationClip);

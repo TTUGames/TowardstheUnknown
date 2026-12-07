@@ -87,10 +87,9 @@ public class BloodFeedback : MonoBehaviour
         ParticleSystem.MinMaxGradient color = System.Array.IndexOf(redBlood, entity.Data) >= 0 ? spurt.main.startColor : creatureBlood;
 
         Bounds body = EntityParticles.BodyBounds(entity.gameObject);
-        EntityTurn attacker = TurnSystem.Instance != null ? TurnSystem.Instance.Current : null;
-        Vector3 away = attacker != null && attacker.gameObject != entity.gameObject ? entity.transform.position - attacker.transform.position : entity.transform.forward;
-        away.y = 0;
-        away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
+        // Away from where the blow came (the attacker, or an area's middle), the entity's forward without one
+        Vector3 away = entity.AwayFromBlow();
+        if (away == Vector3.zero) away = entity.transform.forward;
         Throw(prefab, body.center, Vector3.Slerp(away, Vector3.up, rise), weight, bleeds ? color : null);
         if (bleeds) StartCoroutine(Land(entity.transform.position, away, weight, color));
     }

@@ -53,6 +53,12 @@ public class FootIK : MonoBehaviour
         if (!animator.isHuman) enabled = false;
     }
 
+    // A generic rig has no feet to plant (the wolves, the bears of Enemy.prefab): it stays off when the edition turns it on
+    private void OnEnable()
+    {
+        if (animator != null && !animator.isHuman) enabled = false;
+    }
+
     // Turned off (the Classic edition's EditionOnly), it starts again from the animated pose
     private void OnDisable()
     {

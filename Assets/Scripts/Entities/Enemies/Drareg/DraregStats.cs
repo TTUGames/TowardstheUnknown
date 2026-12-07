@@ -30,10 +30,21 @@ public class DraregStats : EnemyStats {
 		ai = GetComponent<DraregAI>();
 	}
 
+	/// <summary>
+	/// Its death ends the run as a victory. With the edition's death animation, the results wait for its death to play out
+	/// whole (its corpse removed), the queue holding the player meanwhile; at once otherwise, as the original
+	/// </summary>
 	protected override void Die()
 	{
 		base.Die();
-		GameEvents.EndRun(true);
+		if (!Edition.Profile.deathAnimation)
+		{
+			GameEvents.EndRun(true);
+			return;
+		}
+		GameObject corpse = gameObject;
+		ActionManager.AddToBottom(new WaitUntilAction(() => corpse == null));
+		ActionManager.AddToBottom(() => GameEvents.EndRun(true));
 	}
 
 	protected override void OnDamageTaken(int amount) {

@@ -25,6 +25,10 @@ public class EntityData : ScriptableObject
     public AnimationClip[] deathVariants = System.Array.Empty<AnimationClip>();
     [AssetsOnly, Tooltip("Hit reactions by the side the blow comes from, in the entity's frame: front, back, left, right; an empty one keeps the override controller's (EditionProfile.directionalHits)")]
     public AnimationClip[] directionalHits = new AnimationClip[4];
+    [AssetsOnly, Tooltip("A second reaction per side, the same order, played every other hit from that side so that two blows in a row don't look alike (the mirrored flinch); an empty one always plays the first")]
+    public AnimationClip[] alternateHits = new AnimationClip[4];
+    [Min(0), SuffixLabel("m"), Tooltip("Height of the hit sparks above its feet, by its size, with EditionProfile.sizedHitHeight; 0 keeps its prefab's (EntityFeedback.hitVFXHeight)")]
+    public float hitHeight;
     [Tooltip("The original's height of the enemy info above the entity's feet (InfoEntity.downOffsetPercentage), in screen heights: read when EditionProfile.entityInfoOriginalAbove")]
     public float classicInfoOffset = 0.2f;
 

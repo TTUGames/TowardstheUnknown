@@ -9,6 +9,11 @@ public class EnemyMove : TacticsMove
     [SerializeField] private int canAttackBonus = 4;
     [SerializeField] private int canHideBonus = 2;
 
+    /// <summary>
+    /// The walking distance given to a tile with no path to the objective (an island of the board): worse than any tile with one
+    /// </summary>
+    private const int NoPathDistance = 1000;
+
     private Collider enemyCollider;
 
 	public override void Init() {
@@ -40,7 +45,7 @@ public class EnemyMove : TacticsMove
                 bestTile = objectiveTile;
                 break;
 			}
-            int currentScore = -distanceToObjective.GetDistance(reachableTile);
+            int currentScore = -(distanceToObjective.Contains(reachableTile) ? distanceToObjective.GetDistance(reachableTile) : NoPathDistance);
             if (attackRange.Contains(reachableTile)) currentScore += canAttackBonus;
             else if (!TileConstraints.LineOfSight(target, reachableTile)) currentScore += canHideBonus;
 
@@ -57,7 +62,8 @@ public class EnemyMove : TacticsMove
     }
 
     /// <summary>
-    /// Defines the best possible tile without taking the movement range into account
+    /// Defines the best possible tile without taking the movement range into account: among the empty tiles of the range around the target
+    /// at the wanted distance, the nearest to walk to (around the walls and rocks, not as the crow flies); the target's tile if none has a path
     /// </summary>
     private Tile SelectObjectiveTile(Tile target, TileSearch attackRange, int objectiveDistance) {
         CurrentTile.SetEntity(null);
@@ -80,13 +86,17 @@ public class EnemyMove : TacticsMove
 
         Tile objectiveTile = target;
         if (objectiveTiles.Count > 0) {
-            TileSearch distanceToSource = new CircleTileSearch(0, int.MaxValue, currentTile);
+            TileSearch distanceToSource = new CircleTileSearch(0, int.MaxValue, currentTile).Through(TileConstraints.Walkable);
             distanceToSource.Search();
 
-            objectiveTile = objectiveTiles[0];
+            int bestDistance = int.MaxValue;
             foreach (Tile tile in objectiveTiles) {
-                if (distanceToSource.GetDistance(tile) < distanceToSource.GetDistance(objectiveTile))
+                if (!distanceToSource.Contains(tile)) continue;
+                int distance = distanceToSource.GetDistance(tile);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
                     objectiveTile = tile;
+                }
             }
         }
 

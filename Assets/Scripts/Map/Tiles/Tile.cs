@@ -51,6 +51,12 @@ public class Tile : MonoBehaviour
     private bool isMovePreview;
 
     /// <summary>
+    /// Close enough to the boss for its coming ultimate to miss (<see cref="EditionProfile.ultimateRefuge"/>)
+    /// </summary>
+    public bool IsRefuge { get => isRefuge; set { if (isRefuge == value) return; isRefuge = value; Paint(); } }
+    private bool isRefuge;
+
+    /// <summary>
     /// In the aimed artifact's range, but an obstacle hides it from the player (shown grey; a click on it is refused)
     /// </summary>
     public bool IsOutOfSight { get => isOutOfSight; set { if (isOutOfSight == value) return; isOutOfSight = value; Paint(); } }
@@ -79,13 +85,14 @@ public class Tile : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows the tile's strongest mark: target, move preview, threat, out of sight, then the selection
+    /// Shows the tile's strongest mark: target, move preview, threat, refuge, out of sight, then the selection
     /// </summary>
     public void Paint() {
         if (overlay.IsBlinking) return;
         if (IsTarget) overlay.Show(TileOverlay.Mark.Target);
         else if (IsMovePreview) overlay.Show(TileOverlay.Mark.MovePreview);
         else if (IsThreat) overlay.Show(TileOverlay.Mark.Threat);
+        else if (IsRefuge) overlay.Show(TileOverlay.Mark.Refuge);
         else if (IsOutOfSight && Selection == SelectionType.NONE) overlay.Show(TileOverlay.Mark.OutOfSight);
         else overlay.SetSelectable(Selection);
     }
@@ -99,6 +106,11 @@ public class Tile : MonoBehaviour
     /// Shows the tile red for some real seconds: an enemy's attack is aimed at it
     /// </summary>
     public void FlashThreat(float seconds, float untilGameSeconds = 0) => overlay.Flash(this, seconds, untilGameSeconds);
+
+    /// <summary>
+    /// Shows the tile in the move preview's color for as long: an enemy's attack will push, pull or leave an entity here
+    /// </summary>
+    public void FlashLanding(float seconds, float untilGameSeconds = 0) => overlay.Flash(this, seconds, untilGameSeconds, TileOverlay.Mark.MovePreview);
 
     /// <summary>
     /// Takes away the selection, the target and the out of sight marks

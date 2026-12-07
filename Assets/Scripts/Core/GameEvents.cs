@@ -27,9 +27,9 @@ public static class GameEvents
     public static event System.Action<EntityStats> PushBlocked;
     /// <summary>
     /// Fired when an attack starts, with its caster, the tiles it hits (the targeted tile, or its area) and the game seconds
-    /// until its strike (a projectile's flight after it not counted)
+    /// until its strike (a projectile's flight after it not counted), and the ability cast
     /// </summary>
-    public static event System.Action<EntityStats, IReadOnlyList<Tile>, float> AttackStarted;
+    public static event System.Action<EntityStats, IReadOnlyList<Tile>, float, AbilityData> AttackStarted;
 
     /// <summary>
     /// Fired when a relic is opened, with its artifacts: the inventory opens them in a chest
@@ -144,7 +144,7 @@ public static class GameEvents
     public static void OpenChest(IReadOnlyList<Artifact> artifacts) => ChestOpened?.Invoke(artifacts);
 
     public static void BlockPush(EntityStats entity) => PushBlocked?.Invoke(entity);
-    public static void StartAttack(EntityStats caster, IReadOnlyList<Tile> tiles, float impact) => AttackStarted?.Invoke(caster, tiles, impact);
+    public static void StartAttack(EntityStats caster, IReadOnlyList<Tile> tiles, float impact, AbilityData ability) => AttackStarted?.Invoke(caster, tiles, impact, ability);
 
     public static void TargetExit(Vector2Int? room) => ExitTargeted?.Invoke(room);
 

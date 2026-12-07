@@ -58,6 +58,8 @@ public class EntityAnimator : MonoBehaviour
     [BoxGroup("Reactions"), SerializeField, MinValue(0), SuffixLabel("s"), Tooltip("Blend into the death")] private float deathFade = 0.25f;
     [BoxGroup("Reactions"), SerializeField, Range(0, 1), Tooltip("From this hit weight (ImpactFeedback.HitWeight), the hit plays the regular clip rather than the small one")] private float regularHitWeight = 0.6f;
     [BoxGroup("Reactions"), SerializeField, Range(0, 1), Tooltip("From this hit weight, a heavy hit, the hit plays the critical clip")] private float criticalHitWeight = 1f;
+    [BoxGroup("Reactions"), SerializeField, Range(0, 1), Tooltip("With the edition's weightedHits, an entity whose hits share one clip plays it at this weight on the lightest hit taking health, up to 1 on a heavy one")] private float lightHitLayerWeight = 0.45f;
+    [BoxGroup("Reactions"), SerializeField, Range(0, 1), Tooltip("The same, for a blow the armor takes whole")] private float blockedHitLayerWeight = 0.25f;
 
     private Animator animator;
     private AnimatorOverrideController overrides;
@@ -302,13 +304,42 @@ public class EntityAnimator : MonoBehaviour
         if (animator.GetLayerWeight(ReactionLayer) == 0 || animator.GetCurrentAnimatorStateInfo(ReactionLayer).shortNameHash == state)
             animator.Play(state, ReactionLayer, 0);
         else animator.CrossFadeInFixedTime(state, HitFade, ReactionLayer, 0);
-        FadeLayer(ReactionLayer, 1, HitFade);
+        FadeLayer(ReactionLayer, ReactionWeight(level, weight), HitFade);
         if (reaction != null) StopCoroutine(reaction);
         reaction = StartCoroutine(EndHit());
     }
 
     // The override controller's own hit clips, before a side's replaced them
     private AnimationClip[] ownHits;
+    // By side, whether the next hit from there plays its alternate clip (EntityData.alternateHits)
+    private readonly bool[] alternateNext = new bool[4];
+
+    /// <summary>
+    /// The reaction layer's weight for a hit: whole, or with the edition's weighted hits and a single clip for every weight
+    /// (the wolves, the bears, the Golem), from a start to the whole flinch with the hit's weight, a blow the armor took lighter still
+    /// </summary>
+    private float ReactionWeight(int level, float weight)
+    {
+        if (!Edition.Profile.weightedHits || !SharesHitClip()) return 1;
+        return level == 0 ? blockedHitLayerWeight : Mathf.Lerp(lightHitLayerWeight, 1, weight);
+    }
+
+    // The override gives the four hit states one clip: the weights don't differ but by the layer's
+    private bool? sharedHitClip;
+    private bool SharesHitClip()
+    {
+        if (sharedHitClip.HasValue) return sharedHitClip.Value;
+        AnimationClip first = null;
+        bool shared = true;
+        foreach (KeyValuePair<AnimationClip, AnimationClip> pair in entityClips)
+        {
+            if (System.Array.IndexOf(hitSlots, pair.Key) < 0) continue;
+            if (first == null) first = pair.Value;
+            else if (pair.Value != first) shared = false;
+        }
+        sharedHitClip = shared && first != null;
+        return sharedHitClip.Value;
+    }
 
     // Gives the hit state the clip of the side the blow comes from: front, back, left or right of the entity; its own clip without a side, for a blow the armor took or in an edition without them
     private void DirectHit(int level, Vector3 toAttacker)
@@ -320,7 +351,15 @@ public class EntityAnimator : MonoBehaviour
         if (Edition.Profile.directionalHits && level > 0 && toAttacker.sqrMagnitude > 1e-6f)
         {
             Vector3 local = stats.transform.InverseTransformDirection(toAttacker);
-            clip = stats.Data.directionalHits[Mathf.Abs(local.z) >= Mathf.Abs(local.x) ? (local.z >= 0 ? 0 : 1) : (local.x < 0 ? 2 : 3)];
+            int side = Mathf.Abs(local.z) >= Mathf.Abs(local.x) ? (local.z >= 0 ? 0 : 1) : (local.x < 0 ? 2 : 3);
+            clip = stats.Data.directionalHits[side];
+            // Every other hit from the side plays its alternate, if it has one
+            AnimationClip[] alternates = stats.Data.alternateHits;
+            if (alternates != null && alternates.Length == 4 && alternates[side] != null)
+            {
+                if (alternateNext[side]) clip = alternates[side];
+                alternateNext[side] = !alternateNext[side];
+            }
         }
         if (clip == null) clip = ownHits[level];
         if (overrides[hitSlots[level]] != clip) overrides[hitSlots[level]] = clip;

@@ -238,11 +238,22 @@ public abstract class Ability
         AttackAnimationAction attack = new AttackAnimationAction(caster.gameObject, targetedTile, data, tiles);
         ActionManager.AddToBottom(attack);
 
+        //The blows come from the caster, or from the middle of an area for a target off it: the hits' recoil, sparks and blood
+        //follow (EntityStats.BlowOrigin)
+        Vector3 casterPosition = caster.transform.position, areaCenter = targetedTile.transform.position;
+        ActionManager.AddToBottom(() => {
+            foreach (EntityStats target in targets)
+                target.BlowOrigin = data.isAreaOfEffect && target.Tile != targetedTile ? areaCenter : casterPosition;
+        });
         //Each effect on every target before the next: all the targets are hit together, then pushed (ShockWave)
         foreach (CombatEffect effect in data.effects)
             foreach (EntityStats target in targets) effect.Apply(caster, target);
         //Once, on the caster, after the targets: a buff it gains doesn't weigh on this cast's hits
         foreach (CombatEffect effect in data.castEffects) effect.Apply(caster, caster);
+        ActionManager.AddToBottom(() => {
+            foreach (EntityStats target in targets)
+                if (target != null) target.BlowOrigin = null;
+        });
 
         ActionManager.AddToBottom(new AttackRecoveryAction(attack, data.duration, chained, chainedRecovery));
     }
