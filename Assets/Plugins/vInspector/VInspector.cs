@@ -1450,7 +1450,20 @@ namespace VInspector
 
 
                 var hasUITKimplementation = propertyDrawer.CreatePropertyGUI(curProperty.Copy()) != null;
-                var hasIMGUIimplementation = propertyDrawer.GetType().GetMethod("OnGUI", new[] { typeof(Rect), typeof(SerializedProperty), typeof(GUIContent) }).DeclaringType == propertyDrawer.GetType();
+
+
+                var declaringType = propertyDrawer.GetType()
+                                                  .GetMethod("OnGUI", new[] { typeof(Rect), typeof(SerializedProperty), typeof(GUIContent) })
+                                                 ?.DeclaringType;
+
+                var hasIMGUIimplementation = declaringType != null
+                                          && declaringType != typeof(PropertyDrawer)
+                                          && declaringType.IsAssignableFrom(propertyDrawer.GetType());
+
+
+                // var hasIMGUIimplementation = propertyDrawer.GetType().GetMethod("OnGUI", new[] { typeof(Rect), typeof(SerializedProperty), typeof(GUIContent) }).DeclaringType == propertyDrawer.GetType();
+
+
 
                 if (hasUITKimplementation && !hasIMGUIimplementation)
                     return uitkUsage_byType[targetType] = true;
@@ -1635,7 +1648,7 @@ namespace VInspector
 
 
 
-        const string version = "2.0.21";
+        const string version = "2.0.22";
 
 
     }

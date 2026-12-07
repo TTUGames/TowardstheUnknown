@@ -97,6 +97,9 @@ namespace VInspector
                 if (!typeof(MonoBehaviour).IsAssignableFrom(targetType)
                  && !typeof(ScriptableObject).IsAssignableFrom(targetType)) return;
 
+                if (targetType.GetConstructor(System.Type.EmptyTypes) == null) return;
+
+
                 targetWithDefaultValues = System.Activator.CreateInstance(targetType);
 
                 mi_removeLogEntries.Invoke(null, new object[] { 1 << 9 });
