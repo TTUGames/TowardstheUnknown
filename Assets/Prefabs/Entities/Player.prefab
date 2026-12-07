@@ -2462,6 +2462,7 @@ GameObject:
   - component: {fileID: 8753602212346360461}
   - component: {fileID: 4362622145279770046}
   - component: {fileID: 3790319496863891097}
+  - component: {fileID: 8948660202168347809}
   - component: {fileID: 184813151}
   - component: {fileID: 184813162}
   - component: {fileID: 3735773922332443115}
@@ -2812,6 +2813,19 @@ MonoBehaviour:
   castFlash: 1.5
   flashDuration: 0.5
   easing: 4
+--- !u!114 &8948660202168347809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5992313368568705462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8440551a38eb74af39988f41e0554f6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusAuras
+  armorAura: {fileID: 7167955987136756287, guid: ca379ea7c8b68436aa3a54adf0dfb552, type: 3}
 --- !u!114 &184813151
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2947,6 +2961,7 @@ MonoBehaviour:
   edition: 0
   objects: []
   behaviours:
+  - {fileID: 8948660202168347809}
   - {fileID: 6157040054668385094}
   - {fileID: 7155901026464773198}
   - {fileID: 3735773922332443115}
