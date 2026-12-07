@@ -38,6 +38,8 @@ public class SkinnedMeshToMesh : MonoBehaviour
     /// <summary>
     /// Whether the body is in motion: walking, or playing an attack
     /// </summary>
+    private static readonly int MeshProperty = Shader.PropertyToID("Mesh");
+
     private bool Active => (entityAnimator != null && entityAnimator.IsAttacking) || (move != null && move.IsMoving);
 
     private void Update()
@@ -47,6 +49,6 @@ public class SkinnedMeshToMesh : MonoBehaviour
         skinnedMesh.BakeMesh(baked);
         baked.GetVertices(vertices);
         points.SetVertices(vertices);
-        VFXGraph.SetMesh("Mesh", points);
+        VFXGraph.SetMesh(MeshProperty, points);
     }
 }

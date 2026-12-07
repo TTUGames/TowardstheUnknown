@@ -45,7 +45,7 @@ public class HudSounds : IDisposable
 
     private void OnArtifactRefused(Artifact artifact) => PlayRefused();
 
-    // The Wwise project has no refusal event yet: the field may be empty
+    // RefuseCombat in the rig; a field left empty stays silent
     private void PlayRefused()
     {
         if (sounds.refused.IsValid()) sounds.refused.Post(soundEmitter);

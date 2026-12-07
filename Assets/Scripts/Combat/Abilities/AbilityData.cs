@@ -31,7 +31,7 @@ public abstract class AbilityData : ScriptableObject
     [BoxGroup("Animation"), Tooltip("Shot at the strike: the effects apply at its arrival")] public ProjectileInfo projectile = new ProjectileInfo();
     [BoxGroup("Animation")] public List<VFXInfo> vfx = new List<VFXInfo>();
     [BoxGroup("Animation"), Tooltip("Posted on the caster when the attack starts")] public AK.Wwise.Event sound = new AK.Wwise.Event();
-    [BoxGroup("Animation"), MinValue(0), SuffixLabel("s"), Tooltip("Real seconds from the start of the attack to the sound, in an edition with attackSoundDelay (not the Classic, whose sounds carry their own delay)")] public float soundDelay;
+    [BoxGroup("Animation"), MinValue(0), SuffixLabel("s"), Tooltip("Seconds of game time from the start of the attack to the sound (a hit stop holds it with the impact), in an edition with attackSoundDelay (not the Classic, whose sounds carry their own delay)")] public float soundDelay;
 
     /// <summary>
     /// The timing of an attack starting now, for the clip the edition plays: linear when the edition plays none. Without a clip
@@ -54,7 +54,7 @@ public abstract class AbilityData : ScriptableObject
     public float ImpactPosition(AttackClock clock) => clock != AttackClock.Linear && timing.impact > 0 ? timing.impact : Mathf.Min(impactDelay, duration);
 
     /// <summary>
-    /// Real seconds from the start of the attack to its sound, in the edition shown
+    /// Seconds of game time from the start of the attack to its sound, in the edition shown
     /// </summary>
     public float SoundDelay => Edition.Profile.attackSoundDelay ? soundDelay : 0;
 
