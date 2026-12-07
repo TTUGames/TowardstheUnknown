@@ -32,11 +32,18 @@ public class SceneTransition : MonoBehaviour
     /// </summary>
     public static bool IsPlaying => playing > 0;
 
+    /// <summary>
+    /// The wipe of a scene load starts covering the screen, with the real seconds it takes: the scene left fades its sounds out
+    /// over it (<see cref="FadeOnSceneLeave"/>). Not raised by a cut
+    /// </summary>
+    public static event Action<float> SceneLeaving;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         playing = 0;
         covering = null;
+        SceneLeaving = null;
     }
 
     /// <summary>
@@ -60,6 +67,7 @@ public class SceneTransition : MonoBehaviour
         SceneTransition transition = Create();
         // The original release cut to the loaded scene
         transition.wipe.Instant = !Edition.Profile.sceneWipe;
+        transition.wipe.Covering += () => SceneLeaving?.Invoke(transition.wipe.Duration);
         transition.Run(LoadScene(sceneIndex), onDone);
     }
 
@@ -88,12 +96,13 @@ public class SceneTransition : MonoBehaviour
         transition.wipe.AddToClassList("slanted-wipe");
         transition.wipe.AddToClassList("stretch");
         document.rootVisualElement.Add(transition.wipe);
-        // A cut (EditionProfile.sceneWipe off) is silent
+        // A cut (EditionProfile.sceneWipe off) is silent, and so is the wipe of an edition without the extra interface sounds
+        // (the Classic), read as each step plays: a switch to the Anniversary covers silently and reveals with its sound
         UISounds sounds = GameAssets.Instance.uiSounds;
         if (sounds != null)
         {
-            transition.wipe.Covering += () => sounds.wipeCover.Post(go);
-            transition.wipe.Revealing += () => sounds.wipeReveal.Post(go);
+            transition.wipe.Covering += () => { if (Edition.Profile.extraUISounds) sounds.wipeCover.Post(go); };
+            transition.wipe.Revealing += () => { if (Edition.Profile.extraUISounds) sounds.wipeReveal.Post(go); };
         }
         return transition;
     }

@@ -82,7 +82,8 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `ExplorationStarted` | `TurnSystem`, for a room without combat or after one | `Room` (opens its exits), `Hud`, `PlayerGlow`, `RunPresence` |
 | `EntityDied(entity)` | `EntityStats.Die` | `RunStats`, `DiscoveryTracker` (the enemies defeated), `CombatPopups`, `ImpactFeedback`, `DeathFeedback`, `EntityInfoPanel`, `ThreatTiles`, `Wind` (a wave from the body) |
 | `DamageTaken(entity, damage, healthLost)` | `EntityStats.TakeDamage` (damage before armor; health lost 0 if the armor took it all) | `CombatPopups`, `ImpactFeedback`, `ArmorBreakFeedback`, `LowHealthPanel`, `PlayerHurtAudio`, `EntityInfoPanel` |
-| `Healed`, `ArmorGained`, `StatusApplied` | `EntityStats.Heal`, `GainArmor`, `AddStatusEffect` | `CombatPopups`, `RecoveryFeedback` (heals, armor), `StatusEffectsPanel` (statuses) |
+| `Healed`, `ArmorGained`, `StatusApplied` | `EntityStats.Heal`, `GainArmor`, `AddStatusEffect` | `CombatPopups`, `RecoveryFeedback` (heals, armor), `StatusEffectsPanel` and `HudSounds` (statuses) |
+| `StatusExpired(entity, status)` | `EntityStats.CountDownStatuses`, when a status's turns run out (not when an opposite status cancels it, nor at the combat's end, which clears them all) | `HudSounds` (`Status_Expire`, see [audio](audio.md#posting-events)) |
 | `ArmorFaded(entity, armor)` | `EntityStats.OnTurnLaunch`, when the armor left at the start of the entity's turn fades, with how much | `CombatPopups` ("Armure dissipée") |
 | `BossIntroStarted(boss, seconds)` | `DraregAI`, as its entrance starts, with how long it lasts | `TurnCameraFocus` (turns to the boss), `BannerPanel` (its name) |
 | `BossPhaseChanged(phase)` | `DraregPhaseTransitionAction` | `MusicDirector`, `ImpactFeedback` (shake), `RunPresence`, `PlayerAttack` (refunds the queued casts) |

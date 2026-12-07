@@ -91,7 +91,7 @@ Each `EntityStats` references an `EntityData` asset (`Assets/Data/Entities`):
 | `score` | Added to the run's score when it dies |
 | `killFamily` | Counted as this entity on the character sheet (a Great Kameiko counts as a Kameiko), itself if empty |
 | `footstep` | Wwise event of its steps |
-| `hurtSound`, `deathSound` | Wwise events of its cries, posted by `EntityFeedback` (`entityVoices`, off in the Classic): `<Creature>_Hurt` and `_Death`, synthesized placeholders shared by a creature and its Great (see [audio](../tech/audio.md#placeholders)); the player and the training dummy have none |
+| `hurtSound`, `deathSound` | Wwise events of its cries, posted by `EntityFeedback` (`entityVoices`, off in the Classic): `<Creature>_Hurt` and `_Death`, synthesized placeholders (see [audio](../tech/audio.md#placeholders)); the Great ones have their own events, their small form's files lowered and darkened, and the player has `Player_Hurt` and `Player_Death`; only the training dummy has none |
 | `classicInfoOffset` | The original's height of the enemy info above the entity's feet, in screen heights (its `InfoEntity.downOffsetPercentage`: 0.2 Kameiko and GreatKameiko, 0.21 Nanuko and GreatNanuko, 0.25 Drareg, 0.28 Golem); read by `EntityInfoPanel` in the Classic [edition](editions.md) (`entityInfoOriginalAbove`) |
 
 ## Player

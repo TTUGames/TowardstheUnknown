@@ -191,6 +191,8 @@ public class EditionProfile : ScriptableObject
     public bool calmMusicOnDefeat = true;
     [BoxGroup("Audio"), Tooltip("A stinger marks a won combat and a jingle the run's end, victory or defeat, before the calm music (MusicDirector); the original had none")]
     public bool musicStingers = true;
+    [BoxGroup("Audio"), Tooltip("The pause muffles the music and the ambience (TimeAudio, the Pause game parameter); the original's played on whole behind it")]
+    public bool pauseMuffle = true;
     [BoxGroup("HUD"), Tooltip("Tooltips on the stats, the status effects and the timeline with the armor, movement and statuses; the skills' with their range and cooldown")]
     public bool detailedTooltips = true;
     [BoxGroup("HUD"), Tooltip("The skills' tooltip shows the damage the player deals now, its attack's statuses counted, in the buff or debuff color when it differs; otherwise the artifact's base damage, as the original's")]

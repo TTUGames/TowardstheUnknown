@@ -24,6 +24,7 @@ public class UISounds : ScriptableObject
 
     [BoxGroup("HUD"), Tooltip("A status effect applied to any entity, by its StatusEffectData.isBuff (EditionProfile.extraUISounds)")] public AK.Wwise.Event statusBuff = new AK.Wwise.Event();
     [BoxGroup("HUD")] public AK.Wwise.Event statusDebuff = new AK.Wwise.Event();
+    [BoxGroup("HUD"), Tooltip("A status effect wearing off any entity, its turns counted down (EditionProfile.extraUISounds)")] public AK.Wwise.Event statusExpired = new AK.Wwise.Event();
     [BoxGroup("HUD"), Tooltip("The player's click on a tile it moves to (EditionProfile.extraUISounds)")] public AK.Wwise.Event moveConfirm = new AK.Wwise.Event();
     [BoxGroup("HUD"), Tooltip("The player's energy runs out in its combat turn, as the end turn button starts to beat (EditionProfile.endTurnBeat, extraUISounds)")] public AK.Wwise.Event energySpent = new AK.Wwise.Event();
 
@@ -42,6 +43,8 @@ public class UISounds : ScriptableObject
     [BoxGroup("Inventory")] public AK.Wwise.Event inventoryClose = new AK.Wwise.Event();
     [BoxGroup("Inventory")] public AK.Wwise.Event artifactPick = new AK.Wwise.Event();
     [BoxGroup("Inventory")] public AK.Wwise.Event artifactDrop = new AK.Wwise.Event();
+    [BoxGroup("Inventory"), Tooltip("A chest's piece coming in (EditionProfile.chestReveal), with revealRarity set to its rarity")] public AK.Wwise.Event pieceReveal = new AK.Wwise.Event();
+    [BoxGroup("Inventory"), Tooltip("The Rarity game parameter, 0 (common) to 3 (legendary), set on the inventory before pieceReveal")] public AK.Wwise.RTPC revealRarity = new AK.Wwise.RTPC();
     [BoxGroup("Inventory")] public AK.Wwise.Event artifactClick = new AK.Wwise.Event();
     [BoxGroup("Inventory")] public AK.Wwise.Event artifactRotate = new AK.Wwise.Event();
     [BoxGroup("Inventory"), Tooltip("A piece dropped where it doesn't fit, shaking back home (EditionProfile.refusalFeedback)")] public AK.Wwise.Event artifactRefused = new AK.Wwise.Event();

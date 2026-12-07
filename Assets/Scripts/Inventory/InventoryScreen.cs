@@ -209,8 +209,16 @@ public class InventoryScreen : MonoBehaviour
         if (!IsOpen) Toggle();
         ShowChest(true);
         Chest.Show(TetrisInventoryData.FromArtifacts(artifacts));
-        if (Edition.Profile.chestReveal) Chest.Reveal(RevealDelay, RevealInterval, _ => sounds.artifactDrop.Post(gameObject));
+        if (Edition.Profile.chestReveal) Chest.Reveal(RevealDelay, RevealInterval, PlayReveal);
         chestHint.TryShow("Chest", "HintChest", HintCard.Key(GameInput.Controls.Inventory.Rotate));
+    }
+
+    // A chest's piece shows: its sound rises with its rarity (the Rarity game parameter, set on this object), a shimmer over
+    // the epic and legendary ones
+    private void PlayReveal(Artifact artifact)
+    {
+        sounds.revealRarity.SetValue(gameObject, (int)artifact.Data.rarity);
+        sounds.pieceReveal.Post(gameObject);
     }
 
     // A piece put in the player's grid: the chest's hint has done its job

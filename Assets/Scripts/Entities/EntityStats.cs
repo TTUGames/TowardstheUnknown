@@ -91,7 +91,9 @@ public abstract class EntityStats : MonoBehaviour
         {
             if (status.SelfApplied != selfApplied) continue;
             any = true;
-            if (--status.Duration <= 0) statusEffects.Remove(status.Data);
+            if (--status.Duration > 0) continue;
+            statusEffects.Remove(status.Data);
+            GameEvents.ExpireStatus(this, status.Data);
         }
         return any;
     }

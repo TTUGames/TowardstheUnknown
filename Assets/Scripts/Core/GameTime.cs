@@ -14,12 +14,16 @@ public static class GameTime
     private static float hitStopEnd;
     private static float slowMotionEnd;
     private static float slowMotionScale = 1;
+    // The scale last told by SlowMotionChanged
+    private static float toldScale = 1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         paused = false;
         PausedChanged = null;
+        SlowMotionChanged = null;
+        toldScale = 1;
         Clear();
     }
 
@@ -27,6 +31,12 @@ public static class GameTime
     /// Fired when the pause starts or ends, for what the time scale doesn't stop (the looping sounds)
     /// </summary>
     public static event System.Action<bool> PausedChanged;
+
+    /// <summary>
+    /// Fired when a slow motion starts or ends, with its time scale (1 once over), for the sounds, which the time scale doesn't
+    /// slow (<see cref="TimeAudio"/>); the hit stops, an instant, and the pause leave it alone
+    /// </summary>
+    public static event System.Action<float> SlowMotionChanged;
 
     /// <summary>
     /// Stops the time behind the pause menu
@@ -87,5 +97,11 @@ public static class GameTime
         if (paused) Time.timeScale = 0;
         else if (now < hitStopEnd) Time.timeScale = HitStopScale;
         else Time.timeScale = now < slowMotionEnd ? slowMotionScale : 1;
+        float slowMotion = now < slowMotionEnd ? slowMotionScale : 1;
+        if (slowMotion != toldScale)
+        {
+            toldScale = slowMotion;
+            SlowMotionChanged?.Invoke(slowMotion);
+        }
     }
 }

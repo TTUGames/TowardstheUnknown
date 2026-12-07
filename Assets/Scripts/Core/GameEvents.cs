@@ -101,6 +101,12 @@ public static class GameEvents
     public static event System.Action<EntityStats, StatusEffectData> StatusApplied;
 
     /// <summary>
+    /// Fired when a status effect wears off an entity, its turns counted down (not when an opposite status cancels it, nor
+    /// at the combat's end, which clears them all)
+    /// </summary>
+    public static event System.Action<EntityStats, StatusEffectData> StatusExpired;
+
+    /// <summary>
     /// Fired when a boss enters a new phase, with the number of this phase (the first one being 1)
     /// </summary>
     public static event System.Action<int> BossPhaseChanged;
@@ -164,6 +170,7 @@ public static class GameEvents
     public static void FadeArmor(EntityStats entity, int armor) => ArmorFaded?.Invoke(entity, armor);
 
     public static void ApplyStatus(EntityStats entity, StatusEffectData status) => StatusApplied?.Invoke(entity, status);
+    public static void ExpireStatus(EntityStats entity, StatusEffectData status) => StatusExpired?.Invoke(entity, status);
 
     public static void ChangeBossPhase(int phase) => BossPhaseChanged?.Invoke(phase);
 

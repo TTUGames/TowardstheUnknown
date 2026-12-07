@@ -1099,6 +1099,72 @@
 										</Action>
 									</ChildrenList>
 								</Event>
+								<Event Name="GreatKameiko_Hurt" ID="{27987883-D1EE-484A-8E0F-C6B2E4D2906A}">
+									<ChildrenList>
+										<Action Name="" ID="{29C8CDAB-8FC2-418B-BC6D-5215B0CA4D7F}" ShortID="484775967">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="GreatKameiko_Hurt" ID="{1F625B41-E2C1-4254-8030-708CED347639}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="GreatKameiko_Death" ID="{65242366-854C-4786-96A1-EC71C8380821}">
+									<ChildrenList>
+										<Action Name="" ID="{60879E25-2987-4B10-9FD1-1160E529B480}" ShortID="677536651">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="GreatKameiko_Death" ID="{F5C18A64-44A8-4F91-BF8A-1AE9533FB72F}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="GreatNanuko_Hurt" ID="{629151EC-CB54-40DD-BA60-8E937E1162C1}">
+									<ChildrenList>
+										<Action Name="" ID="{90F15812-FFCA-42BF-B0DA-3EABD3F22CE5}" ShortID="148760617">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="GreatNanuko_Hurt" ID="{13848D8C-910A-4600-A4B2-02C019817001}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="GreatNanuko_Death" ID="{489B7189-82F9-4DA5-82DC-C9A8A2E5D58F}">
+									<ChildrenList>
+										<Action Name="" ID="{4B58A451-41AF-42B9-9F97-BF0197F3638E}" ShortID="898680339">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="GreatNanuko_Death" ID="{98EF1D53-9BF5-46C2-9A9E-144D2AA4009C}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="Player_Hurt" ID="{8BF46D26-BFEA-40DD-8422-9A825EB1F282}">
+									<ChildrenList>
+										<Action Name="" ID="{624503AE-F0AA-4C6D-B783-90F34291A554}" ShortID="754378108">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Player_Hurt" ID="{761486DD-29A5-4435-9474-B039DFB8E746}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="Player_Death" ID="{A026A033-0CDD-4D4C-BEB0-7B9A3FC79903}">
+									<ChildrenList>
+										<Action Name="" ID="{0046C2C5-87B8-4FBE-89F8-ACC493C42E29}" ShortID="167546354">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Player_Death" ID="{C7EE74E7-ED4B-4F0B-A8CC-A56B065581A2}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
 							</ChildrenList>
 						</Folder>
 					</ChildrenList>
@@ -1179,6 +1245,24 @@
 											<ReferenceList>
 												<Reference Name="Target">
 													<ObjectRef Name="RefuseArtifact" ID="{DD322059-2480-4A57-96D5-5300C54CEA73}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="Chest_Reveal" ID="{F5F40014-4F8F-4144-832F-B6AEC2FFC230}">
+									<ChildrenList>
+										<Action Name="" ID="{DE55F9CB-9FD0-4926-9E31-B7C3A2DDF0B3}" ShortID="496662887">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Chest_Reveal" ID="{9A19DA9C-2B58-427F-945E-8AD36AC195DD}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+										<Action Name="Shimmer" ID="{A3B6C532-0A5C-4C54-B711-81A36A7A6007}" ShortID="1038528729">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Chest_Reveal_Shimmer" ID="{DFCCAE3D-8E31-4B33-A3FB-71C51265DE78}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
 												</Reference>
 											</ReferenceList>
 										</Action>
@@ -1401,6 +1485,17 @@
 											<ReferenceList>
 												<Reference Name="Target">
 													<ObjectRef Name="EnergySpent" ID="{69E7ABBF-0FBA-457A-BF64-A347F62D2835}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="Status_Expire" ID="{D66A7896-1C26-4085-8170-9E5D7E985A22}">
+									<ChildrenList>
+										<Action Name="" ID="{EE1BED5A-CB29-45F4-9DA9-40C411B23386}" ShortID="432434272">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Status_Expire" ID="{A4BA5509-31F5-4B25-AAB4-4C56135E2D3C}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
 												</Reference>
 											</ReferenceList>
 										</Action>

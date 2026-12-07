@@ -40,7 +40,7 @@ Subscribe to an action's `performed` / `canceled` in `OnEnable` and unsubscribe 
 
 ## Time
 
-`GameTime` owns `Time.timeScale`: set `GameTime.Paused`, `HitStop(seconds)`, or `SlowMotion(scale, seconds)`, never `Time.timeScale` directly. What the time scale doesn't stop (a looping Wwise sound) listens to `GameTime.PausedChanged`. The feedback that must play through a hit stop (camera shake, hit flash) runs in unscaled time.
+`GameTime` owns `Time.timeScale`: set `GameTime.Paused`, `HitStop(seconds)`, or `SlowMotion(scale, seconds)`, never `Time.timeScale` directly. What the time scale doesn't stop or slow (Wwise, which plays in real time) listens to `GameTime.PausedChanged` and `GameTime.SlowMotionChanged` (the slow motion's scale as it starts, 1 as it ends; the hit stops don't raise it), as `TimeAudio` does for the mix ([audio](audio.md#time)). The feedback that must play through a hit stop (camera shake, hit flash) runs in unscaled time.
 
 ## Randomness
 

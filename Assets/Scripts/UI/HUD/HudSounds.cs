@@ -5,7 +5,7 @@ using UnityEngine;
 /// The HUD's sounds that follow the game rather than a button: the refusal when the player selects an artifact it can't cast
 /// or clicks the board out of reach or range, and, in an edition with <see cref="EditionProfile.extraUISounds"/> (the
 /// original's were silent), a soft tick when a click starts a move (<see cref="PlayerMove.MoveConfirmed"/>), a status
-/// effect applied to any entity and the room changes' wipe
+/// effect applied to any entity or wearing off and the room changes' wipe
 /// </summary>
 public class HudSounds : IDisposable
 {
@@ -28,6 +28,7 @@ public class HudSounds : IDisposable
         attack.ArtifactRefused += OnArtifactRefused;
         move.MoveConfirmed += OnMoveConfirmed;
         GameEvents.StatusApplied += OnStatusApplied;
+        GameEvents.StatusExpired += OnStatusExpired;
         wipe.Covering += OnWipeCovering;
         wipe.Revealing += OnWipeRevealing;
     }
@@ -35,6 +36,7 @@ public class HudSounds : IDisposable
     public void Dispose()
     {
         GameEvents.StatusApplied -= OnStatusApplied;
+        GameEvents.StatusExpired -= OnStatusExpired;
         wipe.Covering -= OnWipeCovering;
         wipe.Revealing -= OnWipeRevealing;
         // The player can be destroyed first when the scene unloads, taking its events with it
@@ -54,6 +56,9 @@ public class HudSounds : IDisposable
     private void OnMoveConfirmed() => PlayExtra(sounds.moveConfirm);
 
     private void OnStatusApplied(EntityStats entity, StatusEffectData status) => PlayExtra(status.isBuff ? sounds.statusBuff : sounds.statusDebuff);
+
+    // Several statuses wearing off together play one sound: the event's limit in Wwise
+    private void OnStatusExpired(EntityStats entity, StatusEffectData status) => PlayExtra(sounds.statusExpired);
 
     private void OnWipeCovering() => PlayExtra(sounds.wipeCover);
 

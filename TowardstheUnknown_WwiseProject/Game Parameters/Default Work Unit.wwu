@@ -49,6 +49,34 @@
 						<Property Name="SlewRateUp" Type="Real64" Value="60"/>
 					</PropertyList>
 				</GameParameter>
+				<GameParameter Name="Pause" ID="{EE394B95-4BF6-42E8-A54F-FDFBCCD02C0E}">
+					<PropertyList>
+						<Property Name="InitialValue" Type="Real64" Value="0"/>
+						<Property Name="RTPCRamping" Type="int16" Value="1"/>
+						<Property Name="SlewRateDown" Type="Real64" Value="400"/>
+						<Property Name="SlewRateUp" Type="Real64" Value="400"/>
+					</PropertyList>
+				</GameParameter>
+				<GameParameter Name="TimeScale" ID="{8F7CB93A-1082-4B6A-AB18-50B99D7BA17D}">
+					<PropertyList>
+						<Property Name="InitialValue" Type="Real64" Value="100"/>
+						<Property Name="RTPCRamping" Type="int16" Value="1"/>
+						<Property Name="SlewRateDown" Type="Real64" Value="600"/>
+						<Property Name="SlewRateUp" Type="Real64" Value="600"/>
+					</PropertyList>
+				</GameParameter>
+				<GameParameter Name="Rarity" ID="{C860857B-4EDF-4578-BD66-82A897532A94}">
+					<PropertyList>
+						<Property Name="InitialValue" Type="Real64" Value="0"/>
+						<Property Name="Max" Type="Real64" Value="3"/>
+					</PropertyList>
+				</GameParameter>
+				<GameParameter Name="Place" ID="{2E51C71F-10C5-4DDC-86C1-7E09B43D1520}">
+					<PropertyList>
+						<Property Name="InitialValue" Type="Real64" Value="0"/>
+						<Property Name="Max" Type="Real64" Value="2"/>
+					</PropertyList>
+				</GameParameter>
 			</ChildrenList>
 		</WorkUnit>
 	</GameParameters>

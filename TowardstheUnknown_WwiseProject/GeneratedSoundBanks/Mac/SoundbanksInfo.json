@@ -14,16 +14,83 @@
   "DialogueEvents": [],
   "SoundBanks": [
    {
+    "Id": "323187407",
+    "Type": "Bus",
+    "GUID": "{C95EA0B7-197C-409F-90DF-816FB52144EA}",
+    "Language": "SFX",
+    "Hash": "{DBA4837B-CCB1-045F-43B1-7E7A56475A98}",
+    "ObjectPath": "Reverb_Cave",
+    "ShortName": "Reverb_Cave",
+    "Path": "Bus/Reverb_Cave.bnk",
+    "Plugins": {
+     "Custom": [
+      {
+       "Id": "3377541",
+       "Name": "Reverb_Cave",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cave\\[Effect Slot [0]: (RoomVerb)]\\Reverb_Cave",
+       "GUID": "{B149A065-34F3-4611-B07A-E15E88B26B49}",
+       "LibName": "Wwise RoomVerb",
+       "LibId": "7733251"
+      }
+     ]
+    },
+    "AuxBusses": [
+     {
+      "Id": "323187407",
+      "Name": "Reverb_Cave",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cave",
+      "GUID": "{C95EA0B7-197C-409F-90DF-816FB52144EA}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "3377541"
+        }
+       ]
+      }
+     }
+    ],
+    "GameParameters": [
+     {
+      "Id": "64340058",
+      "Name": "Place",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Place",
+      "GUID": "{2E51C71F-10C5-4DDC-86C1-7E09B43D1520}"
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Edition",
+      "GUID": "{72EC36E9-2D67-4588-ABE0-4DD723DD9427}"
+     }
+    ]
+   },
+   {
     "Id": "1355168291",
     "Type": "User",
     "GUID": "{701ECBBD-9C7B-4030-8CDB-749EE5D1C7B9}",
     "Language": "SFX",
-    "Hash": "{5F8A7B24-C553-C83B-3010-78152583ECA9}",
+    "Hash": "{17B8FA71-BB7C-9022-5295-F977F4454F6D}",
     "ObjectPath": "Init",
     "ShortName": "Init",
     "Path": "Init.bnk",
     "Plugins": {
      "Custom": [
+      {
+       "Id": "3377541",
+       "Name": "Reverb_Cave",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cave\\[Effect Slot [0]: (RoomVerb)]\\Reverb_Cave",
+       "GUID": "{B149A065-34F3-4611-B07A-E15E88B26B49}",
+       "LibName": "Wwise RoomVerb",
+       "LibId": "7733251"
+      },
+      {
+       "Id": "109914389",
+       "Name": "Reverb_Cliff",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cliff\\[Effect Slot [0]: (RoomVerb)]\\Reverb_Cliff",
+       "GUID": "{E0662733-439B-45CE-B7CE-1242FB1A18D7}",
+       "LibName": "Wwise RoomVerb",
+       "LibId": "7733251"
+      },
       {
        "Id": "192478494",
        "Name": "ImpactMeter",
@@ -31,6 +98,22 @@
        "GUID": "{E81312AC-BAAF-4F84-B685-D5A7DEAA9C0A}",
        "LibName": "Wwise Meter",
        "LibId": "8454147"
+      },
+      {
+       "Id": "397883563",
+       "Name": "Reverb_Dream",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Dream\\[Effect Slot [0]: (RoomVerb)]\\Reverb_Dream",
+       "GUID": "{1775BE68-2A10-4D7E-8E70-71FA104BFE42}",
+       "LibName": "Wwise RoomVerb",
+       "LibId": "7733251"
+      },
+      {
+       "Id": "878022359",
+       "Name": "MasterLimiter",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\[Effect Slot [0]: (Peak Limiter)]\\MasterLimiter",
+       "GUID": "{E759388F-514A-4EB7-960E-BF67BDD35352}",
+       "LibName": "Wwise Peak Limiter",
+       "LibId": "7208963"
       }
      ],
      "AudioDevices": [
@@ -63,7 +146,27 @@
       "Id": "393239870",
       "Name": "SFX",
       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\SFX",
-      "GUID": "{BDB2E849-CAC8-4168-B316-E4E7DDEB3D9B}"
+      "GUID": "{BDB2E849-CAC8-4168-B316-E4E7DDEB3D9B}",
+      "AuxBusRefs": [
+       {
+        "Id": "323187407",
+        "Name": "Reverb_Cave",
+        "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cave",
+        "GUID": "{C95EA0B7-197C-409F-90DF-816FB52144EA}"
+       },
+       {
+        "Id": "1959264953",
+        "Name": "Reverb_Dream",
+        "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Dream",
+        "GUID": "{8BBEE7EE-A727-4751-AEA4-77C1235427C1}"
+       },
+       {
+        "Id": "3342813066",
+        "Name": "Reverb_Cliff",
+        "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cliff",
+        "GUID": "{33C8F65C-311A-41B2-8B24-6287F0FA308D}"
+       }
+      ]
      },
      {
       "Id": "1316910230",
@@ -88,7 +191,14 @@
       "Id": "3803692087",
       "Name": "Master Audio Bus",
       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus",
-      "GUID": "{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}"
+      "GUID": "{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "878022359"
+        }
+       ]
+      }
      },
      {
       "Id": "3991942870",
@@ -97,7 +207,54 @@
       "GUID": "{DA8837C4-2355-4EAC-AC3B-3FAA7A41B35C}"
      }
     ],
+    "AuxBusses": [
+     {
+      "Id": "323187407",
+      "Name": "Reverb_Cave",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cave",
+      "GUID": "{C95EA0B7-197C-409F-90DF-816FB52144EA}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "3377541"
+        }
+       ]
+      }
+     },
+     {
+      "Id": "1959264953",
+      "Name": "Reverb_Dream",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Dream",
+      "GUID": "{8BBEE7EE-A727-4751-AEA4-77C1235427C1}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "397883563"
+        }
+       ]
+      }
+     },
+     {
+      "Id": "3342813066",
+      "Name": "Reverb_Cliff",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cliff",
+      "GUID": "{33C8F65C-311A-41B2-8B24-6287F0FA308D}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "109914389"
+        }
+       ]
+      }
+     }
+    ],
     "GameParameters": [
+     {
+      "Id": "64340058",
+      "Name": "Place",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Place",
+      "GUID": "{2E51C71F-10C5-4DDC-86C1-7E09B43D1520}"
+     },
      {
       "Id": "988953028",
       "Name": "SFXVolume",
@@ -129,6 +286,12 @@
       "GUID": "{727859A6-F0D7-4ED2-B799-E19A6DCFEBA0}"
      },
      {
+      "Id": "2242231396",
+      "Name": "Rarity",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Rarity",
+      "GUID": "{C860857B-4EDF-4578-BD66-82A897532A94}"
+     },
+     {
       "Id": "2346531308",
       "Name": "MusicVolume",
       "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\MusicVolume",
@@ -147,6 +310,12 @@
       "GUID": "{72EC36E9-2D67-4588-ABE0-4DD723DD9427}"
      },
      {
+      "Id": "3092587493",
+      "Name": "Pause",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Pause",
+      "GUID": "{EE394B95-4BF6-42E8-A54F-FDFBCCD02C0E}"
+     },
+     {
       "Id": "3415057477",
       "Name": "UIVolume",
       "ObjectPath": "\\Game Parameters\\Default Work Unit\\Volume\\UIVolume",
@@ -157,6 +326,12 @@
       "Name": "PlayerHurt",
       "ObjectPath": "\\Game Parameters\\Default Work Unit\\PlayerHurt",
       "GUID": "{9013E413-E056-4E66-B897-00B699FC5B8F}"
+     },
+     {
+      "Id": "4070528516",
+      "Name": "TimeScale",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\TimeScale",
+      "GUID": "{8F7CB93A-1082-4B6A-AB18-50B99D7BA17D}"
      }
     ],
     "StateGroups": [
@@ -267,11 +442,62 @@
     ]
    },
    {
+    "Id": "1959264953",
+    "Type": "Bus",
+    "GUID": "{8BBEE7EE-A727-4751-AEA4-77C1235427C1}",
+    "Language": "SFX",
+    "Hash": "{9797802C-FAEE-CC61-BA22-98DA23F86B1B}",
+    "ObjectPath": "Reverb_Dream",
+    "ShortName": "Reverb_Dream",
+    "Path": "Bus/Reverb_Dream.bnk",
+    "Plugins": {
+     "Custom": [
+      {
+       "Id": "397883563",
+       "Name": "Reverb_Dream",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Dream\\[Effect Slot [0]: (RoomVerb)]\\Reverb_Dream",
+       "GUID": "{1775BE68-2A10-4D7E-8E70-71FA104BFE42}",
+       "LibName": "Wwise RoomVerb",
+       "LibId": "7733251"
+      }
+     ]
+    },
+    "AuxBusses": [
+     {
+      "Id": "1959264953",
+      "Name": "Reverb_Dream",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Dream",
+      "GUID": "{8BBEE7EE-A727-4751-AEA4-77C1235427C1}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "397883563"
+        }
+       ]
+      }
+     }
+    ],
+    "GameParameters": [
+     {
+      "Id": "64340058",
+      "Name": "Place",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Place",
+      "GUID": "{2E51C71F-10C5-4DDC-86C1-7E09B43D1520}"
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Edition",
+      "GUID": "{72EC36E9-2D67-4588-ABE0-4DD723DD9427}"
+     }
+    ]
+   },
+   {
     "Id": "3161908922",
     "Type": "User",
     "GUID": "{2A345B81-8059-498A-9726-ED0891518A61}",
     "Language": "SFX",
-    "Hash": "{6EA6DEBC-236D-0A1A-CA1F-E7FF8F8800AA}",
+    "Hash": "{10CF9EE6-096A-880F-1997-A85E745E670C}",
     "ObjectPath": "\\SoundBanks\\Default Work Unit\\Main",
     "ShortName": "Main",
     "Path": "Main.bnk",
@@ -331,6 +557,14 @@
       "Location": "Memory",
       "ShortName": "Player\\Footstep_5.wav",
       "CachePath": "D9/{D94E9765-5D1B-1CDD-08D4-B491074963A8}.wem"
+     },
+     {
+      "Id": "41717657",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Player_Death.wav",
+      "CachePath": "82/{82B789B0-5F6E-F03C-BE0E-B8B07D450A64}.wem"
      },
      {
       "Id": "55200791",
@@ -527,6 +761,14 @@
       "Location": "Memory",
       "ShortName": "UI\\Button_Click.wav",
       "CachePath": "8D/{8DA96211-DB12-0155-4AD8-6F95E1E8EC54}.wem"
+     },
+     {
+      "Id": "194746775",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Player_Hurt_2.wav",
+      "CachePath": "CC/{CC479361-F6BF-FBCA-EDD0-8F469B8EB54A}.wem"
      },
      {
       "Id": "195744953",
@@ -1354,6 +1596,14 @@
       "CachePath": "23/{231AA2B5-2E9D-CB3E-9DEB-BB134DC94D96}.wem"
      },
      {
+      "Id": "822900675",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "UI\\HUD\\Status_Expire.wav",
+      "CachePath": "0B/{0B79F37B-BE4D-C7C7-4F7D-F9833095F1C8}.wem"
+     },
+     {
       "Id": "832474605",
       "Language": "SFX",
       "Streaming": "false",
@@ -1514,6 +1764,14 @@
       "Location": "Memory",
       "ShortName": "Enemies\\Nanuko\\Nanuko_Hurt_1.wav",
       "CachePath": "E2/{E242A155-0062-F33D-477C-D0DEF8FE6F7F}.wem"
+     },
+     {
+      "Id": "1006384302",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "Player\\Player_Hurt_1.wav",
+      "CachePath": "42/{42A93433-7CE5-2FE7-EDC0-48E4071F2095}.wem"
      },
      {
       "Id": "1024546234",
@@ -1806,6 +2064,23 @@
       "MediaRefs": [
        {
         "Id": "575232071"
+       }
+      ]
+     },
+     {
+      "Id": "2684840060",
+      "Name": "Chest_Reveal",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\Inventory\\Chest_Reveal",
+      "GUID": "{F5F40014-4F8F-4144-832F-B6AEC2FFC230}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.41380036",
+      "DurationMax": "0.41380036",
+      "MediaRefs": [
+       {
+        "Id": "424138116"
+       },
+       {
+        "Id": "535172823"
        }
       ]
      },
@@ -2486,6 +2761,20 @@
       ]
      },
      {
+      "Id": "4119780386",
+      "Name": "GreatKameiko_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\GreatKameiko_Death",
+      "GUID": "{65242366-854C-4786-96A1-EC71C8380821}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.7352917",
+      "DurationMax": "1.7352917",
+      "MediaRefs": [
+       {
+        "Id": "492235978"
+       }
+      ]
+     },
+     {
       "Id": "836822606",
       "Name": "GreatKameiko_Footstep",
       "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Footsteps\\GreatKameiko_Footstep",
@@ -2508,6 +2797,23 @@
        },
        {
         "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "522449239",
+      "Name": "GreatKameiko_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\GreatKameiko_Hurt",
+      "GUID": "{27987883-D1EE-484A-8E0F-C6B2E4D2906A}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.29366475",
+      "DurationMax": "0.37375516",
+      "MediaRefs": [
+       {
+        "Id": "423992112"
+       },
+       {
+        "Id": "610013277"
        }
       ]
      },
@@ -2573,6 +2879,20 @@
       ]
      },
      {
+      "Id": "3854971901",
+      "Name": "GreatNanuko_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\GreatNanuko_Death",
+      "GUID": "{489B7189-82F9-4DA5-82DC-C9A8A2E5D58F}",
+      "DurationType": "OneShot",
+      "DurationMin": "3.1498027",
+      "DurationMax": "3.1498027",
+      "MediaRefs": [
+       {
+        "Id": "30077384"
+       }
+      ]
+     },
+     {
       "Id": "3084149412",
       "Name": "GreatNanuko_DefensiveFluid",
       "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Enemies\\GreatNanuko\\GreatNanuko_DefensiveFluid",
@@ -2624,6 +2944,23 @@
        },
        {
         "Id": "965215843"
+       }
+      ]
+     },
+     {
+      "Id": "3388393310",
+      "Name": "GreatNanuko_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\GreatNanuko_Hurt",
+      "GUID": "{629151EC-CB54-40DD-BA60-8E937E1162C1}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.45357162",
+      "DurationMax": "0.5291668",
+      "MediaRefs": [
+       {
+        "Id": "90759563"
+       },
+       {
+        "Id": "985052034"
        }
       ]
      },
@@ -3182,6 +3519,20 @@
       ]
      },
      {
+      "Id": "3083087645",
+      "Name": "Player_Death",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Player_Death",
+      "GUID": "{A026A033-0CDD-4D4C-BEB0-7B9A3FC79903}",
+      "DurationType": "OneShot",
+      "DurationMin": "1.3",
+      "DurationMax": "1.3",
+      "MediaRefs": [
+       {
+        "Id": "41717657"
+       }
+      ]
+     },
+     {
       "Id": "3999615044",
       "Name": "Player_DefensiveFluid",
       "ObjectPath": "\\Events\\Default Work Unit\\Abilities\\Player\\Player_DefensiveFluid",
@@ -3389,6 +3740,23 @@
           "Id": "150080993"
          }
         ]
+       }
+      ]
+     },
+     {
+      "Id": "1068092414",
+      "Name": "Player_Hurt",
+      "ObjectPath": "\\Events\\Default Work Unit\\Entities\\Voices\\Player_Hurt",
+      "GUID": "{8BF46D26-BFEA-40DD-8422-9A825EB1F282}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.26",
+      "DurationMax": "0.3",
+      "MediaRefs": [
+       {
+        "Id": "194746775"
+       },
+       {
+        "Id": "1006384302"
        }
       ]
      },
@@ -4122,6 +4490,20 @@
       ]
      },
      {
+      "Id": "2027506391",
+      "Name": "Status_Expire",
+      "ObjectPath": "\\Events\\Default Work Unit\\UI\\HUD\\Status_Expire",
+      "GUID": "{D66A7896-1C26-4085-8170-9E5D7E985A22}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.45",
+      "DurationMax": "0.45",
+      "MediaRefs": [
+       {
+        "Id": "822900675"
+       }
+      ]
+     },
+     {
       "Id": "938339143",
       "Name": "Stinger_CombatEnd",
       "ObjectPath": "\\Events\\Default Work Unit\\Music\\Stinger_CombatEnd",
@@ -4284,6 +4666,12 @@
       "GUID": "{A31A81E1-81D8-48AF-9965-0443DF3D79D7}"
      },
      {
+      "Id": "2242231396",
+      "Name": "Rarity",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Rarity",
+      "GUID": "{C860857B-4EDF-4578-BD66-82A897532A94}"
+     },
+     {
       "Id": "2952252989",
       "Name": "Edition",
       "ObjectPath": "\\Game Parameters\\Default Work Unit\\Edition",
@@ -4396,8 +4784,59 @@
       ]
      }
     ]
+   },
+   {
+    "Id": "3342813066",
+    "Type": "Bus",
+    "GUID": "{33C8F65C-311A-41B2-8B24-6287F0FA308D}",
+    "Language": "SFX",
+    "Hash": "{B5D61B6D-A3DB-5C4D-B29C-6251783C7ECE}",
+    "ObjectPath": "Reverb_Cliff",
+    "ShortName": "Reverb_Cliff",
+    "Path": "Bus/Reverb_Cliff.bnk",
+    "Plugins": {
+     "Custom": [
+      {
+       "Id": "109914389",
+       "Name": "Reverb_Cliff",
+       "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cliff\\[Effect Slot [0]: (RoomVerb)]\\Reverb_Cliff",
+       "GUID": "{E0662733-439B-45CE-B7CE-1242FB1A18D7}",
+       "LibName": "Wwise RoomVerb",
+       "LibId": "7733251"
+      }
+     ]
+    },
+    "AuxBusses": [
+     {
+      "Id": "3342813066",
+      "Name": "Reverb_Cliff",
+      "ObjectPath": "\\Busses\\Default Work Unit\\Master Audio Bus\\Reverb_Cliff",
+      "GUID": "{33C8F65C-311A-41B2-8B24-6287F0FA308D}",
+      "PluginRefs": {
+       "Custom": [
+        {
+         "Id": "109914389"
+        }
+       ]
+      }
+     }
+    ],
+    "GameParameters": [
+     {
+      "Id": "64340058",
+      "Name": "Place",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Place",
+      "GUID": "{2E51C71F-10C5-4DDC-86C1-7E09B43D1520}"
+     },
+     {
+      "Id": "2952252989",
+      "Name": "Edition",
+      "ObjectPath": "\\Game Parameters\\Default Work Unit\\Edition",
+      "GUID": "{72EC36E9-2D67-4588-ABE0-4DD723DD9427}"
+     }
+    ]
    }
   ],
-  "FileHash": "{982EC036-9315-6053-165F-4D7C101E0033}"
+  "FileHash": "{7B0F7BC1-3797-4288-9535-0BB49360CCBD}"
  }
 }

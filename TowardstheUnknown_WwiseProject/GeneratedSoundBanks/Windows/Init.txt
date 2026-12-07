@@ -19,6 +19,7 @@ State	ID	Name	State Group			Notes
 	1560169506	Boss	Music_State			
 
 Game Parameter	ID	Name			Wwise Object Path	Notes
+	64340058	Place			\Default Work Unit\Place	
 	988953028	SFXVolume			\Default Work Unit\Volume\SFXVolume	
 	1017222595	LowHealth			\Default Work Unit\LowHealth	
 	1204480359	AmbienceVolume			\Default Work Unit\Volume\AmbienceVolume	
@@ -26,8 +27,10 @@ Game Parameter	ID	Name			Wwise Object Path	Notes
 	2346531308	MusicVolume			\Default Work Unit\Volume\MusicVolume	
 	2918011349	MasterVolume			\Default Work Unit\Volume\MasterVolume	
 	2952252989	Edition			\Default Work Unit\Edition	
+	3092587493	Pause			\Default Work Unit\Pause	
 	3415057477	UIVolume			\Default Work Unit\Volume\UIVolume	
 	3537581393	PlayerHurt			\Default Work Unit\PlayerHurt	
+	4070528516	TimeScale			\Default Work Unit\TimeScale	
 
 Audio Bus	ID	Name			Wwise Object Path	Notes
 	85412153	Ambience			\Default Work Unit\Master Audio Bus\Ambience	
@@ -37,8 +40,17 @@ Audio Bus	ID	Name			Wwise Object Path	Notes
 	3803692087	Master Audio Bus			\Default Work Unit\Master Audio Bus	
 	3991942870	Music			\Default Work Unit\Master Audio Bus\Music	
 
+Auxiliary Bus	ID	Name			Wwise Object Path	Notes
+	323187407	Reverb_Cave			\Default Work Unit\Master Audio Bus\Reverb_Cave	
+	1959264953	Reverb_Dream			\Default Work Unit\Master Audio Bus\Reverb_Dream	
+	3342813066	Reverb_Cliff			\Default Work Unit\Master Audio Bus\Reverb_Cliff	
+
 Effect plug-ins	ID	Name	Type				Notes
+	3377541	Reverb_Cave	Wwise RoomVerb			
+	109914389	Reverb_Cliff	Wwise RoomVerb			
 	192478494	ImpactMeter	Wwise Meter			
+	397883563	Reverb_Dream	Wwise RoomVerb			
+	878022359	MasterLimiter	Wwise Peak Limiter			
 
 Audio Devices	ID	Name	Type				Notes
 	2317455096	No_Output	No Output			

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-public enum GameSetting { MasterVolume, MusicVolume, SFXVolume, Luminosity, Contrast, ScreenShake, Fullscreen, VSync, UIVolume, AmbienceVolume, LowHealthAudio, RenderScale, ReduceImpact, Resolution, Flashes, TooltipDelay, ReducedParticles, ReducedMotion, TextSize, FrameRateCap, Quality, AirQuality, AmbientOcclusion, ShadowQuality, WaterReflections }
+public enum GameSetting { MasterVolume, MusicVolume, SFXVolume, Luminosity, Contrast, ScreenShake, Fullscreen, VSync, UIVolume, AmbienceVolume, LowHealthAudio, RenderScale, ReduceImpact, Resolution, Flashes, TooltipDelay, ReducedParticles, ReducedMotion, TextSize, FrameRateCap, Quality, AirQuality, AmbientOcclusion, ShadowQuality, WaterReflections, BackgroundAudio, MonoAudio }
 
 /// <summary>
 /// Saves the player settings in the settings file (<see cref="Prefs"/>) and applies them to Wwise, to the color adjustments volume, to the camera shake, to the flashes and to the tooltips' delay
@@ -16,6 +16,13 @@ public static partial class GameSettings
     private static float contrastOffset;
     // The game parameter of each volume setting
     private static readonly Dictionary<GameSetting, AK.Wwise.RTPC> volumes = new();
+    // The bus MonoAudio downmixes to a single channel (SettingsLoader)
+    private static string masterBus;
+    // The game's window has the focus: otherwise the BackgroundAudio setting lowers or mutes the master volume
+    private static bool focused = true;
+    private static readonly string[] backgroundAudioKeys = { "OptionsBackgroundKeep", "OptionsBackgroundLower", "OptionsBackgroundMute" };
+    // The share of the master volume BackgroundAudio's Lower keeps
+    private const float BackgroundLowered = 0.3f;
 
     /// <summary>
     /// The strength of the camera shakes, from 0 to 1
@@ -71,6 +78,8 @@ public static partial class GameSettings
         colorVolume = null;
         contrastOffset = 0;
         volumes.Clear();
+        masterBus = null;
+        focused = true;
         ScreenShake = 1;
         ReducedImpact = false;
         Flashes = 1;
@@ -89,9 +98,10 @@ public static partial class GameSettings
     /// settings, then applies every saved setting
     /// </summary>
     public static void Load(Volume volume, AK.Wwise.RTPC master, AK.Wwise.RTPC music, AK.Wwise.RTPC sfx, AK.Wwise.RTPC ui,
-        AK.Wwise.RTPC ambience)
+        AK.Wwise.RTPC ambience, string monoBus)
     {
         colorVolume = volume;
+        masterBus = monoBus;
         volumes[GameSetting.MasterVolume] = master;
         volumes[GameSetting.MusicVolume] = music;
         volumes[GameSetting.SFXVolume] = sfx;
@@ -110,6 +120,17 @@ public static partial class GameSettings
             Apply(setting, Get(setting));
         }
         fullscreenApplied = true;
+    }
+
+    /// <summary>
+    /// The game's window gains or loses the focus: away from it, the master volume follows the BackgroundAudio setting
+    /// (kept, lowered or muted); the editor keeps its sound, its window losing the focus to every other tool
+    /// </summary>
+    public static void SetFocused(bool focus)
+    {
+        if (focus == focused) return;
+        focused = focus;
+        Apply(GameSetting.MasterVolume, Get(GameSetting.MasterVolume));
     }
 
     /// <summary>
@@ -145,7 +166,8 @@ public static partial class GameSettings
     /// </summary>
     public static bool IsSwitch(GameSetting setting) => setting is GameSetting.Fullscreen or GameSetting.VSync or GameSetting.LowHealthAudio
         or GameSetting.ReduceImpact or GameSetting.Resolution or GameSetting.ReducedParticles or GameSetting.ReducedMotion or GameSetting.TextSize or GameSetting.FrameRateCap
-        or GameSetting.Quality or GameSetting.AirQuality or GameSetting.AmbientOcclusion or GameSetting.ShadowQuality or GameSetting.WaterReflections;
+        or GameSetting.Quality or GameSetting.AirQuality or GameSetting.AmbientOcclusion or GameSetting.ShadowQuality or GameSetting.WaterReflections
+        or GameSetting.BackgroundAudio or GameSetting.MonoAudio;
 
     /// <summary>
     /// How many values a <see cref="IsSwitch"/> setting steps through
@@ -157,6 +179,7 @@ public static partial class GameSettings
         GameSetting.FrameRateCap => FrameRates().Count,
         // The presets the button steps through: Custom is only shown
         GameSetting.Quality or GameSetting.AirQuality => 3,
+        GameSetting.BackgroundAudio => backgroundAudioKeys.Length,
         _ => 2,
     };
 
@@ -181,6 +204,7 @@ public static partial class GameSettings
         GameSetting.Quality => GraphicsQuality.PresetKeys[Mathf.Clamp((int)value, 0, GraphicsQuality.PresetKeys.Length - 1)],
         GameSetting.AirQuality => value < 1 ? "OptionsOff" : value < 2 ? "OptionsQualityLow" : "OptionsQualityHigh",
         GameSetting.ShadowQuality => value > 0 ? "OptionsQualityHigh" : "OptionsQualityLow",
+        GameSetting.BackgroundAudio => backgroundAudioKeys[Mathf.Clamp((int)value, 0, backgroundAudioKeys.Length - 1)],
         _ => value > 0 ? "OptionsOn" : "OptionsOff",
     };
 
@@ -240,6 +264,8 @@ public static partial class GameSettings
         // The best: the authored look
         GameSetting.Quality or GameSetting.AirQuality => GraphicsQuality.High,
         GameSetting.ShadowQuality or GameSetting.WaterReflections => 1,
+        // Lowered: a game left in the background doesn't play over what the player turned to
+        GameSetting.BackgroundAudio => 1,
         GameSetting.Resolution => Offered().Count - 1,
         GameSetting.FrameRateCap => FrameRates().Count - 1,
         _ => 0,
@@ -260,6 +286,14 @@ public static partial class GameSettings
         switch (setting)
         {
             case GameSetting.MasterVolume:
+                if (volumes.TryGetValue(setting, out AK.Wwise.RTPC master)) master?.SetGlobalValue(value * BackgroundShare());
+                break;
+            case GameSetting.BackgroundAudio:
+                Apply(GameSetting.MasterVolume, Get(GameSetting.MasterVolume));
+                break;
+            case GameSetting.MonoAudio:
+                ApplyMono(value > 0);
+                break;
             case GameSetting.MusicVolume:
             case GameSetting.SFXVolume:
             case GameSetting.UIVolume:
@@ -310,5 +344,26 @@ public static partial class GameSettings
                 else colorAdjustments.contrast.Override(value + contrastOffset);
                 break;
         }
+    }
+
+    // The share of the master volume kept while the window doesn't have the focus
+    private static float BackgroundShare()
+    {
+        if (focused) return 1;
+        return Get(GameSetting.BackgroundAudio) switch { < 1 => 1, < 2 => BackgroundLowered, _ => 0 };
+    }
+
+    /// <summary>
+    /// Applies the MonoAudio setting again, once the sound engine has started
+    /// </summary>
+    public static void ApplyMono() => ApplyMono(Get(GameSetting.MonoAudio) > 0);
+
+    // Downmixes the master bus to one channel, played on both speakers, or gives it back its authored configuration
+    private static void ApplyMono(bool mono)
+    {
+        // None before Load, or the sound engine not started
+        if (string.IsNullOrEmpty(masterBus) || !AkUnitySoundEngine.IsInitialized()) return;
+        using AkChannelConfig config = mono ? AkChannelConfig.Standard(AkUnitySoundEngine.AK_SPEAKER_SETUP_MONO) : new AkChannelConfig();
+        AkUnitySoundEngine.SetBusConfig(masterBus, config);
     }
 }

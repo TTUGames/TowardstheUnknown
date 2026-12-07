@@ -31,6 +31,7 @@ namespace AK
         static const AkUniqueID BOSSPHASE2 = 851884607U;
         static const AkUniqueID BUTTON_CLICK = 814543256U;
         static const AkUniqueID BUTTON_HOVER = 1701177942U;
+        static const AkUniqueID CHEST_REVEAL = 2684840060U;
         static const AkUniqueID CLICKARTIFACTINVENTORY = 3436727651U;
         static const AkUniqueID CLOSEINVENTORY = 3385782373U;
         static const AkUniqueID CLOSEPAUSE = 1413933727U;
@@ -60,11 +61,15 @@ namespace AK
         static const AkUniqueID GOLEM_HURT = 2384583777U;
         static const AkUniqueID GOLEM_ROCKFALL = 2400294130U;
         static const AkUniqueID GOLEM_SHOCKWAVE = 3949533191U;
+        static const AkUniqueID GREATKAMEIKO_DEATH = 4119780386U;
         static const AkUniqueID GREATKAMEIKO_FOOTSTEP = 836822606U;
+        static const AkUniqueID GREATKAMEIKO_HURT = 522449239U;
         static const AkUniqueID GREATKAMEIKO_OFFENSIVEFLUID = 3978021107U;
         static const AkUniqueID GREATKAMEIKO_SLASH = 231825071U;
+        static const AkUniqueID GREATNANUKO_DEATH = 3854971901U;
         static const AkUniqueID GREATNANUKO_DEFENSIVEFLUID = 3084149412U;
         static const AkUniqueID GREATNANUKO_FOOTSTEP = 2899731859U;
+        static const AkUniqueID GREATNANUKO_HURT = 3388393310U;
         static const AkUniqueID GREATNANUKO_RUSH = 2738438107U;
         static const AkUniqueID HEAL = 3448274447U;
         static const AkUniqueID HEARTBEAT = 2179486487U;
@@ -95,6 +100,7 @@ namespace AK
         static const AkUniqueID PLAYER_BASTION = 3841585403U;
         static const AkUniqueID PLAYER_CELESTIALSWORD = 857229744U;
         static const AkUniqueID PLAYER_CRITICALSHOT = 2256900654U;
+        static const AkUniqueID PLAYER_DEATH = 3083087645U;
         static const AkUniqueID PLAYER_DEFENSIVEFLUID = 3999615044U;
         static const AkUniqueID PLAYER_DUELMASTERY = 1382208998U;
         static const AkUniqueID PLAYER_ECHOBOMB = 4286791498U;
@@ -105,6 +111,7 @@ namespace AK
         static const AkUniqueID PLAYER_GUNSHOT = 3888364453U;
         static const AkUniqueID PLAYER_HAUNTING = 1363885785U;
         static const AkUniqueID PLAYER_HITBUFF = 3974103967U;
+        static const AkUniqueID PLAYER_HURT = 1068092414U;
         static const AkUniqueID PLAYER_IMPALE = 2530813459U;
         static const AkUniqueID PLAYER_LIGHTNINGEXECUTION = 3535349253U;
         static const AkUniqueID PLAYER_OFFENSIVEFLUID = 1952421402U;
@@ -132,6 +139,7 @@ namespace AK
         static const AkUniqueID STARTMUSIC = 3827058668U;
         static const AkUniqueID STATUS_BUFF = 2384544525U;
         static const AkUniqueID STATUS_DEBUFF = 279469812U;
+        static const AkUniqueID STATUS_EXPIRE = 2027506391U;
         static const AkUniqueID STINGER_COMBATEND = 938339143U;
         static const AkUniqueID STOPALL = 3086540886U;
         static const AkUniqueID SWITCHBOSS = 2817802306U;
@@ -204,8 +212,12 @@ namespace AK
         static const AkUniqueID LOWHEALTH = 1017222595U;
         static const AkUniqueID MASTERVOLUME = 2918011349U;
         static const AkUniqueID MUSICVOLUME = 2346531308U;
+        static const AkUniqueID PAUSE = 3092587493U;
+        static const AkUniqueID PLACE = 64340058U;
         static const AkUniqueID PLAYERHURT = 3537581393U;
+        static const AkUniqueID RARITY = 2242231396U;
         static const AkUniqueID SFXVOLUME = 988953028U;
+        static const AkUniqueID TIMESCALE = 4070528516U;
         static const AkUniqueID UIVOLUME = 3415057477U;
     } // namespace GAME_PARAMETERS
 
@@ -224,6 +236,13 @@ namespace AK
         static const AkUniqueID SFX = 393239870U;
         static const AkUniqueID UI = 1551306167U;
     } // namespace BUSSES
+
+    namespace AUX_BUSSES
+    {
+        static const AkUniqueID REVERB_CAVE = 323187407U;
+        static const AkUniqueID REVERB_CLIFF = 3342813066U;
+        static const AkUniqueID REVERB_DREAM = 1959264953U;
+    } // namespace AUX_BUSSES
 
     namespace AUDIO_DEVICES
     {
