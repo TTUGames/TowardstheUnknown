@@ -89,12 +89,22 @@ public class TileOverlay : MonoBehaviour
 	}
 
 	/// <summary>
-	/// Shows the threat material for <paramref name="seconds"/>, then the tile paints itself again: an enemy's attack is
-	/// aimed at it
+	/// Shows the threat material for <paramref name="seconds"/> real seconds and until <paramref name="untilGameSeconds"/>
+	/// game seconds have passed (the strike: a hit stop or a slow motion holds it), then the tile paints itself again: an
+	/// enemy's attack is aimed at it
 	/// </summary>
-	public void Flash(Tile tile, float seconds) {
+	public void Flash(Tile tile, float seconds, float untilGameSeconds = 0) {
 		if (blinking != null) StopCoroutine(blinking);
-		blinking = StartCoroutine(Blink(tile, new[] { seconds }));
+		blinking = StartCoroutine(Hold(tile, seconds, untilGameSeconds));
+	}
+
+	private IEnumerator Hold(Tile tile, float seconds, float untilGameSeconds) {
+		meshRenderer.enabled = true;
+		Paint(threatMaterial);
+		float realEnd = Time.unscaledTime + seconds, gameEnd = Time.time + untilGameSeconds;
+		while (Time.unscaledTime < realEnd || Time.time < gameEnd) yield return null;
+		blinking = null;
+		tile.Paint();
 	}
 
 	private IEnumerator Blink(Tile tile) => Blink(tile, blinkSteps);

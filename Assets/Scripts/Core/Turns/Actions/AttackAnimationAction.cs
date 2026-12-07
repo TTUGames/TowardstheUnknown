@@ -40,8 +40,8 @@ public class AttackAnimationAction : GameAction {
 
 	protected override void OnStart() {
 		startTime = Time.time;
-		if (source.TryGetComponent(out EntityStats caster)) GameEvents.StartAttack(caster, hitTiles);
 		Clock = data.Clock();
+		if (source.TryGetComponent(out EntityStats caster)) GameEvents.StartAttack(caster, hitTiles, Clock.EventTime(data.ImpactPosition(Clock)));
 		if (source.TryGetComponent(out EntityAnimator animator))
 			animator.PlayAttack(data.animationClip, data.animationSpeed, data.followUpClip, Clock, data.legs, data.followUpSpeed);
 		if (data.SwingsBlade && source.TryGetComponent(out WeaponTrail trail)) {

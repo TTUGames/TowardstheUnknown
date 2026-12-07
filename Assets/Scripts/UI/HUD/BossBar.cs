@@ -10,6 +10,8 @@ public class BossBar : IDisposable
     private readonly VisualElement panel;
     private readonly HealthBar bar;
     private readonly Label title;
+    // Where the first phase ends, on the bar until it does (Classic.uss hides it: the original's bar had none)
+    private readonly VisualElement notch;
     private readonly PlayerAttack attack;
     private DraregStats boss;
 
@@ -20,6 +22,9 @@ public class BossBar : IDisposable
         attack.TargetsPreviewed += OnTargetsPreviewed;
         bar = panel.Q<HealthBar>();
         title = panel.Q<Label>("BossName");
+        notch = new VisualElement { pickingMode = PickingMode.Ignore };
+        notch.AddToClassList("boss-bar__notch");
+        bar.Add(notch);
         GameEvents.RoomEntered += OnRoomEntered;
         GameEvents.RoomLeft += Unbind;
         GameEvents.RunEnded += OnRunEnded;
@@ -40,7 +45,7 @@ public class BossBar : IDisposable
         int lost = 0;
         if (boss != null && artifact != null)
             foreach (EntityStats target in targets)
-                if (target == boss) lost = UnityEngine.Mathf.Max(0, artifact.PreviewDamage(attack.Stats, boss).max - boss.Armor);
+                if (target == boss) lost = boss.CappedLoss(UnityEngine.Mathf.Max(0, artifact.PreviewDamage(attack.Stats, boss).max - boss.Armor));
         bar.Preview(lost);
     }
 
@@ -72,6 +77,8 @@ public class BossBar : IDisposable
         int max = boss.MaxHealth;
         int current = boss.CurrentHealth > 0 || boss.IsDead ? boss.CurrentHealth : max;
         bar.Set(current, boss.Armor, max);
+        notch.style.left = Length.Percent(100f * boss.PhaseThreshold / max);
+        notch.EnableInClassList("hidden", boss.IsInSecondPhase);
         if (boss.IsDead) Unbind();
     }
 }

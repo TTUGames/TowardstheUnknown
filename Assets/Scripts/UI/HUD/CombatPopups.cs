@@ -67,6 +67,7 @@ public class CombatPopups : IDisposable
         GameEvents.Healed += OnHealed;
         GameEvents.ArmorGained += OnArmorGained;
         GameEvents.StatusApplied += OnStatusApplied;
+        GameEvents.ArmorFaded += OnArmorFaded;
         GameEvents.EntityDied += OnEntityDied;
         follow = root.schedule.Execute(Follow).Every(0);
         follow.Pause();
@@ -78,6 +79,7 @@ public class CombatPopups : IDisposable
         GameEvents.Healed -= OnHealed;
         GameEvents.ArmorGained -= OnArmorGained;
         GameEvents.StatusApplied -= OnStatusApplied;
+        GameEvents.ArmorFaded -= OnArmorFaded;
         GameEvents.EntityDied -= OnEntityDied;
         follow.Pause();
     }
@@ -137,13 +139,27 @@ public class CombatPopups : IDisposable
         if (armor > 0 && Edition.Profile.detailedPopups) Spawn(entity, "+" + armor, 1, "popup--armor");
     }
 
+    // The armor doesn't last: at the start of the turn, what was left of it fades, which only a tooltip told
+    private void OnArmorFaded(EntityStats entity, int armor)
+    {
+        if (Edition.Profile.detailedPopups) Spawn(entity, Localization.UI("PopupArmorFaded"), 1, "popup--armor", "popup--faded");
+    }
+
     private void OnStatusApplied(EntityStats entity, StatusEffectData status)
     {
         if (!Edition.Profile.detailedPopups) return;
         string stat = status.stat == StatusEffectData.Stat.DamageDealt ? "popup--attack" : "popup--defense";
         // A status cancelling the opposite one isn't on the entity afterwards: both are gone
         if (!Has(entity, status)) Spawn(entity, Localization.UI("StatusCancelled"), 1, "popup--status", stat, "popup--cancelled");
-        else Spawn(entity, Localization.UI("Status" + status.name), 1, "popup--status", stat, status.isBuff ? "up" : "down");
+        // "Attaque − · 2": its turns, which the tooltip only told
+        else Spawn(entity, Localization.UI("Status" + status.name) + " · " + Duration(entity, status), 1, "popup--status", stat, status.isBuff ? "up" : "down");
+    }
+
+    private static int Duration(EntityStats entity, StatusEffectData status)
+    {
+        foreach (StatusEffect effect in entity.StatusEffects)
+            if (effect.Data == status) return effect.Duration;
+        return 0;
     }
 
     private static bool Has(EntityStats entity, StatusEffectData status)

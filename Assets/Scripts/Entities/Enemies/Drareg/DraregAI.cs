@@ -31,7 +31,8 @@ public class DraregAI : EnemyAI
     private bool isInSecondPhase = false;
     private bool introPlayed;
     private int ultimateCountdown;
-    private GameObject currentIndicator;
+    // The countdown's indicators, made once at the first showing, then shown one at a time
+    private GameObject[] indicators;
     private EnemyPattern ultimate, ultimateMiss;
 
     private void OnEnable() => GameEvents.CombatStarted += OnCombatStarted;
@@ -94,14 +95,20 @@ public class DraregAI : EnemyAI
     /// </summary>
     private void ShowUltimateCountdown()
     {
-        if (currentIndicator != null) Destroy(currentIndicator);
-
-        if (ultimateCountdown >= 1 && ultimateCountdown <= ultimateCountdownIndicators.Count)
+        if (indicators == null)
         {
-            currentIndicator = Instantiate(ultimateCountdownIndicators[ultimateCountdown - 1], transform, false);
-            EditionMaterials.Apply(currentIndicator);
-            currentIndicator.transform.localPosition = Vector3.zero;
+            indicators = new GameObject[ultimateCountdownIndicators.Count];
+            for (int i = 0; i < indicators.Length; i++)
+            {
+                indicators[i] = Instantiate(ultimateCountdownIndicators[i], transform, false);
+                indicators[i].transform.localPosition = Vector3.zero;
+                EditionMaterials.Apply(indicators[i]);
+                indicators[i].SetActive(false);
+            }
         }
+        // The count's indicator only, none at 0
+        for (int i = 0; i < indicators.Length; i++)
+            indicators[i].SetActive(i == ultimateCountdown - 1);
     }
 
     public override void OnTurnStop()

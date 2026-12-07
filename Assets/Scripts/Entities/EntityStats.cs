@@ -64,6 +64,7 @@ public abstract class EntityStats : MonoBehaviour
     /// </summary>
 	public virtual void OnTurnLaunch()
     {
+        if (armor > 0) GameEvents.FadeArmor(this, armor);
         armor = 0;
         if (immortal) currentHealth = maxHealth;
         CountDownStatuses(selfApplied: true);
@@ -123,6 +124,8 @@ public abstract class EntityStats : MonoBehaviour
 
         int remainingDamage = ignoreArmor ? amount : Mathf.Max(0, amount - armor);
         if (!ignoreArmor) armor = Mathf.Max(0, armor - amount);
+        // The popup, the blow's weight and the hit stop take the health really lost
+        remainingDamage = CappedLoss(remainingDamage);
 
         HitRoll = roll;
         SelfInflictedHit = selfInflicted;
@@ -258,6 +261,11 @@ public abstract class EntityStats : MonoBehaviour
     /// Whether a hit taking all its health kills it: the dummy stops at 1, Drareg at its phase threshold
     /// </summary>
     public virtual bool CanDie => !immortal;
+
+    /// <summary>
+    /// The health a blow taking <paramref name="loss"/> really takes: all of it, but Drareg's first phase stops at its threshold
+    /// </summary>
+    public virtual int CappedLoss(int loss) => loss;
 
     /// <summary>
     /// Never falls under 1 health, healed to full at its turns: the training dummy, the player with a debug shortcut (DevCheats)

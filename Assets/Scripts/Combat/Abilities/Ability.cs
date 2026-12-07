@@ -152,11 +152,19 @@ public abstract class Ability
         return (min, max);
     }
 
-    // The latest cast's turn of each caster, so that an older pivot gives way to it
+    // The pivot under way of each caster, by a number no other pivot takes, so that an older pivot gives way to a newer cast;
+    // the entry goes when it ends, or when a cast turns the caster at once
     private static readonly Dictionary<Transform, int> pivotTurns = new();
+    private static int lastPivot;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => pivotTurns.Clear();
+    private static void ResetStatics()
+    {
+        pivotTurns.Clear();
+        lastPivot = 0;
+    }
+
+    private static bool IsLatestPivot(Transform caster, int turn) => pivotTurns.TryGetValue(caster, out int latest) && latest == turn;
 
     // Eases the caster's turn in and out over the seconds given, alongside the attack's start, unless a newer cast turns it
     private static System.Collections.IEnumerator Pivot(Transform caster, Quaternion facing, float seconds, int turn)
@@ -164,11 +172,30 @@ public abstract class Ability
         Quaternion from = caster.rotation;
         for (float time = 0; time < seconds; time += Time.deltaTime)
         {
-            if (caster == null || pivotTurns[caster] != turn) yield break;
+            if (caster == null)
+            {
+                RemoveDestroyed();
+                yield break;
+            }
+            if (!IsLatestPivot(caster, turn)) yield break;
             caster.rotation = Quaternion.Slerp(from, facing, Mathf.SmoothStep(0, 1, time / seconds));
             yield return null;
         }
-        if (caster != null && pivotTurns[caster] == turn) caster.rotation = facing;
+        if (caster == null) RemoveDestroyed();
+        else if (IsLatestPivot(caster, turn))
+        {
+            caster.rotation = facing;
+            pivotTurns.Remove(caster);
+        }
+    }
+
+    // The casters destroyed during their pivot (an enemy dying)
+    private static void RemoveDestroyed()
+    {
+        List<Transform> destroyed = null;
+        foreach (Transform caster in pivotTurns.Keys)
+            if (caster == null) (destroyed ??= new List<Transform>()).Add(caster);
+        if (destroyed != null) foreach (Transform caster in destroyed) pivotTurns.Remove(caster);
     }
 
     /// <summary>
@@ -195,10 +222,17 @@ public abstract class Ability
             //A short pivot over the start of the windup, which it doesn't delay (EditionProfile.attackPivot); the original snapped
             float pivot = Edition.Profile.attackPivot;
             //A newer cast takes the caster's turn over: the pivot under way stops
-            int turn = pivotTurns.TryGetValue(caster.transform, out int last) ? last + 1 : 1;
-            pivotTurns[caster.transform] = turn;
-            if (pivot > 0 && Quaternion.Angle(caster.transform.rotation, facing) > 1) ActionManager.Run(Pivot(caster.transform, facing, pivot, turn));
-            else caster.transform.rotation = facing;
+            if (pivot > 0 && Quaternion.Angle(caster.transform.rotation, facing) > 1)
+            {
+                int turn = ++lastPivot;
+                pivotTurns[caster.transform] = turn;
+                ActionManager.Run(Pivot(caster.transform, facing, pivot, turn));
+            }
+            else
+            {
+                pivotTurns.Remove(caster.transform);
+                caster.transform.rotation = facing;
+            }
         }
 
         AttackAnimationAction attack = new AttackAnimationAction(caster.gameObject, targetedTile, data, tiles);

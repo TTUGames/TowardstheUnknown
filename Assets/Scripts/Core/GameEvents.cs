@@ -26,9 +26,10 @@ public static class GameEvents
     /// </summary>
     public static event System.Action<EntityStats> PushBlocked;
     /// <summary>
-    /// Fired when an attack starts, with its caster and the tiles it hits (the targeted tile, or its area)
+    /// Fired when an attack starts, with its caster, the tiles it hits (the targeted tile, or its area) and the game seconds
+    /// until its strike (a projectile's flight after it not counted)
     /// </summary>
-    public static event System.Action<EntityStats, IReadOnlyList<Tile>> AttackStarted;
+    public static event System.Action<EntityStats, IReadOnlyList<Tile>, float> AttackStarted;
 
     /// <summary>
     /// Fired when a relic is opened, with its artifacts: the inventory opens them in a chest
@@ -89,6 +90,10 @@ public static class GameEvents
     /// Fired when any entity gains armor
     /// </summary>
     public static event System.Action<EntityStats, int> ArmorGained;
+    /// <summary>
+    /// Fired when an entity's armor fades at the start of its turn, with the armor it had
+    /// </summary>
+    public static event System.Action<EntityStats, int> ArmorFaded;
 
     /// <summary>
     /// Fired when a status effect is applied on any entity, even when it cancels the opposite one
@@ -139,7 +144,7 @@ public static class GameEvents
     public static void OpenChest(IReadOnlyList<Artifact> artifacts) => ChestOpened?.Invoke(artifacts);
 
     public static void BlockPush(EntityStats entity) => PushBlocked?.Invoke(entity);
-    public static void StartAttack(EntityStats caster, IReadOnlyList<Tile> tiles) => AttackStarted?.Invoke(caster, tiles);
+    public static void StartAttack(EntityStats caster, IReadOnlyList<Tile> tiles, float impact) => AttackStarted?.Invoke(caster, tiles, impact);
 
     public static void TargetExit(Vector2Int? room) => ExitTargeted?.Invoke(room);
 
@@ -156,6 +161,7 @@ public static class GameEvents
     public static void Heal(EntityStats entity, int health) => Healed?.Invoke(entity, health);
 
     public static void GainArmor(EntityStats entity, int armor) => ArmorGained?.Invoke(entity, armor);
+    public static void FadeArmor(EntityStats entity, int armor) => ArmorFaded?.Invoke(entity, armor);
 
     public static void ApplyStatus(EntityStats entity, StatusEffectData status) => StatusApplied?.Invoke(entity, status);
 

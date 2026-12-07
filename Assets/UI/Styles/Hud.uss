@@ -673,6 +673,11 @@
     color: var(--color-accent);
 }
 
+/* The blow that ends Drareg's first phase: its real loss, and "Mue" */
+.damage-preview--sheds {
+    color: var(--color-attack);
+}
+
 /* The armor and health the cast would give the player, over it (DamagePreview) */
 .damage-preview--armor {
     color: var(--color-shield);
@@ -827,6 +832,12 @@
     color: var(--color-shield);
 }
 
+/* The armor fading at the start of a turn (CombatPopups.OnArmorFaded): smaller and greyer than a gain */
+.popup--armor.popup--faded {
+    font-size: var(--font-size-popup);
+    color: var(--color-text-secondary);
+}
+
 .popup--status {
     font-size: var(--font-size-lg);
 }
@@ -934,6 +945,16 @@
 
 .boss-bar__track {
     position: relative;
+}
+
+/* Where Drareg's first phase ends (BossBar): a mark across the bar until it sheds */
+.boss-bar__notch {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    translate: -50% 0;
+    background-color: var(--color-text);
 }
 
 /* Map of the visited rooms, centered on the current one */

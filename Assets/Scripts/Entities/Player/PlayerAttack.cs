@@ -98,6 +98,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
     /// </summary>
     public void OnTileHovered(Tile hoveredTile)
     {
+        if (hoveredTile != lethalTile) lethalTile = null;
         Tile.ResetTargetTiles();
         previewedTargets.Clear();
         aimedTile = hoveredTile != null && hoveredTile.Selection == Tile.SelectionType.ATTACK ? hoveredTile : null;
@@ -130,7 +131,31 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
         TargetsPreviewed?.Invoke(null, previewedTargets);
     }
 
-    public void OnTileClicked(Tile tile) => Attack(tile);
+    // A click on the tile where a cast would surely kill the player asked for a second one (EditionProfile.confirmations)
+    private Tile lethalTile;
+
+    /// <summary>
+    /// The player clicked the tile where the cast would surely kill them, and a second click on it casts
+    /// </summary>
+    public bool AwaitingLethalConfirm => lethalTile != null && lethalTile == aimedTile;
+
+    /// <summary>
+    /// The player's click: casts on the tile, but a cast whose own damage surely kills the player asks for a second click
+    /// on the same tile first, its self-damage preview saying so (EditionProfile.confirmations)
+    /// </summary>
+    public void OnTileClicked(Tile tile)
+    {
+        if (aiming && tile != lethalTile && Edition.Profile.confirmations && currentArtifact.CanTarget(tile) && SurelyKillsPlayer(currentArtifact))
+        {
+            lethalTile = tile;
+            OnTileHovered(tile);
+            return;
+        }
+        lethalTile = null;
+        Attack(tile);
+    }
+
+    private bool SurelyKillsPlayer(Artifact artifact) => playerStats.CanDie && artifact.PreviewSelfDamage(playerStats).min >= playerStats.CurrentHealth;
 
     /// <summary>
     /// Pays the selected <c>Artifact</c> and casts it on the tile, or queues it if another cast plays.
@@ -248,6 +273,19 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
         return tile != null && cast.Artifact.CanTarget(tile) && cast.Artifact.CanReach(CurrentTile, tile);
     }
 
+    private void OnEnable() => GameEvents.BossPhaseChanged += OnBossPhaseChanged;
+
+    private void OnDisable() => GameEvents.BossPhaseChanged -= OnBossPhaseChanged;
+
+    // The casts queued against Drareg's first phase would land on a second one the player hasn't seen: they are given back,
+    // as at the end of the turn; an end of turn asked for still comes
+    private void OnBossPhaseChanged(int phase)
+    {
+        bool endTurn = endTurnRequested;
+        CancelQueuedCasts();
+        endTurnRequested = endTurn;
+    }
+
     /// <summary>
     /// Drops the queued casts and gives back their costs
     /// </summary>
@@ -284,6 +322,8 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
             return;
         }
         currentArtifact = artifacts[index];
+        // A second click confirms the artifact asked for, not another
+        lethalTile = null;
         CheckAndPreviewArtifact();
     }
 

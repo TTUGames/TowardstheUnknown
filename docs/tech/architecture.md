@@ -75,7 +75,7 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `Redeployed(entity, from)` | `PlayerDeploy.Choose`, when the player changes deploy tile (not for a click on the tile it stands on), with the place it left | `FootstepDust` (a puff at the tile left and at the tile reached) |
 | `ChestOpened(artifacts)` | `Collectable`, when its relic is opened (after its burst with `chestReveal`) | `InventoryScreen` (opens them in a chest), `DiscoveryTracker` (the artifacts glimpsed) |
 | `PushBlocked(entity)` | `MoveTowardsAction`, once a push stopped short by a wall or an entity has moved (a `CallAction` after its move) | `BlockedPushFeedback` (dust and a shake) |
-| `AttackStarted(caster, tiles)` | `AttackAnimationAction`, as an attack starts, with the tiles it hits (`Ability.Cast` gives them) | `AttackTelegraph` (an enemy's tiles in red) |
+| `AttackStarted(caster, tiles, impact)` | `AttackAnimationAction`, as an attack starts, with the tiles it hits (`Ability.Cast` gives them) and the game seconds until its strike (`Clock.EventTime(data.ImpactPosition(Clock))`, a projectile's flight not counted) | `AttackTelegraph` (an enemy's tiles in red until the strike) |
 | `ExitTargeted(room)` | `Map`, when an open exit comes under the pointer or leaves it (null) | `MinimapPanel` (marks the room it leads to) |
 | `CombatStarted` | `TurnSystem` | `Room` (locks its exits), `Hud` (end turn button), `CombatGrid`, `EntityRing`, `BannerPanel`, `ThreatTiles`, `PlayerGlow`, `RunPresence` |
 | `CombatEnded` | `TurnSystem` | `Room` (spawns the reward, after the victory's beat), `PlayerStats` (victory heal, if alive), `DiscoveryTracker` (writes the defeats), `MusicDirector`, `CombatGrid`, `EntityRing`, `BannerPanel`, `ThreatTiles`, `PlayerGlow`, `EntityFocus` |
@@ -83,12 +83,13 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `EntityDied(entity)` | `EntityStats.Die` | `RunStats`, `DiscoveryTracker` (the enemies defeated), `CombatPopups`, `ImpactFeedback`, `DeathFeedback`, `EntityInfoPanel`, `ThreatTiles`, `Wind` (a wave from the body) |
 | `DamageTaken(entity, damage, healthLost)` | `EntityStats.TakeDamage` (damage before armor; health lost 0 if the armor took it all) | `CombatPopups`, `ImpactFeedback`, `ArmorBreakFeedback`, `LowHealthPanel`, `PlayerHurtAudio`, `EntityInfoPanel` |
 | `Healed`, `ArmorGained`, `StatusApplied` | `EntityStats.Heal`, `GainArmor`, `AddStatusEffect` | `CombatPopups`, `RecoveryFeedback` (heals, armor), `StatusEffectsPanel` (statuses) |
+| `ArmorFaded(entity, armor)` | `EntityStats.OnTurnLaunch`, when the armor left at the start of the entity's turn fades, with how much | `CombatPopups` ("Armure dissipée") |
 | `BossIntroStarted(boss, seconds)` | `DraregAI`, as its entrance starts, with how long it lasts | `TurnCameraFocus` (turns to the boss), `BannerPanel` (its name) |
-| `BossPhaseChanged(phase)` | `DraregPhaseTransitionAction` | `MusicDirector`, `ImpactFeedback` (shake), `RunPresence` |
+| `BossPhaseChanged(phase)` | `DraregPhaseTransitionAction` | `MusicDirector`, `ImpactFeedback` (shake), `RunPresence`, `PlayerAttack` (refunds the queued casts) |
 | `RunEnded(isVictory)` | `PlayerStats` and `DraregStats` on death | `RunStats` (the best score, the [run history](../features/run-and-platforms.md#run-history) and its totals), `DiscoveryTracker`, `Results`, `MusicDirector`, `SteamAchievements`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus`, `RunPresence` |
 | `ScoreRanked(rank, newBest)` | `SteamAchievements`, once the run's score is on the leaderboard | `Results` |
 
-`DamageTaken`, like the entity's own `Hit`, fires before `currentHealth` drops: a listener reading `CurrentHealth` sees the health before the hit, and `healthLost` is the amount to subtract (a boss's `OnDamageTaken` clamp comes after, see [Drareg](../features/entities.md#drareg)).
+`DamageTaken`, like the entity's own `Hit`, fires before `currentHealth` drops: a listener reading `CurrentHealth` sees the health before the hit, and `healthLost` is the amount to subtract. It is already capped by `EntityStats.CappedLoss` (all of it, but Drareg's first phase stops at its threshold, see [Drareg](../features/entities.md#drareg)): the popup, the blow's weight and the hit stop take the health really lost.
 
 Don't post music, Steam stats or run stats from gameplay code, nor call the UI: raise or reuse an event. Two calls stay, being waited for or asked rather than told: `Map` and `PlayerDeploy` wait for the room wipe (`GameScene.UI.Fade.Cover` / `Reveal`, coroutines), and `BoardPointer` asks whether the pointer is over the HUD (`Hud.IsPointerOver`). Local events complete them (see [Conventions](conventions.md#events)).
 

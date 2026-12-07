@@ -41,7 +41,7 @@ Treasures draw from `ArtifactPool` assets (`Assets/Data/ArtifactPools`): a list 
 | Pool | Used by | Groups |
 |---|---|---|
 | `TreasureRoomArtifactPool` | `TreasureRoom01` | One artifact each, weighted by rarity: 45 rare, 30 epic, 15 legendary; no common |
-| `CombatRoomArtifactPool` | `CombatRoom.prefab`, the reward of every combat room | 22 groups of one common or rare artifact (and `ExplosiveSacrifice`, epic; `Strike` twice) at weight 1, and an empty group at 20: about half the combats (20 / 42) give nothing |
+| `CombatRoomArtifactPool` | `CombatRoom.prefab`, the reward of every combat room | 23 groups of one common or rare artifact (and `ExplosiveSacrifice`, epic; `Strike` and `ExplosiveSacrifice` twice, as the original's `CombatRoomPool`) at weight 1, and an empty group at 20: about half the combats (20 / 43) give nothing |
 | `SpawnRoomArtifactPool` | `SpawnRoom01` | One rare artifact each, weight 1 |
 | `AntechamberArtifactPool` | `Antechamber` | One legendary artifact each, weight 1 |
 

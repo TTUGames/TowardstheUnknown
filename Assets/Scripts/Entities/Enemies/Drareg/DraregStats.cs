@@ -10,6 +10,21 @@ public class DraregStats : EnemyStats {
 
 	public override bool CanDie => base.CanDie && IsInSecondPhase;
 
+	/// <summary>
+	/// The health at which the first phase ends: no blow takes it lower, the rest is lost (OnDamageTaken)
+	/// </summary>
+	public int PhaseThreshold => phaseTransitionThreshold;
+
+	/// <summary>
+	/// The health a blow of <paramref name="loss"/> would really take: in the first phase, no more than down to the threshold
+	/// </summary>
+	public override int CappedLoss(int loss) => IsInSecondPhase ? loss : Mathf.Clamp(currentHealth - phaseTransitionThreshold, 0, loss);
+
+	/// <summary>
+	/// A blow of <paramref name="loss"/> would end the first phase
+	/// </summary>
+	public bool WouldShed(int loss) => !IsInSecondPhase && currentHealth - loss <= phaseTransitionThreshold;
+
 	public override void Start() {
 		base.Start();
 		ai = GetComponent<DraregAI>();

@@ -98,7 +98,7 @@ public class Tile : MonoBehaviour
     /// <summary>
     /// Shows the tile red for some real seconds: an enemy's attack is aimed at it
     /// </summary>
-    public void FlashThreat(float seconds) => overlay.Flash(this, seconds);
+    public void FlashThreat(float seconds, float untilGameSeconds = 0) => overlay.Flash(this, seconds, untilGameSeconds);
 
     /// <summary>
     /// Takes away the selection, the target and the out of sight marks
