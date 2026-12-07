@@ -12,6 +12,9 @@
             <ui:VisualElement class="separator separator--blank" />
             <MenuButton name="OpenOptions" key="MenuOptions" />
             <ui:VisualElement class="separator separator--blank" />
+            <!-- The last runs (MainMenu.ShowHistory); the Classic's sheet hides it with its separator: the original had none -->
+            <MenuButton name="OpenHistory" key="MenuHistory" class="main-menu__anniversary" />
+            <ui:VisualElement class="separator separator--blank main-menu__anniversary" />
             <MenuButton name="OpenCredits" key="MenuCredits" />
             <ui:VisualElement class="separator separator--blank" />
             <MenuButton name="Quit" key="MenuQuitGame" />
@@ -32,6 +35,24 @@
         <ui:VisualElement class="backdrop stretch" />
         <SlantedPanel class="side-panel side-panel--wide panel" corners="TopLeft">
             <ui:Instance template="Options" class="view" />
+        </SlantedPanel>
+    </ui:VisualElement>
+
+    <!-- The last runs, the latest first, built by RunHistoryView -->
+    <ui:VisualElement name="History" class="screen stretch">
+        <ui:VisualElement class="backdrop stretch" />
+        <SlantedPanel class="side-panel side-panel--wide panel" corners="TopLeft">
+            <ui:VisualElement class="view history">
+                <ui:VisualElement class="history__header">
+                    <LocalizedLabel key="MenuHistory" class="title caps" />
+                    <ui:VisualElement class="accent-line" />
+                </ui:VisualElement>
+                <ui:ScrollView name="HistoryRuns" class="history__runs" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+                <LocalizedLabel name="HistoryEmpty" key="HistoryEmpty" class="history__empty hidden" />
+                <ui:VisualElement class="history__footer">
+                    <SlantedButton name="CloseHistory" key="MenuReturn" class="outline-button panel" corners="TopLeft, BottomRight" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </SlantedPanel>
     </ui:VisualElement>
 

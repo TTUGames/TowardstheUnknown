@@ -6,7 +6,7 @@ Game code lives in `Assets/Scripts` and compiles into `Assembly-CSharp` (no asmd
 
 | Folder | Content |
 |---|---|
-| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `Commands` (the player's commands, their journal and the state snapshots) |
+| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `Commands` (the player's commands, their journal and the state snapshots) |
 | `Entities` | Stats, entity data, player and enemies |
 | `Combat` | Abilities, artifacts, effects, status effects, VFX |
 | `Inventory` | Tetris grids, player inventory, chests |
@@ -85,7 +85,7 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `Healed`, `ArmorGained`, `StatusApplied` | `EntityStats.Heal`, `GainArmor`, `AddStatusEffect` | `CombatPopups`, `RecoveryFeedback` (heals, armor), `StatusEffectsPanel` (statuses) |
 | `BossIntroStarted(boss, seconds)` | `DraregAI`, as its entrance starts, with how long it lasts | `TurnCameraFocus` (turns to the boss), `BannerPanel` (its name) |
 | `BossPhaseChanged(phase)` | `DraregPhaseTransitionAction` | `MusicDirector`, `ImpactFeedback` (shake), `RunPresence` |
-| `RunEnded(isVictory)` | `PlayerStats` and `DraregStats` on death | `Results`, `MusicDirector`, `SteamAchievements`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus`, `RunPresence` |
+| `RunEnded(isVictory)` | `PlayerStats` and `DraregStats` on death | `RunStats` (the best score, the [run history](../features/run-and-platforms.md#run-history)), `Results`, `MusicDirector`, `SteamAchievements`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus`, `RunPresence` |
 | `ScoreRanked(rank, newBest)` | `SteamAchievements`, once the run's score is on the leaderboard | `Results` |
 
 `DamageTaken`, like the entity's own `Hit`, fires before `currentHealth` drops: a listener reading `CurrentHealth` sees the health before the hit, and `healthLost` is the amount to subtract (a boss's `OnDamageTaken` clamp comes after, see [Drareg](../features/entities.md#drareg)).

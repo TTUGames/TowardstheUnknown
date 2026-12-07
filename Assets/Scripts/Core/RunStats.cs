@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// The run's progress shown on the character sheet, the pause and the results: the player's name, kills, visited rooms,
 /// score, time played and the enemy that dealt the player's last hit.
-/// Counted from the game events: gameplay never writes to it
+/// Counted from the game events: gameplay never writes to it. A random run's end is recorded in the <see cref="RunHistory"/>
 /// </summary>
 public class RunStats : MonoBehaviour
 {
@@ -112,7 +112,9 @@ public class RunStats : MonoBehaviour
         if (ended) return;
         ended = true;
         endTime = Time.time;
-        RecordBest();
+        (int _, bool beaten) = RecordBest();
+        // The main menu's history keeps the real runs, not the test maps'
+        if (GameScene.Map != null && GameScene.Map.IsRandomRun) RunHistory.Record(RunHistory.Run.Of(this, isVictory, beaten));
     }
 
     // The best score of the random runs, kept on this computer

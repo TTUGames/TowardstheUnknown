@@ -139,19 +139,8 @@ public class Results : MonoBehaviour
     }
 
     /// <summary>
-    /// The run in a few lines: its length, the rooms crossed, the enemies killed by family, what dealt the fatal blow after a
-    /// defeat, the edition played. The Classic's sheet hides it: the original showed the score alone
+    /// The run in a few lines (<see cref="RunHistory.Run.SummaryLines"/>), as the main menu's history shows it too. The Classic's
+    /// sheet hides it: the original showed the score alone
     /// </summary>
-    private static string Summary(bool isVictory)
-    {
-        RunStats run = GameScene.Run;
-        var lines = new System.Collections.Generic.List<string>();
-        lines.Add(string.Format(Localization.UI("ResultsDuration"), Localization.Clock(run.Duration)));
-        lines.Add(string.Format(Localization.UI("ResultsRooms"), run.VisitedRoomCount));
-        string families = string.Join(", ", System.Linq.Enumerable.Select(run.Kills, kill => $"{Localization.Entity(kill.Key)} \u00D7{kill.Value}"));
-        lines.Add(string.Format(Localization.UI("ResultsKills"), run.KillCount) + (families.Length > 0 ? $" ({families})" : ""));
-        if (!isVictory && run.LastHitBy != null) lines.Add(string.Format(Localization.UI("ResultsKilledBy"), Localization.Entity(run.LastHitBy.ID)));
-        lines.Add(string.Format(Localization.UI("ResultsEdition"), Localization.UI("Edition" + Edition.Current)));
-        return string.Join("\n", lines);
-    }
+    private static string Summary(bool isVictory) => string.Join("\n", RunHistory.Run.Of(GameScene.Run, isVictory, false).SummaryLines(true));
 }

@@ -415,6 +415,149 @@
 }
 
 /* Main menu */
+/* The main menu's history (RunHistoryView): the last runs in a scrolled list, a line each, its texts on the left and its final
+   grid on the right */
+.history {
+    width: 920px;
+    align-self: flex-end;
+    align-items: stretch;
+}
+
+.history__header {
+    align-items: flex-end;
+    margin-bottom: 24px;
+}
+
+.history__runs {
+    height: 680px;
+}
+
+/* A thin bar, without arrows, as the options' pages */
+.history__runs .unity-scroller--vertical {
+    width: 6px;
+    margin-left: 8px;
+}
+
+.history__runs .unity-scroller__low-button,
+.history__runs .unity-scroller__high-button {
+    display: none;
+}
+
+.history__runs .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: var(--color-clear);
+    border-width: 0;
+}
+
+.history__runs .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: var(--color-line-faint);
+    border-width: 0;
+}
+
+.history__empty {
+    height: 680px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-base);
+    color: var(--color-muted);
+    -unity-text-align: middle-center;
+}
+
+.history__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 32px;
+}
+
+.history__footer > .outline-button {
+    margin: 0;
+}
+
+.history-run {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom-width: var(--border-width);
+    border-color: var(--color-line-subtle);
+}
+
+.history-run__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 32px;
+}
+
+.history-run__date {
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+}
+
+.history-run__result {
+    margin-top: 4px;
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-xl);
+}
+
+.history-run__result--victory {
+    color: var(--color-victory);
+}
+
+.history-run__result--defeat {
+    color: var(--color-accent);
+}
+
+.history-run__score-line {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.history-run__score {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-lg);
+    color: var(--color-text);
+}
+
+.history-run__best {
+    margin-left: 16px;
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-md);
+    color: var(--color-victory);
+}
+
+.history-run__summary {
+    margin-top: 8px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+}
+
+.history-run__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.history-run__replay {
+    margin: 0;
+}
+
+/* The final grid, small: cells of --slot-size */
+.history-run__grid {
+    flex-shrink: 0;
+    --slot-size: 24;
+}
+
+.history-run__slot {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-width: 1px;
+    border-color: var(--color-line-faint);
+}
+
 .main-menu {
     align-items: center;
     justify-content: center;
