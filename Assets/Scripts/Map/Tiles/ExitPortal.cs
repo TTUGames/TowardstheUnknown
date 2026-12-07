@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// The VFX of an open exit (RoomExit.prefab): opens with a reveal (the rim springs out, a flash, a band of light rising)
 /// and closes by playing it backwards, through the <c>_Reveal</c> of its renderers. The exits of a room open in a wave
-/// leaving the player. Its look tells where the exit leads (<see cref="ExitDestination"/>): a color, and how much light
+/// leaving the player; with the ReducedMotion setting, each opens at once. Its look tells where the exit leads (<see cref="ExitDestination"/>): a color, and how much light
 /// rises from it. It brightens and draws ripples in while the pointer is on its exit (<c>_Hover</c>)
 /// </summary>
 public class ExitPortal : MonoBehaviour
@@ -158,7 +158,8 @@ public class ExitPortal : MonoBehaviour
         Transform player = GameScene.Player != null ? GameScene.Player.transform : null;
         float delay = player != null ? Mathf.Min(Vector3.Distance(player.position, transform.position) * delayPerMeter, maxDelay) : 0;
         if (delay > 0) yield return new WaitForSeconds(delay);
-        for (float time = 0; time < revealDuration; time += Time.deltaTime) {
+        // The ReducedMotion setting opens it at once, without its burst
+        for (float time = 0; time < revealDuration && !GameSettings.ReducedMotion; time += Time.deltaTime) {
             SetReveal(time / revealDuration);
             yield return null;
         }

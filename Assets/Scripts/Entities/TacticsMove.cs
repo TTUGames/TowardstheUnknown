@@ -14,6 +14,9 @@ public class TacticsMove : MonoBehaviour {
 
     public bool IsMoving { get; private set; }
 
+    /// <summary>The speed of a walk, in meters per second</summary>
+    public float WalkSpeed => walkSpeed;
+
     [SerializeField] private float walkSpeed = 2;
     [SerializeField] private float runSpeed = 4;
     [SerializeField, Tooltip("A move of at least that many tiles is run")] private int runFromTiles = 3;

@@ -9363,6 +9363,10 @@ MonoBehaviour:
   systems:
     - system: {fileID: 6157063279397791355}
       share: 0.25
+    - system: {fileID: 8364647836030267583}
+      share: 1
+  lighterCollisions:
+  - {fileID: 8364647836030267583}
 --- !u!198 &8364647836030267583
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -11232,12 +11236,12 @@ ParticleSystem:
     radiusScale: 0.4
     collidesWith:
       serializedVersion: 2
-      m_Bits: 4294967279
-    maxCollisionShapes: 256
+      m_Bits: 66569
+    maxCollisionShapes: 128
     quality: 0
     voxelSize: 0.5
     collisionMessages: 0
-    collidesWithDynamic: 1
+    collidesWithDynamic: 0
     interiorCollisions: 0
   TriggerModule:
     enabled: 0

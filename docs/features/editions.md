@@ -73,6 +73,7 @@ Read where the behaviour happens; the Classic profile turns the Anniversary's be
 | `attackPivot` | `Ability.Cast` | Seconds an attacker turns towards its target as the attack starts (0.15); the Classic snaps it, as the original |
 | `spawnFacing` | `Room.SpawnEnemies` | A room's enemies spawn facing the middle of its deploy tiles, where the player comes in (of the room without any); the original's kept their prefab's rotation |
 | `deployFacing` | `PlayerDeploy` | On a combat's deploy tiles the player faces the middle of the room's enemies, again on each tile chosen; the original's faced west |
+| `entryStep` | `PlayerDeploy`, `Map.EnterRoom` | Entering a room without enemies beside an exit, the player shows on the exit's tile and walks its step in as the room is revealed; the original placed it beside the exit at once |
 | `idleOffset` | `EntityAnimator` (`Awake`) | Each entity starts its idle at a random point of the clip, so that those spawned together don't breathe in step; the original's all started together |
 | `calibratedStrides` | `EntityAnimator` (`ApplySpeeds`) | The enemies' walk and run clips play at their `EntityData` stride speeds so the feet don't slide; the original played them at 1 |
 | `walkClipSpeed` | `EntityAnimator` | Multiplies the walk clip's speed (0.91 in the Classic: the Anniversary's walk plays 10 % faster) |

@@ -94,7 +94,7 @@ public class PlaceGrading : MonoBehaviour
     /// <summary>
     /// Rooms between the current one and the antechamber, through the map's rooms; -1 if there is none
     /// </summary>
-    private static int RoomsToAntechamber()
+    public static int RoomsToAntechamber()
     {
         Map map = GameScene.Map;
         IReadOnlyList<IReadOnlyList<RoomInfo>> rooms = map.Rooms;

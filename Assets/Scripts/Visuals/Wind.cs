@@ -7,7 +7,9 @@ using UnityEngine;
 /// snowfall drifts and, now and then, a gust whose front crosses the room, bending the plants as it passes, carrying its
 /// effect (streaks and lifted snow) and pushing the snowflakes through its WindZone. Also passes to the shaders the entities of the room, which bend the grass and
 /// the small plants around their feet, and the waves sent by the heavy hits (weighed by <see cref="ImpactFeedback"/>).
-/// <see cref="At"/> gives the same push to what the code moves (the player's coat, <see cref="GarmentSprings"/>)
+/// <see cref="At"/> gives the same push to what the code moves (the player's coat, <see cref="GarmentSprings"/>).
+/// Each place blows its own way (<see cref="Room.place"/>): the cliffs windier with more frequent gusts, the cave calmer,
+/// Drareg's garden almost still. With the ReducedMotion setting, the gusts still bend the plants but carry no streaks
 /// </summary>
 public class Wind : MonoBehaviour
 {
@@ -31,6 +33,14 @@ public class Wind : MonoBehaviour
     [BoxGroup("Gusts"), SerializeField, Min(0.5f), SuffixLabel("m"), Tooltip("The width of the front")] private float gustWidth = 6;
     [BoxGroup("Gusts"), SerializeField, Tooltip("Carried by the front: its particles show the gust; a WindZone on it pushes the snowflakes")] private ParticleSystem gustEffectPrefab;
     [BoxGroup("Gusts"), SerializeField, Min(0), Tooltip("The WindZone's main strength at the heart of a gust")] private float gustWindZone = 1.2f;
+
+    [BoxGroup("Places"), SerializeField, Min(0), Tooltip("Scales the breeze and the gusts at the bottom of the rift")] private float caveStrength = 0.8f;
+    [BoxGroup("Places"), SerializeField, Min(0), Tooltip("Over the void")] private float cliffStrength = 1.35f;
+    [BoxGroup("Places"), SerializeField, Min(0), Tooltip("Drareg's garden: the antechamber and the boss room")] private float gardenStrength = 0.35f;
+    [BoxGroup("Places"), SerializeField, Min(0.1f), Tooltip("Scales the time between two gusts at the bottom of the rift")] private float caveGustInterval = 1.3f;
+    [BoxGroup("Places"), SerializeField, Min(0.1f)] private float cliffGustInterval = 0.6f;
+    [BoxGroup("Places"), SerializeField, Min(0.1f)] private float gardenGustInterval = 3f;
+    [BoxGroup("Places"), SerializeField, Min(0.01f), SuffixLabel("s"), Tooltip("Time the wind takes to settle to a new place's")] private float placeBlend = 2f;
 
     [BoxGroup("Entities"), SerializeField, Min(0), SuffixLabel("m"), Tooltip("The radius around an entity's feet in which the plants bend away")] private float entityRadius = 0.7f;
 
@@ -81,6 +91,8 @@ public class Wind : MonoBehaviour
     private float gustScale = 1;
     private ParticleSystem gustEffect;
     private WindZone gustZone;
+    // The place's scale of the wind, eased towards its target, and of the time between two gusts
+    private float placeStrength = 1, placeTarget = 1, placeInterval = 1;
 
     private Vector3 Direction
     {
@@ -130,13 +142,18 @@ public class Wind : MonoBehaviour
         roomCenter = bounds.center;
         // Wide of the board: the front starts and ends out of the view
         roomHalfLength = Mathf.Abs(bounds.extents.x * Direction.x) + Mathf.Abs(bounds.extents.z * Direction.z) + 12;
+        bool garden = room.type.IsGarden();
+        placeTarget = garden ? gardenStrength : room.place == RoomPlace.CLIFF ? cliffStrength : caveStrength;
+        placeInterval = garden ? gardenGustInterval : room.place == RoomPlace.CLIFF ? cliffGustInterval : caveGustInterval;
     }
 
     private void Update()
     {
         Vector3 direction = Direction;
-        Shader.SetGlobalVector(DirectionId, new Vector4(direction.x, 0, direction.z, strength));
-        breeze = direction * strength;
+        placeStrength = Mathf.MoveTowards(placeStrength, placeTarget, Time.deltaTime / placeBlend);
+        float blowing = strength * placeStrength;
+        Shader.SetGlobalVector(DirectionId, new Vector4(direction.x, 0, direction.z, blowing));
+        breeze = direction * blowing;
         UpdateGust(direction);
         Shader.SetGlobalVector(FlutterId, new Vector4(flutterSpeed, 0, 0, 0));
         PassEntities();
@@ -150,8 +167,8 @@ public class Wind : MonoBehaviour
         {
             gustBlowing = true;
             gustFront = start;
-            gustScale = Random.Range(gustVariation.x, gustVariation.y);
-            if (gustEffect != null) gustEffect.Play(true);
+            gustScale = Random.Range(gustVariation.x, gustVariation.y) * placeStrength;
+            if (gustEffect != null && !GameSettings.ReducedMotion) gustEffect.Play(true);
         }
         if (gustBlowing)
         {
@@ -160,7 +177,7 @@ public class Wind : MonoBehaviour
             {
                 gustBlowing = false;
                 gustFront = float.MaxValue;
-                nextGust = Time.time + Random.Range(gustInterval.x, gustInterval.y);
+                nextGust = Time.time + Random.Range(gustInterval.x, gustInterval.y) * placeInterval;
                 if (gustEffect != null) gustEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
         }

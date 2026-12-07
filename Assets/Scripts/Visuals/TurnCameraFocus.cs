@@ -5,7 +5,7 @@ using UnityEngine;
 /// A short, gentle nudge of the camera when the side changes: when the enemies' turns begin, it eases a little towards the
 /// first enemy to act, and back to its rest on the player's turn, at the end of the combat, of the run or when leaving the room.
 /// It only computes an offset: <see cref="ImpactFeedback"/>, the one writer of the camera's transform, adds it under its
-/// shake. Purely visual, it never waits for nor delays the gameplay
+/// shake. Purely visual, it never waits for nor delays the gameplay. None with the ReducedMotion setting
 /// </summary>
 public class TurnCameraFocus : MonoBehaviour
 {
@@ -109,6 +109,8 @@ public class TurnCameraFocus : MonoBehaviour
 
     private void MoveTo(Vector3 target, float seconds)
     {
+        // The ReducedMotion setting keeps the camera still
+        if (GameSettings.ReducedMotion) target = Vector3.zero;
         if (target == to) return; //Already there or on its way
         from = Offset;
         to = target;
