@@ -124,3 +124,14 @@ jobs:
             $env:STEAM_BRANCH "$env:STEAM_BRANCH $short (run $env:GITHUB_RUN_NUMBER)"
           if ($LASTEXITCODE -ne 0) { throw "Envoi Steam echoue (voir docs/tech/ci.md)" }
           Write-Host "::notice::Builds Windows et macOS en ligne sur la branche Steam $env:STEAM_BRANCH ($short, run $env:GITHUB_RUN_NUMBER)"
+
+  # Failure, timeout or a cancellation that is not a mere replacement by a newer push: alert in
+  # the #ci Discord channel, see alerte-ci.yml.
+  alerte:
+    needs: [build]
+    if: always() && (failure() || contains(needs.*.result, 'cancelled'))
+    uses: ./.github/workflows/alerte-ci.yml
+    permissions:
+      actions: read
+    secrets:
+      DISCORD_WEBHOOK_CI: ${{ secrets.DISCORD_WEBHOOK_CI }}

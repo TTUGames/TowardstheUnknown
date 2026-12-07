@@ -1,0 +1,111 @@
+# Discord alert (#ci channel) when a workflow that matters fails, times out or is cancelled for good.
+#
+# Reusable workflow, called by a last `alerte` job of the watched workflows:
+#
+#   alerte:
+#     needs: [<every job of the workflow>]
+#     if: always() && (failure() || contains(needs.*.result, 'cancelled'))
+#     uses: ./.github/workflows/alerte-ci.yml
+#     permissions:
+#       actions: read
+#     secrets:
+#       DISCORD_WEBHOOK_CI: ${{ secrets.DISCORD_WEBHOOK_CI }}
+#
+# It runs on GitHub (ubuntu-latest), not on the self-hosted runner: the alert goes out even when
+# the job's runner died. A job left 24 h in the queue without a runner ends as a failure and alerts
+# too, but late: queued jobs are watched elsewhere (the NAS script), not here.
+#
+# A cancellation alerts only if no newer run of the same workflow exists on the same branch: a run
+# replaced by a newer push (`cancel-in-progress`) stays silent, a job stopped by its
+# `timeout-minutes` (GitHub marks it "cancelled", not "failure") or cancelled by hand alerts. Hence
+# the caller's condition: `cancelled()` only sees the cancellation of the whole run, not a job that
+# timed out, which is read from `needs.*.result` (checked on a test run on 07/12/2026).
+# The message is in French, like the channel: repo, workflow, branch (and PR), short commit,
+# failing job and step, link to the run.
+
+name: Alerte CI (Discord)
+
+on:
+  workflow_call:
+    secrets:
+      DISCORD_WEBHOOK_CI:
+        required: false
+
+permissions:
+  actions: read
+
+jobs:
+  discord:
+    name: Discord
+    # always(): when the calling run is cancelled, a job without it would be skipped with the rest.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Poster dans #ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_CI }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${WEBHOOK:-}" ]; then
+            echo "::notice::Secret DISCORD_WEBHOOK_CI absent (run de Dependabot ?) : pas d'alerte."
+            exit 0
+          fi
+
+          run=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
+          # The jobs of the run that did not succeed, except this one ("alerte / Discord") and skipped ones.
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" --jq '.jobs[]' \
+            | jq -s '[.[] | select((.name | startswith("alerte /") | not) and .conclusion != "skipped" and .conclusion != "success" and .conclusion != null)]')
+          echo "Jobs en cause : $(jq -c '[.[] | {name, conclusion}]' <<< "$jobs")"
+
+          if jq -e 'any(.[]; .conclusion == "failure" or .conclusion == "timed_out")' <<< "$jobs" > /dev/null; then
+            etat="en échec"; couleur=15158332
+          else
+            # Only cancellations: replaced by a newer run of the same workflow on the same branch?
+            wf=$(jq -r .workflow_id <<< "$run")
+            num=$(jq -r .run_number <<< "$run")
+            branche=$(jq -r .head_branch <<< "$run")
+            plus_recents=$(gh api -X GET "repos/$REPO/actions/workflows/$wf/runs" -f branch="$branche" -f per_page=20 \
+              --jq "[.workflow_runs[] | select(.run_number > $num)] | length")
+            if [ "$plus_recents" -gt 0 ]; then
+              echo "Annulé et remplacé par un run plus récent sur $branche : pas d'alerte."
+              exit 0
+            fi
+            etat="annulée (délai dépassé ou annulation à la main)"; couleur=15105570
+          fi
+
+          # One line per job at fault: "job › step", or why it has no step.
+          etapes=$(jq -r '.[:4][] |
+            ([.steps[]? | select(.conclusion == "failure" or .conclusion == "timed_out")][0].name
+             // [.steps[]? | select(.conclusion == "cancelled")][0].name) as $etape |
+            "• \(.name) › " + (
+              if $etape then $etape
+              elif .runner_name == null or .runner_name == "" then "jamais démarré (aucun runner ?)"
+              else .conclusion end)' <<< "$jobs")
+          [ -n "$etapes" ] || etapes="• (aucun job en cause trouvé)"
+
+          payload=$(jq -n --argjson run "$run" --arg etat "$etat" --argjson couleur "$couleur" --arg etapes "$etapes" '
+            ($run.head_commit.message // "" | split("\n")[0] | .[0:80]) as $msg |
+            ($run.pull_requests[0].number // null) as $pr |
+            {
+              allowed_mentions: { parse: [] },
+              embeds: [{
+                title: ("CI \($etat) · \($run.repository.name) · \($run.name)" | .[0:250]),
+                url: $run.html_url,
+                color: $couleur,
+                description: (
+                  "**Branche** `\($run.head_branch)`" + (if $pr then " (PR #\($pr))" else "" end) + "\n" +
+                  "**Commit** `\($run.head_sha[0:7])` \($msg)\n" +
+                  "**Déclencheur** \($run.event), par \($run.triggering_actor.login // $run.actor.login)\n" +
+                  "**Étape**\n\($etapes)\n" +
+                  "[Voir le run](\($run.html_url))"
+                ) | .[0:4000]
+              }]
+            }')
+          curl -fsS --retry 3 --retry-delay 5 -H "Content-Type: application/json" -d "$payload" "$WEBHOOK" -o /dev/null
+          echo "Alerte postée : CI $etat."

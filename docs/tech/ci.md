@@ -22,6 +22,8 @@ The players' bundle identifier is `com.TTUGames.TowardsTheUnknown` (Player Setti
 
 A push that follows another cancels the running build (`concurrency`).
 
+A failed build, a build stopped by its `timeout-minutes` or cancelled by hand posts in the `#ci` Discord channel: the last job, `alerte`, calls `.github/workflows/alerte-ci.yml` on a GitHub-hosted runner (secret `DISCORD_WEBHOOK_CI`), so the alert goes out even when the Corsair runner died. A build cancelled by a newer push stays silent.
+
 ## Upkeep
 
 - **Corsair off**: the job waits in the queue (24 h at most) for the runner. `corsair on` from the Mac powers it on (auto-logon starts the runner).
