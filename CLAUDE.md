@@ -65,7 +65,7 @@ Improve these tools when a task shows a gap (a probe missing from `Playtest.cs`,
 ## Rules
 
 - A MonoBehaviour's class name matches its file name. Scenes and prefabs reference scripts by GUID and fields by name: grep the assets before deleting a script or renaming a serialized field (`[FormerlySerializedAs]`), a UnityEvent or animation event method, or a `CombatEffect` class (`[MovedFrom]`).
-- Some asset names are keys (artifacts, `EntityData`, `StatusEffectData`): renaming one requires renaming its localization keys.
+- Some asset names are keys (artifacts, `EntityData`, `StatusEffectData`, `EnemyPatternData`): renaming one requires renaming its localization keys.
 - Don't write asset, Wwise event or animator state names in the code: serialize references (`AK.Wwise.Event`, assets, fields); attack clips go on the ability data. Only `EntityAnimator` names the states and parameters of the shared `Entity.controller`, its contract.
 - Reference objects of the same prefab or scene from serialized fields; reach the others through `GameScene` (`Player`, `UI`, `Map`, `Run`). No `GameObject.Find`, tag lookups, `FindAnyObjectByType` in gameplay code, `Resources.Load` (only `GameAssets`, as a last resort) or scene overrides linking prefab instances.
 - A playable scene is `Managers/GameRig.prefab` plus a variant of `LevelDesign/Map.prefab`, nothing else: change the rig or its prefabs, never override them in a scene; a test situation is a map variant (see [architecture](docs/tech/architecture.md)).

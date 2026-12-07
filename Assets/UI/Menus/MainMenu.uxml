@@ -15,6 +15,9 @@
             <!-- The last runs (MainMenu.ShowHistory); the Classic's sheet hides it with its separator: the original had none -->
             <MenuButton name="OpenHistory" key="MenuHistory" class="main-menu__anniversary" />
             <ui:VisualElement class="separator separator--blank main-menu__anniversary" />
+            <!-- The enemies and artifacts discovered (MainMenu.ShowCompendium); hidden in the Classic as the history -->
+            <MenuButton name="OpenCompendium" key="MenuCompendium" class="main-menu__anniversary" />
+            <ui:VisualElement class="separator separator--blank main-menu__anniversary" />
             <MenuButton name="OpenCredits" key="MenuCredits" />
             <ui:VisualElement class="separator separator--blank" />
             <MenuButton name="Quit" key="MenuQuitGame" />
@@ -51,6 +54,30 @@
                 <LocalizedLabel name="HistoryEmpty" key="HistoryEmpty" class="history__empty hidden" />
                 <ui:VisualElement class="history__footer">
                     <SlantedButton name="CloseHistory" key="MenuReturn" class="outline-button panel" corners="TopLeft, BottomRight" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </SlantedPanel>
+    </ui:VisualElement>
+
+    <!-- The bestiary and the artifacts, in two tabs, built by CompendiumView -->
+    <ui:VisualElement name="Compendium" class="screen stretch">
+        <ui:VisualElement class="backdrop stretch" />
+        <SlantedPanel class="side-panel side-panel--wide panel" corners="TopLeft">
+            <ui:VisualElement class="view history">
+                <ui:VisualElement class="history__header">
+                    <LocalizedLabel key="MenuCompendium" class="title caps" />
+                    <ui:VisualElement class="accent-line" />
+                </ui:VisualElement>
+                <ui:VisualElement class="options__tabs">
+                    <MenuButton name="BestiaryTab" key="CompendiumBestiary" class="options-tab" />
+                    <MenuButton name="ArtifactsTab" key="CompendiumArtifacts" class="options-tab" />
+                    <!-- Those discovered of the tab shown -->
+                    <ui:Label name="CompendiumCount" class="compendium__count" />
+                </ui:VisualElement>
+                <ui:ScrollView name="Bestiary" class="history__runs compendium__page" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+                <ui:ScrollView name="ArtifactList" class="history__runs compendium__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+                <ui:VisualElement class="history__footer">
+                    <SlantedButton name="CloseCompendium" key="MenuReturn" class="outline-button panel" corners="TopLeft, BottomRight" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </SlantedPanel>

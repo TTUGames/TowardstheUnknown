@@ -6,8 +6,9 @@ using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// The main menu (Assets/UI/Menus/MainMenu.uxml): home, options, the last runs' history (<see cref="RunHistoryView"/>),
-/// credits and the disclaimer shown on the first launch.
+/// The main menu (Assets/UI/Menus/MainMenu.uxml): home, options, the last runs' history (<see cref="RunHistoryView"/>), the
+/// compendium of the enemies and artifacts discovered (<see cref="CompendiumView"/>), credits and the disclaimer shown on the
+/// first launch.
 /// A badge in a corner of the home gives the version and the edition played, and opens the options where it is chosen
 /// With a suspended run (<see cref="RunSave"/>), Continue goes on with it and Play
 /// asks for a second click before dropping it. A seed typed in the bottom left field starts Play's run on it, unranked
@@ -21,12 +22,15 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private UISounds sounds;
     [SerializeField, Tooltip("Every artifact: the history draws the runs' final grids")] private ArtifactCatalog catalog;
     [SerializeField, Tooltip("The rarities' colors of the artifact pieces")] private RarityPalette rarityPalette;
+    [SerializeField, Tooltip("The enemies and artifacts the compendium lists")] private CompendiumData compendium;
 
     private VisualElement home;
     private VisualElement optionsScreen;
     private VisualElement credits;
     private VisualElement historyScreen;
     private RunHistoryView history;
+    private VisualElement compendiumScreen;
+    private CompendiumView compendiumView;
     private VisualElement disclaimer;
     private OptionsView options;
     private SlantedButton badge;
@@ -44,6 +48,8 @@ public class MainMenu : MonoBehaviour
         disclaimer = root.Q("Disclaimer");
         historyScreen = root.Q("History");
         history = new RunHistoryView(historyScreen, catalog, rarityPalette, () => CanContinue, ShowHome);
+        compendiumScreen = root.Q("Compendium");
+        compendiumView = new CompendiumView(compendiumScreen, compendium, rarityPalette, ShowHome);
         options = new OptionsView(optionsScreen.Q("Options").parent, ShowHome);
         MenuScreen.Setup(root, gameObject, sounds);
 
@@ -66,6 +72,7 @@ public class MainMenu : MonoBehaviour
         Edition.Changed += RefreshBadge;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         home.Q<Button>("OpenHistory").clicked += ShowHistory;
+        home.Q<Button>("OpenCompendium").clicked += ShowCompendium;
         home.Q<Button>("OpenCredits").clicked += ShowCredits;
         home.Q<Button>("Quit").clicked += GameFlow.Quit;
         credits.Q<Button>("CloseCredits").clicked += ShowHome;
@@ -82,6 +89,7 @@ public class MainMenu : MonoBehaviour
         Edition.Changed -= OnEditionChanged;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         options?.Show(false);
+        compendiumView?.Show(false);
     }
 
     private void OnLocaleChanged(Locale locale)
@@ -90,6 +98,7 @@ public class MainMenu : MonoBehaviour
         RefreshBest();
         RefreshSeedPlaceholder();
         if (historyScreen.ClassListContains("open")) history.Refresh();
+        if (compendiumScreen.ClassListContains("open")) compendiumView.Refresh();
     }
 
     private void RefreshSeedPlaceholder() => seedField.textEdition.placeholder = Localization.UI("SeedRandom");
@@ -171,6 +180,12 @@ public class MainMenu : MonoBehaviour
 
     private void ShowCredits() => Show(credits);
 
+    private void ShowCompendium()
+    {
+        Show(compendiumScreen);
+        compendiumView.Show(true);
+    }
+
     private void ShowHistory()
     {
         history.Refresh();
@@ -184,7 +199,9 @@ public class MainMenu : MonoBehaviour
     {
         // Leaving the options closes them: their keys stop, their settings are written to disk
         if (screen != optionsScreen && optionsScreen.ClassListContains("open")) options.Show(false);
-        foreach (VisualElement other in new[] { home, optionsScreen, historyScreen, credits, disclaimer })
+        // Leaving the compendium stops its page keys
+        if (screen != compendiumScreen) compendiumView.Show(false);
+        foreach (VisualElement other in new[] { home, optionsScreen, historyScreen, compendiumScreen, credits, disclaimer })
             other.EnableInClassList("open", other == screen);
         MenuScreen.FocusFirst(screen);
     }

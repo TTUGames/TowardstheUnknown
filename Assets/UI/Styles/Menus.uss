@@ -558,6 +558,124 @@
     border-color: var(--color-line-faint);
 }
 
+/* The main menu's compendium (CompendiumView): the history's panel, with the options' tabs above its two pages */
+.history__runs.compendium__page {
+    height: 600px;
+}
+
+/* Those discovered of the tab shown, at the tabs' right end */
+.compendium__count {
+    margin-left: auto;
+    align-self: center;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+}
+
+/* A rarity's title over its artifacts */
+.compendium__section {
+    margin: 24px 0 4px 0;
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-lg);
+    color: var(--color-accent);
+}
+
+.compendium-entry {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 18px 0;
+    border-bottom-width: var(--border-width);
+    border-color: var(--color-line-subtle);
+}
+
+/* The enemy's timeline icon; a silhouette until it is met */
+.compendium-entry__portrait {
+    flex-shrink: 0;
+    width: 120px;
+    height: 96px;
+    margin-right: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.compendium-entry--locked > .compendium-entry__portrait {
+    -unity-background-image-tint-color: var(--color-text-dark);
+    opacity: 0.6;
+}
+
+/* The artifact's piece, in cells of --slot-size; an empty frame until it is held */
+.compendium-entry__piece {
+    flex-shrink: 0;
+    width: 120px;
+    min-height: 64px;
+    margin-right: 28px;
+    align-items: center;
+    --slot-size: 32;
+}
+
+.compendium-entry--locked > .compendium-entry__piece {
+    width: 96px;
+    height: 64px;
+    margin-left: 12px;
+    margin-right: 40px;
+    border-width: var(--border-width);
+    border-color: var(--color-line-faint);
+}
+
+.compendium-entry__column {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.compendium-entry__title {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.compendium-entry__name {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-xl);
+    color: var(--color-text);
+}
+
+.compendium-entry--locked .compendium-entry__name {
+    color: var(--color-muted);
+}
+
+.compendium-entry__text,
+.compendium-entry__effects {
+    margin-top: 6px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: normal;
+}
+
+.compendium-entry__effects {
+    --highlight-color: var(--color-accent);
+}
+
+.compendium-entry__stats {
+    margin-top: 8px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+}
+
+.compendium-entry__heading {
+    margin-top: 12px;
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+}
+
+.compendium-entry__defeats {
+    margin-top: 10px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-light);
+}
+
 .main-menu {
     align-items: center;
     justify-content: center;
@@ -597,6 +715,11 @@
 
 .main-menu .separator {
     margin: 10px 0;
+}
+
+/* With Continue, seven buttons: tighter, so that Quit stays clear of the bottom edge */
+.main-menu--continue .separator {
+    margin: 4px 0;
 }
 
 .main-menu__play {
