@@ -36,8 +36,10 @@ public class PlayerMove : TacticsMove, IPlayerMode
 	public void OnTileClicked(Tile tile)
     {
         if (turnSystem.IsCombat) {
-            //A move waits for the cast playing: the tile blinks, in an edition with the refusal feedback and the cast queue
+            //A move clicked while casts play goes after them, with the cast queue (EditionProfile.castQueue); otherwise it
+            //waits for them: the tile blinks, in an edition with the refusal feedback
             if (ActionManager.IsBusy) {
+                if (Edition.Profile.castQueue && TryGetComponent(out PlayerAttack attack) && attack.QueueMove(tile)) return;
                 if (TryGetComponent(out PlayerTurn turn)) turn.RefuseClick(tile);
                 return;
             }

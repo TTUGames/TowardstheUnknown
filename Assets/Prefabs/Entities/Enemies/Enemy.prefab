@@ -110,6 +110,7 @@ GameObject:
   - component: {fileID: 2959735650177067860}
   - component: {fileID: 5128472796898394209}
   - component: {fileID: 6164177953262193025}
+  - component: {fileID: 1355617245405717940}
   - component: {fileID: 316262475176345755}
   m_Layer: 7
   m_Name: Enemy
@@ -412,6 +413,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d65c3349acd2734eacb121d71dd6ba8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyGlow
+--- !u!114 &1355617245405717940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7528982324253057741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8440551a38eb74af39988f41e0554f6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusAuras
+  armorAura: {fileID: 7167955987136756287, guid: ca379ea7c8b68436aa3a54adf0dfb552, type: 3}
 --- !u!114 &316262475176345755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -427,6 +441,7 @@ MonoBehaviour:
   edition: 0
   objects: []
   behaviours:
+  - {fileID: 1355617245405717940}
   - {fileID: 6164177953262193025}
   - {fileID: 2959735650177067860}
   - {fileID: 1666594470913605810}
