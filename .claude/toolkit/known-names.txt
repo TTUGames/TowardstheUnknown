@@ -72,3 +72,20 @@ UIR
 Smell
 Yawn
 RenderTreeCompositor
+# URP global settings (the Classic pipeline's build label)
+IncludeAdditionalRPAssets
+# CI (docs/tech/ci.md): the doc check doesn't index the dot folders, and the runner's paths, actions and secrets are outside the repo
+.github
+.github/scripts/steam-upload.sh
+.github/workflows/alerte-ci.yml
+.github/workflows/steam-anniversary.yml
+/mnt
+/opt/steamcmd
+/root/Steam/config/config.vdf
+/usr/local/bin
+actions/checkout
+DISCORD_WEBHOOK_CI
+STEAM_USERNAME
+# The macOS bundle identifier (com.TTUGames.TowardsTheUnknown)
+TTUGames
+TowardsTheUnknown

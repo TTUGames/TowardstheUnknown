@@ -83,6 +83,27 @@
     margin: 0;
 }
 
+/* Under the pause's buttons: where leaving resumes the run */
+.pause__note {
+    margin-top: 24px;
+    -unity-text-align: middle-right;
+    white-space: normal;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* Under Continue: the run it resumes, or why it could not be */
+.main-menu__continue-note {
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-top: -6px;
+}
+
+.main-menu__continue-note--failed {
+    color: var(--color-warning);
+}
+
 /* The run so far, on the game's side of the pause: slides in with it, gives way to the options */
 .run-summary {
     position: absolute;

@@ -24,13 +24,13 @@ Play mode starts without a domain reload (Project Settings > Editor > Enter Play
 
 ## Input
 
-Input goes through the Input System: `Core/Input/Controls.inputactions` and its generated `Controls` class, owned by the static `GameInput`. The player may rebind its keyboard keys in the options (`ControlsPage`): read a key's name with `GetBindingDisplayString`, never a literal, since `GameInput` applies the saved overrides.
+Input goes through the Input System: `Core/Input/Controls.inputactions` and its generated `Controls` class, owned by the static `GameInput`. The player may rebind its keyboard keys in the options (`ControlsPage`): read a key's name with `GetBindingDisplayString` (or `HintCard.Key`), never a literal, since `GameInput` applies the saved overrides. A key can change while its text is shown: `GameInput.BindingsChanged` (static) follows a rebind or a reset, and a localized text naming keys takes them as arguments through `KeyText.Bind` (see [UI components](../features/ui.md#components)) rather than writing them in the string table.
 
 What is saved for the player (settings, progress) goes through `Prefs`, a JSON file Steam Auto-Cloud can sync, never `PlayerPrefs` (see [saved settings](../features/run-and-platforms.md#saved-settings)).
 
 | Map | Actions |
 |---|---|
-| `Gameplay` | `Point`, `Select`, `Cancel`, `Skill1` to `Skill9`, `EndTurn` (Space: presses the HUD's action button), `ShowThreats` (Alt held: every enemy's threatened tiles, `ThreatTiles`) |
+| `Gameplay` | `Point`, `Select`, `Cancel`, `Skill1` to `Skill9` and `Skill0` (the tenth artifact, key 0), `EndTurn` (Space: presses the HUD's action button), `ShowThreats` (Alt held: every enemy's threatened tiles, `ThreatTiles`) |
 | `Inventory` | `Point`, `Grab`, `Rotate` |
 | `Menus` | `ToggleInventory`, `Back`, `SwitchEdition` (F2: switches between the Anniversary and the Classic [editions](../features/editions.md)), `PreviousPage` and `NextPage` (Q and E by their place on the keyboard, LB and RB: the options' pages) |
 | `UI` | Bound to the `InputSystemUIInputModule` of the EventSystems |
@@ -74,6 +74,8 @@ Prefer events to per-frame polling and to gameplay calling the UI. Besides the [
 | `ChangeUI.MenuChanged` (a menu opens or closes) | HUD tooltips (blocked while a menu is open) |
 | `Edition.Changed` (static) | `EditionOnly`, `EditionLight`, `EditionMix`, `Hud`, `MenuScreen`, `OptionsView`, `JournalView`, `MainMenu`, `RunStats` (`MixedEditions`), `TileOverlay`, `Collectable`, `EntityAnimator`, `PlayerGlow`, `PlayerTurn` (see [editions](../features/editions.md)) |
 | `Discoveries.Discovered` (static: a first discovery, its ID and whether it is an enemy) | `JournalView` (builds its pages again), `DiscoveryToast` (the HUD's card) |
+| `Progress.Erased` (static: the history, totals, discoveries and best score erased from the options) | `JournalView` (builds its pages again) |
+| `GameInput.BindingsChanged` (static: a key rebound, or the defaults given back) | `KeyText` labels, the options' page keys (`OptionsView`) |
 | `ActionManager.QueueFree` | See [Action queue](architecture.md#action-queue) |
 
 Subscribe in `OnEnable` (or when a plain class is built) and unsubscribe in `OnDisable` (or `Dispose`); a listener of an object that can be destroyed first checks it for null before unsubscribing.

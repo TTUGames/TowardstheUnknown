@@ -57,19 +57,19 @@ public class InventoryDrag
     }
 
     /// <summary>
-    /// Turns the item in hand, called by the rotate input action
+    /// Turns the item in hand a quarter counterclockwise, or clockwise; called by the rotate input action
     /// </summary>
-    public void Rotate()
+    public void Rotate(bool clockwise = false)
     {
         if (itemInHand == null) return;
         sounds.artifactRotate.Post(soundEmitter);
-        itemInHand.rotation = (itemInHand.rotation + 90) % 360;
-        // The item turns a quarter counterclockwise around the pointer, which stays on the same part of it
-        grabOffset = new Vector2(grabOffset.y, -grabOffset.x);
+        itemInHand.rotation = (itemInHand.rotation + (clockwise ? 270 : 90)) % 360;
+        // The item turns around the pointer, which stays on the same part of it
+        grabOffset = clockwise ? new Vector2(-grabOffset.y, grabOffset.x) : new Vector2(grabOffset.y, -grabOffset.x);
         TetrisInventory.SetRotation(itemInHandImage, itemInHand);
         Follow(PointerPanelPosition);
         // Placed and turned at once, it swings there from its former orientation (the original's didn't swing)
-        if (Edition.Profile.pieceTurnAnimation) itemInHandImage.PlayTurn();
+        if (Edition.Profile.pieceTurnAnimation) itemInHandImage.PlayTurn(clockwise);
     }
 
     /// <summary>
@@ -109,6 +109,11 @@ public class InventoryDrag
     }
 
     /// <summary>
+    /// A double click found no room for its artifact in this grid
+    /// </summary>
+    public event System.Action<TetrisInventory> StoreRefused;
+
+    /// <summary>
     /// A double click on an artifact puts it in the first slot of the other open grid it fits in, in any of its rotations:
     /// from the chest to the player's grid, or back; one that fits nowhere stays, refused
     /// </summary>
@@ -137,6 +142,7 @@ public class InventoryDrag
         (Edition.Profile.refusalFeedback ? sounds.artifactRefused : sounds.artifactDrop).Post(soundEmitter);
         item.rotation = rotation;
         from.AddItem(item.slot, item, true, index);
+        StoreRefused?.Invoke(to);
         return true;
     }
 

@@ -55,7 +55,12 @@ public class BannerPanel : IDisposable
         Show(Localization.UI("BannerCombat"), "banner--combat");
     }
 
-    private void OnBossIntroStarted(EntityStats boss, float seconds) => Show(Localization.Entity(boss.ID), "banner--boss");
+    // The boss's name, its title under it, smaller
+    private void OnBossIntroStarted(EntityStats boss, float seconds)
+    {
+        string title = Localization.EntityTitle(boss.ID);
+        Show(Localization.Entity(boss.ID) + (title != null ? $"\n<size=45%>{title}</size>" : ""), "banner--boss");
+    }
 
     private void OnCombatEnded() => Show(Localization.UI("BannerVictory"), "banner--victory");
 

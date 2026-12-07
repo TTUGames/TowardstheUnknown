@@ -12,6 +12,7 @@ public class RunStats : MonoBehaviour
 
     // By ID of the kill family
     private readonly Dictionary<string, int> kills = new Dictionary<string, int>();
+    private readonly List<RunHistory.VariantKills> variantKills = new();
 
     public string PlayerName { get; private set; }
     public int KillCount { get; private set; }
@@ -25,6 +26,11 @@ public class RunStats : MonoBehaviour
     /// The kills by ID of the kill family
     /// </summary>
     public IReadOnlyDictionary<string, int> Kills => kills;
+
+    /// <summary>
+    /// Among the kills, those of an ID other than its family's (the Great Kameiko among the Kameiko)
+    /// </summary>
+    public IReadOnlyList<RunHistory.VariantKills> VariantKills => variantKills;
 
     /// <summary>
     /// Seconds played since the run started, the pauses left out, frozen at the run's end
@@ -76,6 +82,8 @@ public class RunStats : MonoBehaviour
             save.killFamilies.Add(kill.Key);
             save.killCounts.Add(kill.Value);
         }
+        foreach (RunHistory.VariantKills variant in variantKills)
+            save.variantKills.Add(new RunHistory.VariantKills { family = variant.family, id = variant.id, count = variant.count });
     }
 
     // A suspended run's progress
@@ -92,6 +100,8 @@ public class RunStats : MonoBehaviour
             kills[save.killFamilies[i]] = save.killCounts[i];
             KillCount += save.killCounts[i];
         }
+        foreach (RunHistory.VariantKills variant in save.variantKills)
+            variantKills.Add(new RunHistory.VariantKills { family = variant.family, id = variant.id, count = variant.count });
     }
 
     private void OnEnable()
@@ -144,6 +154,8 @@ public class RunStats : MonoBehaviour
     /// </summary>
     public static int BestScore => Prefs.GetInt(BestScoreKey, 0);
 
+    public static void ClearBestScore() => Prefs.DeleteKey(BestScoreKey);
+
     /// <summary>
     /// The best score before this run, and whether this run beat it; once, at the end of the run, a ranked run's higher score
     /// becomes the best (the tests' fixed maps and the chosen seeds don't count, <see cref="Map.IsRanked"/>)
@@ -170,6 +182,12 @@ public class RunStats : MonoBehaviour
         {
             string family = entity.Data.KillFamily.ID;
             kills[family] = KillsOf(family) + 1;
+            if (entity.ID != family)
+            {
+                RunHistory.VariantKills variant = variantKills.Find(kill => kill.id == entity.ID);
+                if (variant == null) variantKills.Add(variant = new RunHistory.VariantKills { family = family, id = entity.ID });
+                variant.count++;
+            }
             KillCount++;
             Changed?.Invoke();
         }

@@ -15,6 +15,8 @@ public class MinimapPanel
     private const int RoomSize = 40;
     // The original's grid: 30 point rooms, touching, from the top left of the view
     private const int OriginalRoomSize = 30;
+    // The rooms this far from the current one, centered, are cut by the view's edge
+    private const int EdgeDistance = 3;
 
     private VisualElement root;
     private VisualElement[,] rooms;
@@ -191,6 +193,10 @@ public class MinimapPanel
                 room.EnableInClassList("current", position == currentRoom && visited.Contains(position));
                 room.EnableInClassList("loot", roomInfos[x][y].HasLoot);
                 room.EnableInClassList("targeted", position == targetRoom);
+                // Centered, the rooms three away straddle the view's edge: its sheet fades them (minimap-room--edge)
+                Vector2Int offset = position - currentRoom;
+                bool edge = Edition.Profile.minimapCentered && Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.y)) >= EdgeDistance;
+                room.EnableInClassList("minimap-room--edge", edge);
                 if (position != targetRoom) room.RemoveFromClassList("targeted--beat");
             }
     }

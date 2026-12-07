@@ -32,6 +32,7 @@ public static class RunSave
         public int visitedRoomCount;
         public List<string> killFamilies = new();
         public List<int> killCounts = new();
+        public List<RunHistory.VariantKills> variantKills = new();
         // Seconds played so far, the pauses left out
         public float duration;
         // The edition changed during the run
@@ -64,6 +65,24 @@ public static class RunSave
     }
 
     public static bool Exists => File.Exists(FilePath);
+
+    /// <summary>
+    /// The suspended run as Continue would resume it, with when it was written; null if there is none or it can't be resumed
+    /// </summary>
+    public static (Data data, DateTime written)? Peek()
+    {
+        if (!Exists) return null;
+        Data data = SafeFile.Read<Data>(FilePath, "Run save");
+        if (data == null || data.version != Version) return null;
+        try
+        {
+            return (data, File.GetLastWriteTime(FilePath));
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// Reads the save for the run about to load: false if there is none or it can't be read (then deleted)

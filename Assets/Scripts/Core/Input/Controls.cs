@@ -213,6 +213,16 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""Skill0"",
+                    ""type"": ""Button"",
+                    ""id"": ""a4660e38-5373-43fc-b74d-c81d0a13347f"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""EndTurn"",
                     ""type"": ""Button"",
                     ""id"": ""c3e96c93-d143-4a84-a4ee-44e1194bce60"",
@@ -363,6 +373,17 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""Skill9"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""2f50fc27-d88b-4e7a-a118-23673749bf41"",
+                    ""path"": ""<Keyboard>/0"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""Skill0"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1112,6 +1133,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         m_Gameplay_Skill7 = m_Gameplay.FindAction("Skill7", throwIfNotFound: true);
         m_Gameplay_Skill8 = m_Gameplay.FindAction("Skill8", throwIfNotFound: true);
         m_Gameplay_Skill9 = m_Gameplay.FindAction("Skill9", throwIfNotFound: true);
+        m_Gameplay_Skill0 = m_Gameplay.FindAction("Skill0", throwIfNotFound: true);
         m_Gameplay_EndTurn = m_Gameplay.FindAction("EndTurn", throwIfNotFound: true);
         m_Gameplay_ShowThreats = m_Gameplay.FindAction("ShowThreats", throwIfNotFound: true);
         // Inventory
@@ -1244,6 +1266,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Gameplay_Skill7;
     private readonly InputAction m_Gameplay_Skill8;
     private readonly InputAction m_Gameplay_Skill9;
+    private readonly InputAction m_Gameplay_Skill0;
     private readonly InputAction m_Gameplay_EndTurn;
     private readonly InputAction m_Gameplay_ShowThreats;
     /// <summary>
@@ -1305,6 +1328,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Gameplay/Skill9".
         /// </summary>
         public InputAction @Skill9 => m_Wrapper.m_Gameplay_Skill9;
+        /// <summary>
+        /// Provides access to the underlying input action "Gameplay/Skill0".
+        /// </summary>
+        public InputAction @Skill0 => m_Wrapper.m_Gameplay_Skill0;
         /// <summary>
         /// Provides access to the underlying input action "Gameplay/EndTurn".
         /// </summary>
@@ -1375,6 +1402,9 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @Skill9.started += instance.OnSkill9;
             @Skill9.performed += instance.OnSkill9;
             @Skill9.canceled += instance.OnSkill9;
+            @Skill0.started += instance.OnSkill0;
+            @Skill0.performed += instance.OnSkill0;
+            @Skill0.canceled += instance.OnSkill0;
             @EndTurn.started += instance.OnEndTurn;
             @EndTurn.performed += instance.OnEndTurn;
             @EndTurn.canceled += instance.OnEndTurn;
@@ -1428,6 +1458,9 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @Skill9.started -= instance.OnSkill9;
             @Skill9.performed -= instance.OnSkill9;
             @Skill9.canceled -= instance.OnSkill9;
+            @Skill0.started -= instance.OnSkill0;
+            @Skill0.performed -= instance.OnSkill0;
+            @Skill0.canceled -= instance.OnSkill0;
             @EndTurn.started -= instance.OnEndTurn;
             @EndTurn.performed -= instance.OnEndTurn;
             @EndTurn.canceled -= instance.OnEndTurn;
@@ -2197,6 +2230,13 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSkill9(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Skill0" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnSkill0(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "EndTurn" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

@@ -97,6 +97,27 @@
     opacity: 1;
 }
 
+/* A double click refused: no room in the grid it was sent to; shown for --confirm-duration */
+.no-room {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-md);
+    color: var(--color-warning);
+    -unity-text-align: middle-center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--duration-fast);
+    --confirm-duration: var(--duration-confirm);
+}
+
+.no-room--shown {
+    opacity: 1;
+}
+
 /* A cell's outline, a thin square inset in its 80 points */
 .inventory-slot {
     position: absolute;
@@ -228,9 +249,10 @@
     border-bottom-color: var(--color-separator);
 }
 
+/* The body font from the small size: Kallisto's small capitals blur at 720p (S read as G) */
 .player-info__line {
-    -unity-font-definition: var(--font-display);
-    font-size: var(--font-size-xs);
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     margin: 2px 0;
 }

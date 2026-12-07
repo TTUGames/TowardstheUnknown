@@ -37,7 +37,7 @@ public class PlayerTurn : EntityTurn
 
         Controls.GameplayActions gameplay = GameInput.Controls.Gameplay;
         skillActions = new[] { gameplay.Skill1, gameplay.Skill2, gameplay.Skill3, gameplay.Skill4, gameplay.Skill5,
-            gameplay.Skill6, gameplay.Skill7, gameplay.Skill8, gameplay.Skill9 };
+            gameplay.Skill6, gameplay.Skill7, gameplay.Skill8, gameplay.Skill9, gameplay.Skill0 };
         skillHandlers = new System.Action<InputAction.CallbackContext>[skillActions.Length];
         for (int i = 0; i < skillActions.Length; i++)
         {

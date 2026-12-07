@@ -41,6 +41,7 @@ public class OptionsView
     public OptionsView(VisualElement root, Action back)
     {
         this.root = root;
+        KeyText.Bind(root.Q<Label>("EditionShortcut"), "OptionsEditionShortcut", () => GameInput.Controls.Menus.SwitchEdition);
         foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
         {
             GameSetting boundSetting = setting;
@@ -82,6 +83,23 @@ public class OptionsView
         autoQualityResult = root.Q<Label>("AutoQualityResult");
         autoQuality.clicked += AutoQuality;
         root.Q<Button>("OpenLogs").clicked += ErrorLog.OpenFolder;
+        var copyInfo = root.Q<SlantedButton>("CopyInfo");
+        copyInfo.clicked += () => {
+            UnityEngine.GUIUtility.systemCopyBuffer = Progress.BugReportInfo();
+            Acknowledge(copyInfo, "OptionsCopyInfo", "OptionsCopied");
+        };
+        var hintsAgain = root.Q<SlantedButton>("ShowHintsAgain");
+        hintsAgain.clicked += () => {
+            Progress.ShowHintsAgain();
+            Acknowledge(hintsAgain, "OptionsHintsAgain", "OptionsDone");
+        };
+        var erase = root.Q<SlantedButton>("EraseProgress");
+        var eraseConfirm = new SecondClick(erase, "OptionsEraseConfirm");
+        erase.clicked += () => {
+            if (!eraseConfirm.Confirm()) return;
+            Progress.Erase();
+            Acknowledge(erase, "OptionsEraseProgress", "OptionsDone");
+        };
 
         controlsPage = root.Q("Controls");
         controls = new ControlsPage(controlsPage);
@@ -211,6 +229,15 @@ public class OptionsView
             });
     }
 
+    private static readonly CustomStyleProperty<string> acknowledgeDurationProperty = new("--acknowledge-duration");
+
+    // The button reads what it did for a moment (--acknowledge-duration), then its key again
+    private static void Acknowledge(SlantedButton button, string key, string doneKey)
+    {
+        button.key = doneKey;
+        button.schedule.Execute(() => button.key = key).StartingIn(button.customStyle.Milliseconds(acknowledgeDurationProperty, 1500));
+    }
+
     // How many errors were logged since the launch, so that a player knows a bug report is worth it
     private void ShowLogErrors()
     {
@@ -242,7 +269,16 @@ public class OptionsView
 
     private void AddPageKey(Label label, UnityEngine.InputSystem.InputAction action, string format, int step)
     {
-        label.text = string.Format(format, UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(action, 0));
+        // Written again when the controls page rebinds the key
+        void Write() => label.text = string.Format(format, UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(action, 0));
+        Write();
+        GameInput.BindingsChanged += Write;
+        label.RegisterCallback<AttachToPanelEvent>(_ => {
+            GameInput.BindingsChanged -= Write;
+            GameInput.BindingsChanged += Write;
+            Write();
+        });
+        label.RegisterCallback<DetachFromPanelEvent>(_ => GameInput.BindingsChanged -= Write);
         label.RegisterCallback<ClickEvent>(_ => TurnPage(step));
     }
 

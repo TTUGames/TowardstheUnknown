@@ -103,7 +103,7 @@ public class SkillsBar : IDisposable
 
     private SkillSlot CreateSkill(int index)
     {
-        // The keys 1 to 9 select the first skills
+        // The keys 1 to 9, then 0, select the first ten skills
         var skill = new SkillSlot();
         skill.RegisterCallback<PointerDownEvent>(_ => Select(index));
         skill.RegisterCallback<PointerEnterEvent>(_ => {

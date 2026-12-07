@@ -2,7 +2,8 @@ using System;
 
 /// <summary>
 /// The hints of the first combat, each shown once ever (<see cref="HintCard"/>), above the skills bar: choosing the start
-/// tile at the first deploy, moving and casting at the player's first turn, ending the turn once the energy is first spent.
+/// tile at the first deploy, moving and casting at the player's first turn, ending the turn once the energy is first spent,
+/// leaving by an exit and opening the bag after the first victory.
 /// The chest's is the inventory's (<see cref="InventoryScreen"/>)
 /// </summary>
 public class HudHints : IDisposable
@@ -10,6 +11,7 @@ public class HudHints : IDisposable
     private const string DeployHint = "Deploy";
     private const string TurnHint = "Turn";
     private const string EndTurnHint = "EndTurn";
+    private const string ExploreHint = "Explore";
 
     private readonly HintCard card;
     private readonly PlayerTurn player;
@@ -22,7 +24,7 @@ public class HudHints : IDisposable
         GameEvents.DeployChoiceShown += OnDeployChoiceShown;
         GameEvents.CombatStarted += OnCombatStarted;
         GameEvents.CombatEnded += OnCombatEnded;
-        GameEvents.RoomLeft += OnCombatEnded;
+        GameEvents.RoomLeft += OnRoomLeft;
         TurnSystem.Instance.TurnChanged += OnTurnChanged;
         player.Stats.EnergyChanged += OnEnergyChanged;
         Edition.Changed += OnEditionChanged;
@@ -33,7 +35,7 @@ public class HudHints : IDisposable
         GameEvents.DeployChoiceShown -= OnDeployChoiceShown;
         GameEvents.CombatStarted -= OnCombatStarted;
         GameEvents.CombatEnded -= OnCombatEnded;
-        GameEvents.RoomLeft -= OnCombatEnded;
+        GameEvents.RoomLeft -= OnRoomLeft;
         // The turn system may be destroyed first when the scene unloads
         if (TurnSystem.Instance != null) TurnSystem.Instance.TurnChanged -= OnTurnChanged;
         if (player != null) player.Stats.EnergyChanged -= OnEnergyChanged;
@@ -44,7 +46,15 @@ public class HudHints : IDisposable
 
     private void OnCombatStarted() => card.Hide(DeployHint);
 
-    private void OnCombatEnded() => card.Hide();
+    // After the first victory: the exits open again, and the bag opens at any time, which the spawn's chest opening by itself
+    // never taught
+    private void OnCombatEnded()
+    {
+        card.Hide();
+        card.TryShow(ExploreHint, "HintExplore", HintCard.Key(GameInput.Controls.Menus.ToggleInventory));
+    }
+
+    private void OnRoomLeft() => card.Hide();
 
     private void OnTurnChanged()
     {

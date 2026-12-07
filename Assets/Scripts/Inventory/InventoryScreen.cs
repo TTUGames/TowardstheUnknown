@@ -30,6 +30,7 @@ public class InventoryScreen : MonoBehaviour
     private VisualElement screen;
     private VisualElement playerInfoPanel;
     private VisualElement chestPanel;
+    private const string NoRoomShownClassName = "no-room--shown";
     private VisualElement chestWarning;
     private Label gridCount;
     private IVisualElementScheduledItem warningEnd;
@@ -52,11 +53,15 @@ public class InventoryScreen : MonoBehaviour
         playerInfoPanel = screen.Q("PlayerInfo");
         chestPanel = screen.Q("Chest");
         chestWarning = screen.Q("ChestWarning");
+        // The keys as bound: Rotate, ToggleInventory and Back can be rebound
+        KeyText.Bind(screen.Q<Label>("ControlsHint"), "InventoryControlsHint", () => GameInput.Controls.Inventory.Rotate,
+            () => GameInput.Controls.Menus.ToggleInventory, () => GameInput.Controls.Menus.Back);
         MenuScreen.Setup(screen, gameObject, sounds);
         PlayerInventory.Show(GameScene.Player.Inventory.Data);
         PlayerInventory.Bind(screen.Q("PlayerGrid"), rarityPalette);
         Chest.Bind(screen.Q("ChestGrid"), rarityPalette);
         drag = new InventoryDrag(screen, screen.Q("Hand"), OpenInventories, ShowDescription, gameObject, sounds);
+        drag.StoreRefused += OnStoreRefused;
         gridCount = screen.Q<Label>("GridCount");
         chestHint = screen.Q<HintCard>("ChestHint");
         drag.HandChanged += RefreshGridCount;
@@ -117,12 +122,14 @@ public class InventoryScreen : MonoBehaviour
         GameInput.Controls.Inventory.Rotate.canceled -= OnRotate;
     }
 
-    // On the press, or on the right button's release where the edition says so (EditionProfile.rotateOnRightPress)
+    // On the press, or on the right button's release where the edition says so (EditionProfile.rotateOnRightPress); Shift held
+    // turns it the other way, where the edition has both ways (EditionProfile.rotateBothWays)
     private void OnRotate(InputAction.CallbackContext context)
     {
         if (!IsOpen) return;
         bool onRelease = context.control.device is Mouse && !Edition.Profile.rotateOnRightPress;
-        if (onRelease ? context.canceled : context.performed) drag.Rotate();
+        bool clockwise = Edition.Profile.rotateBothWays && Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+        if (onRelease ? context.canceled : context.performed) drag.Rotate(clockwise);
     }
 
     private IEnumerable<TetrisInventory> OpenInventories()
@@ -170,6 +177,15 @@ public class InventoryScreen : MonoBehaviour
         warningEnd?.Pause();
         warningEnd = chestWarning.schedule.Execute(HideChestWarning).StartingIn(chestWarning.customStyle.Milliseconds(confirmDurationProperty, 3000));
         return true;
+    }
+
+    // Says why a double click was refused, under the grid without room (the original only refused)
+    private void OnStoreRefused(TetrisInventory to)
+    {
+        if (!Edition.Profile.refusalFeedback) return;
+        Label label = screen.Q(to == PlayerInventory ? "PlayerInventory" : "Chest").Q<Label>("NoRoom");
+        label.AddToClassList(NoRoomShownClassName);
+        label.schedule.Execute(() => label.RemoveFromClassList(NoRoomShownClassName)).StartingIn(label.customStyle.Milliseconds(confirmDurationProperty, 2000));
     }
 
     private void HideChestWarning()

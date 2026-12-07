@@ -24,6 +24,15 @@ public static class RunTotals
     public static float FastestVictory => CaughtUp(() => Prefs.GetFloat(Prefix + "FastestVictory"));
 
     /// <summary>
+    /// Sets every total back to 0 (<see cref="Progress.Erase"/>)
+    /// </summary>
+    public static void Clear()
+    {
+        Prefs.DeleteKeys(Prefix);
+        Prefs.SetInt(CaughtUpKey, 1);
+    }
+
+    /// <summary>
     /// Adds a run recorded in the history: its result, time, rooms and kills
     /// </summary>
     public static void Add(RunHistory.Run run)

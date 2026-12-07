@@ -8,6 +8,16 @@ public static class GameInput
 {
     private static Controls controls;
 
+    /// <summary>
+    /// A key was rebound or the default keys given back: the texts naming keys write them again (<see cref="KeyText"/>)
+    /// </summary>
+    public static event System.Action BindingsChanged;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() {
+        BindingsChanged = null;
+    }
+
     // Created before the first scene loads, or again after a script reload in Play Mode, which resets the static fields
     public static Controls Controls => controls ??= Create();
 
@@ -38,6 +48,7 @@ public static class GameInput
     public static void SaveBindings() {
         Prefs.SetString(BindingsKey, Controls.asset.SaveBindingOverridesAsJson());
         Prefs.Save();
+        BindingsChanged?.Invoke();
     }
 
     /// <summary>
@@ -47,6 +58,7 @@ public static class GameInput
         Controls.asset.RemoveAllBindingOverrides();
         Prefs.DeleteKey(BindingsKey);
         Prefs.Save();
+        BindingsChanged?.Invoke();
     }
 
     /// <summary>

@@ -31,6 +31,7 @@
             <ui:VisualElement name="ChestGrid" class="inventory-grid" />
             <!-- Shown by a first closing while artifacts are left in the chest -->
             <LocalizedLabel name="ChestWarning" key="ChestLossWarning" class="chest-warning" picking-mode="Ignore" />
+            <LocalizedLabel name="NoRoom" key="ChestNoRoom" class="no-room" picking-mode="Ignore" />
         </SlantedPanel>
 
         <SlantedPanel name="Description" class="inventory-panel inventory-panel--center panel" corners="TopLeft, TopRight">
@@ -59,7 +60,7 @@
                 <ui:Label name="ArtifactEffects" class="artifact-info__box-text" />
             </ui:VisualElement>
             <!-- How to move, store, turn the pieces and close -->
-            <LocalizedLabel key="InventoryControlsHint" class="inventory-hint" picking-mode="Ignore" />
+            <ui:Label name="ControlsHint" class="inventory-hint" picking-mode="Ignore" />
         </SlantedPanel>
 
         <SlantedPanel name="PlayerInventory" class="inventory-panel inventory-panel--right panel" corners="TopLeft, BottomRight" dots="TopRight">
@@ -68,6 +69,8 @@
             <ui:VisualElement name="PlayerGrid" class="inventory-grid" />
             <!-- The slots taken out of the grid's (InventoryScreen.RefreshGridCount) -->
             <ui:Label name="GridCount" class="grid-count" picking-mode="Ignore" />
+            <!-- A double click refused for want of room (InventoryScreen.OnStoreRefused) -->
+            <LocalizedLabel name="NoRoom" key="InventoryNoRoom" class="no-room" picking-mode="Ignore" />
         </SlantedPanel>
 
         <ui:VisualElement name="Hand" class="inventory__hand stretch" picking-mode="Ignore" />

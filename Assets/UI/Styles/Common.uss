@@ -114,6 +114,9 @@
     --font-size-stat: 17px;
     --font-size-popup: 26px;
     --font-size-popup-lg: 30px;
+    /* The health lost and the high roll's popups (Hud.uss), scaled with the text size as the other popups */
+    --font-size-popup-hit: 36px;
+    --font-size-popup-high: 40px;
     --font-size-cooldown: 32px;
     --font-size-title: 40px;
     --font-size-menu: 42px;
@@ -168,6 +171,8 @@
     --font-size-stat: 20px;
     --font-size-popup: 30px;
     --font-size-popup-lg: 34px;
+    --font-size-popup-hit: 41px;
+    --font-size-popup-high: 46px;
 }
 
 .text-scale-130 {
@@ -181,6 +186,8 @@
     --font-size-stat: 22px;
     --font-size-popup: 34px;
     --font-size-popup-lg: 39px;
+    --font-size-popup-hit: 47px;
+    --font-size-popup-high: 52px;
 }
 
 /* A screen fills the 16:9 area and fades in when it gets the open class */
@@ -690,6 +697,8 @@
 }
 
 .setting > .outline-button {
+    /* A button that acts reads what it did this long (OptionsView.Acknowledge) */
+    --acknowledge-duration: 1.5s;
     min-width: 0;
     /* As wide as a slider and its value */
     width: 380px;

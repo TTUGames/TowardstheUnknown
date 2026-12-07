@@ -143,14 +143,14 @@ public class ArtifactPiece : VisualElement
     }
 
     /// <summary>
-    /// Plays a quarter turn counterclockwise, the piece having just been turned to its new orientation around its anchor:
+    /// Plays a quarter turn (counterclockwise, or clockwise), the piece having just been turned to its new orientation around its anchor:
     /// it swings there from the one it had. Turned again before it arrives, it swings on from where it is, so that quick
     /// turns add up
     /// </summary>
-    public void PlayTurn()
+    public void PlayTurn(bool clockwise = false)
     {
         turn?.Stop();
-        float from = spinAngle + 90;
+        float from = spinAngle + (clockwise ? -90 : 90);
         // At once, so that no frame shows the new orientation before the swing
         spinAngle = from;
         spin.style.rotate = new Rotate(from);

@@ -39,6 +39,9 @@ public class MainMenu : MonoBehaviour
     private MenuButton continueButton;
     private SecondClick newRunConfirm;
     private TextField seedField;
+    private Label continueNote;
+    // Continue was clicked on a save that could not be resumed: the button stays, disabled, saying so
+    private bool continueFailed;
 
     // The UIDocument builds its tree in OnEnable, before any Start
     private void Start()
@@ -54,15 +57,15 @@ public class MainMenu : MonoBehaviour
         MenuScreen.Setup(root, gameObject, sounds);
 
         continueButton = home.Q<MenuButton>("Continue");
-        continueButton.clicked += GameFlow.ContinueRun;
+        continueButton.clicked += OnContinue;
+        continueNote = home.Q<Label>("ContinueNote");
         var play = home.Q<MenuButton>("Play");
-        newRunConfirm = new SecondClick(play, "MenuConfirm");
-        play.clicked += () => {
-            // Dropping a suspended run always asks for a second click, in every edition: the Classic's Continue is new too
-            if (!CanContinue || newRunConfirm.Confirm()) GameFlow.StartRun(ReadSeed());
-        };
+        newRunConfirm = new SecondClick(play, "MenuConfirmAbandon");
+        play.clicked += OnPlay;
         seedField = home.Q<TextField>("SeedField");
         seedField.RegisterValueChangedCallback(OnSeedTyped);
+        // Enter in the field plays the seed typed, as the Play button
+        seedField.RegisterCallback<KeyDownEvent>(OnSeedKey, TrickleDown.TrickleDown);
         RefreshSeedPlaceholder();
         Edition.Changed += OnEditionChanged;
         home.Q<Button>("OpenOptions").clicked += ShowOptions;
@@ -105,10 +108,31 @@ public class MainMenu : MonoBehaviour
 
     private void RefreshSeedPlaceholder() => seedField.textEdition.placeholder = Localization.UI("SeedRandom");
 
-    // Digits only, a seed being a positive int; a seed typed says its run is unranked
+    private void OnPlay()
+    {
+        // Dropping a suspended run always asks for a second click, in every edition: the Classic's Continue is new too
+        if (!CanContinue || newRunConfirm.Confirm()) GameFlow.StartRun(ReadSeed());
+    }
+
+    private void OnSeedKey(KeyDownEvent key)
+    {
+        if (key.keyCode != KeyCode.Return && key.keyCode != KeyCode.KeypadEnter) return;
+        key.StopPropagation();
+        OnPlay();
+    }
+
+    private void OnContinue()
+    {
+        if (GameFlow.ContinueRun()) return;
+        continueFailed = true;
+        RefreshContinue();
+    }
+
+    // Digits only, a seed being a positive int: a number past the largest seed becomes it; a seed typed says its run is unranked
     private void OnSeedTyped(ChangeEvent<string> change)
     {
         string digits = new string(change.newValue.Where(char.IsDigit).ToArray());
+        if (digits.Length > 0 && !int.TryParse(digits, out _)) digits = int.MaxValue.ToString();
         if (digits != change.newValue) seedField.SetValueWithoutNotify(digits);
         home.Q("SeedUnranked").EnableInClassList("hidden", ReadSeed() == 0);
     }
@@ -123,6 +147,15 @@ public class MainMenu : MonoBehaviour
 
     private static bool CanContinue => RunSave.Exists;
 
+    // "3 salles visitées · 34 PV · il y a 2 h": what Continue gives back, and what Play would drop; the room it resumes in
+    // counts (the save is written as it is entered, before it is counted)
+    private static string ContinueSummary()
+    {
+        if (RunSave.Peek() is not { } save) return "";
+        return string.Join(" · ", Localization.UI("ContinueRoom", save.data.visitedRoomCount + 1), Localization.UI("ContinueHealth", save.data.health),
+            RunHistoryView.RelativeDate(save.written));
+    }
+
     private void OnEditionChanged(GameEdition edition)
     {
         RefreshContinue();
@@ -134,8 +167,12 @@ public class MainMenu : MonoBehaviour
     // Continue shows with a suspended run, in an edition that has them
     private void RefreshContinue()
     {
-        bool shown = CanContinue;
+        bool shown = CanContinue || continueFailed;
         continueButton.EnableInClassList("hidden", !shown);
+        continueButton.SetEnabled(!continueFailed);
+        continueNote.EnableInClassList("hidden", !shown);
+        continueNote.EnableInClassList("main-menu__continue-note--failed", continueFailed);
+        continueNote.text = continueFailed ? Localization.UI("ContinueFailed") : ContinueSummary();
         continueButton.parent.Q(className: "main-menu__continue-separator").EnableInClassList("hidden", !shown);
         // The Classic's sheet lays its absolute buttons out again under it
         home.EnableInClassList("main-menu--continue", shown);

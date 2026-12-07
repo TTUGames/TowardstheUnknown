@@ -188,17 +188,22 @@
 }
 
 /* The key of the action button, in its corner (a key-cap, written by Hud) */
+/* The action button's key, readable at 720p */
 .key-hint {
     position: absolute;
     right: 10px;
-    bottom: 4px;
-    padding: 0 4px;
+    bottom: 5px;
+    padding: 1px 6px;
     -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
 }
 
 /* A zone's title and first sentence at its first entry (ZoneIntro): it fades in, stays, then fades out */
 .zone-intro {
-    --show-duration: 5s;
+    /* 2.5 s, and 0.03 s per character: the frozen caves' card (about 150 characters) stays 7 s */
+    --show-duration: 2.5s;
+    --show-per-character: 0.03s;
     position: absolute;
     top: 150px;
     left: 50%;
@@ -769,7 +774,7 @@
     translate: -50% -50%;
     scale: 0 0;
     -unity-font-definition: var(--font-display);
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-popup-hit);
     color: var(--color-text);
     text-shadow: 3px 3px 0 var(--sharp-shadow);
     transition-property: scale, opacity, translate;
@@ -804,7 +809,7 @@
 /* A damage rolled high in its range (EditionProfile.highRollPopup): gold, and a little larger */
 .popup--high-roll {
     color: var(--color-room-treasure);
-    font-size: var(--font-size-title);
+    font-size: var(--font-size-popup-high);
 }
 
 /* The damage the armor took */
@@ -886,8 +891,9 @@
     --line-color: var(--color-accent);
 }
 
-/* The boss's name, at its entrance */
+/* The boss's name, at its entrance, its title under it (BannerPanel) */
 .banner--boss {
+    -unity-text-align: middle-center;
     color: var(--color-attack);
     --line-color: var(--color-attack);
 }
@@ -973,13 +979,19 @@
     background-color: var(--color-minimap-room);
     border-width: 2px;
     border-color: var(--color-room-unknown);
-    transition-property: scale, background-color;
+    transition-property: scale, background-color, opacity;
     transition-duration: var(--duration-fast);
     transition-timing-function: ease-out-cubic;
 }
 
 .minimap-room.revealed {
     visibility: visible;
+}
+
+/* Centered, a room three away straddles the view's edge (MinimapPanel): faded, so that it reads as beyond the map's view rather
+   than cut. Opacity 0 shows only the whole rooms; no rule, the rooms cut at the edge */
+.minimap-room--edge {
+    opacity: 0.3;
 }
 
 .minimap-room.visited {

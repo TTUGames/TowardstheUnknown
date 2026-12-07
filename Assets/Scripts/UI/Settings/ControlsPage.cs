@@ -32,6 +32,10 @@ public class ControlsPage
             (controls.Gameplay.Skill7, 0, "ControlsArtifact", 7),
             (controls.Gameplay.Skill8, 0, "ControlsArtifact", 8),
             (controls.Gameplay.Skill9, 0, "ControlsArtifact", 9),
+            (controls.Gameplay.Skill0, 0, "ControlsArtifact", 10),
+            (controls.Menus.PreviousPage, 0, "ControlsPreviousPage", 0),
+            (controls.Menus.NextPage, 0, "ControlsNextPage", 0),
+            (controls.Menus.Back, 0, "ControlsBack", 0),
             (controls.Menus.SwitchEdition, 0, "ControlsSwitchEdition", 0),
         };
         buttons = new SlantedButton[rows.Length];

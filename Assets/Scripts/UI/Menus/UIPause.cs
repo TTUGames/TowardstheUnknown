@@ -42,7 +42,7 @@ public class UIPause : MonoBehaviour
         screen.Q<Button>("OpenJournal").clicked += OpenJournal;
         Edition.Changed += OnEditionChanged;
         screen.Q<Button>("Resume").clicked += () => ToggleOptions(false);
-        SecondClick.Guard(screen.Q<MenuButton>("NewRun"), () => GameFlow.StartRun());
+        SecondClick.Guard(screen.Q<MenuButton>("NewRun"), () => GameFlow.StartRun(), "MenuConfirmAbandon");
         SecondClick.Guard(screen.Q<MenuButton>("MainMenu"), GameFlow.LoadMainMenu);
         SecondClick.Guard(screen.Q<MenuButton>("Quit"), GameFlow.Quit);
     }

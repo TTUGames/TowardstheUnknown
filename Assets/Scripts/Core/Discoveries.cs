@@ -82,6 +82,18 @@ public static class Discoveries
 
     public static void StartRun() => runFinds.Clear();
 
+    /// <summary>
+    /// Forgets every discovery, defeat and seen mark (<see cref="Progress.Erase"/>); the history being cleared too, nothing to catch up
+    /// </summary>
+    public static void Clear()
+    {
+        foreach (string key in new[] { EnemiesKey, ArtifactsKey, SeenEnemiesKey, SeenArtifactsKey, GlimpsedKey }) Prefs.DeleteKey(key);
+        Prefs.DeleteKeys(DefeatsPrefix);
+        Prefs.SetInt(CaughtUpKey, 1);
+        enemies = artifacts = seenEnemies = seenArtifacts = glimpsed = null;
+        runFinds.Clear();
+    }
+
     private static HashSet<string> Enemies => CaughtUp(Read(ref enemies, EnemiesKey));
 
     private static HashSet<string> Artifacts

@@ -42,9 +42,13 @@ public static class GameFlow
     /// <summary>
     /// Goes on with the suspended run (<see cref="RunSave"/>), if it can be read
     /// </summary>
-    public static void ContinueRun()
+    /// <returns>False if the save could not be resumed (unreadable, or from another version: it is deleted)</returns>
+    public static bool ContinueRun()
     {
-        if (!IsLoading && RunSave.Resume()) Load(GameScene);
+        if (IsLoading) return true;
+        if (!RunSave.Resume()) return false;
+        Load(GameScene);
+        return true;
     }
 
     public static void Quit() => Application.Quit();

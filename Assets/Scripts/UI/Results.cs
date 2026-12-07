@@ -19,6 +19,9 @@ public class Results : MonoBehaviour
     private static readonly CustomStyleProperty<string> tickIntervalProperty = new("--tick-interval");
     private static readonly CustomStyleProperty<float> slotSizeProperty = new("--slot-size");
 
+    // Ends the score's count at once, while it counts
+    private System.Action finishCount;
+
     public bool IsShown => screen != null && screen.ClassListContains("open");
 
     // The UIDocument builds its tree in OnEnable, before any Start
@@ -32,17 +35,24 @@ public class Results : MonoBehaviour
         SecondClick.Guard(screen.Q<SlantedButton>("MainMenu"), GameFlow.LoadMainMenu);
         // Not focused on opening: Space, which ends the turns, is also the submit key
         MenuScreen.FocusFirstOnNavigation(screen);
+        // A click anywhere shows the score at once
+        screen.RegisterCallback<PointerDownEvent>(_ => finishCount?.Invoke(), TrickleDown.TrickleDown);
     }
 
     private void OnEnable()
     {
         GameEvents.RunEnded += DisplayResultCanvas;
         GameEvents.ScoreRanked += ShowRank;
+        GameInput.Controls.Menus.Back.performed += OnBack;
     }
+
+    // Back shows the score at once too
+    private void OnBack(UnityEngine.InputSystem.InputAction.CallbackContext context) => finishCount?.Invoke();
 
     private void OnDisable()
     {
         GameEvents.RunEnded -= DisplayResultCanvas;
+        GameInput.Controls.Menus.Back.performed -= OnBack;
         GameEvents.ScoreRanked -= ShowRank;
     }
 
@@ -92,6 +102,7 @@ public class Results : MonoBehaviour
             : best.before > 0 ? string.Format(Localization.UI("ResultsBest"), Localization.Stat(best.before)) : "";
         bestLabel.EnableInClassList("results__best--new", best.beaten);
         scoreCount?.Pause();
+        finishCount = null;
         float duration = Edition.Profile.scoreCount;
         if (duration <= 0 || score <= 0)
         {
@@ -105,6 +116,7 @@ public class Results : MonoBehaviour
         label.customStyle.TryGetSeconds(tickIntervalProperty, out float tickInterval);
         float start = Time.unscaledTime + delay, lastTick = float.NegativeInfinity;
         int shown = 0;
+        finishCount = () => start = Time.unscaledTime - duration;
         scoreCount = label.schedule.Execute(() => {
             // Fast, then slowing down to the score
             float t = Mathf.Clamp01((Time.unscaledTime - start) / duration);
@@ -121,6 +133,7 @@ public class Results : MonoBehaviour
             }
             if (t < 1) return;
             scoreCount.Pause();
+            finishCount = null;
             bestLabel.RemoveFromClassList("results__best--waiting");
         }).Every(16);
     }

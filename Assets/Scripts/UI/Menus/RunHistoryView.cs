@@ -123,7 +123,7 @@ public class RunHistoryView
     }
 
     // "il y a 5 min", "il y a 2 h", "hier", "il y a 4 j", then the date
-    private static string RelativeDate(DateTime date)
+    public static string RelativeDate(DateTime date)
     {
         if (date == DateTime.MinValue) return "";
         TimeSpan since = DateTime.UtcNow - date.ToUniversalTime();
@@ -166,7 +166,8 @@ public class RunHistoryView
         if (run.OtherVersion) notes.Add(string.Format(Localization.UI("HistoryOtherVersion"), run.version));
         holder.Add(Text(string.Join(" · ", notes), "history-run__replay-note"));
 
-        var confirm = new SecondClick(button, "MenuConfirm");
+        // The run suspended is what the second click would lose
+        var confirm = new SecondClick(button, runSuspended() ? "MenuConfirmAbandon" : "MenuConfirm");
         button.clicked += () => {
             if ((runSuspended() || run.OtherVersion) && !confirm.Confirm()) return;
             if (otherEdition && Enum.TryParse(run.edition, out GameEdition target))

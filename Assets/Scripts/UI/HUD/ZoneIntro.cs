@@ -11,6 +11,8 @@ public class ZoneIntro : IDisposable
     private const string ShownClassName = "zone-intro--shown";
     // How long the card stays (--show-duration of .zone-intro), in milliseconds
     private static readonly CustomStyleProperty<string> showDurationProperty = new("--show-duration");
+    // And this long more per character of its title and text, so that a longer text stays long enough to be read
+    private static readonly CustomStyleProperty<string> perCharacterProperty = new("--show-per-character");
 
     private readonly VisualElement card;
     private readonly Label title;
@@ -75,8 +77,10 @@ public class ZoneIntro : IDisposable
         text.text = FirstSentence(Localization.UI(textKey));
         card.AddToClassList(ShownClassName);
         card.customStyle.TryGetSeconds(showDurationProperty, out float show);
+        card.customStyle.TryGetSeconds(perCharacterProperty, out float perCharacter);
+        show = (show > 0 ? show : 3) + perCharacter * (title.text.Length + text.text.Length);
         hide?.Pause();
-        hide = card.schedule.Execute(Hide).StartingIn((long)(show > 0 ? show * 1000 : 5000));
+        hide = card.schedule.Execute(Hide).StartingIn((long)(show * 1000));
     }
 
     private void Hide()

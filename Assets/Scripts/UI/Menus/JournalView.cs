@@ -60,6 +60,7 @@ public class JournalView : IDisposable
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         Edition.Changed += OnEditionChanged;
         Discoveries.Discovered += OnDiscovered;
+        Progress.Erased += Invalidate;
     }
 
     public void Dispose()
@@ -68,6 +69,7 @@ public class JournalView : IDisposable
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         Edition.Changed -= OnEditionChanged;
         Discoveries.Discovered -= OnDiscovered;
+        Progress.Erased -= Invalidate;
     }
 
     private void OnLocaleChanged(Locale locale) => Invalidate();

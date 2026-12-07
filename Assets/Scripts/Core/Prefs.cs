@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -49,6 +50,20 @@ public static class Prefs
     {
         Load();
         dirty |= ints.Remove(key) | floats.Remove(key) | strings.Remove(key);
+    }
+
+    /// <summary>
+    /// Deletes every key starting with the prefix
+    /// </summary>
+    public static void DeleteKeys(string prefix)
+    {
+        Load();
+        foreach (var values in new System.Collections.IDictionary[] { ints, floats, strings })
+            foreach (string key in values.Keys.Cast<string>().Where(key => key.StartsWith(prefix)).ToList())
+            {
+                values.Remove(key);
+                dirty = true;
+            }
     }
 
     /// <summary>

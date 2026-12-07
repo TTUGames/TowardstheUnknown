@@ -22,9 +22,10 @@ public class SecondClick
     /// The button's click asks for a second one, reading "Confirm?" in between (EditionProfile.confirmations): a reflex or
     /// stray click doesn't leave the run or the results
     /// </summary>
-    public static void Guard(Button button, System.Action onConfirmed)
+    /// <param name="confirmKey">What the second click reads, saying what it loses ("Abandon the run?")</param>
+    public static void Guard(Button button, System.Action onConfirmed, string confirmKey = "MenuConfirm")
     {
-        var confirm = new SecondClick(button, "MenuConfirm");
+        var confirm = new SecondClick(button, confirmKey);
         button.clicked += () => {
             if (!Edition.Profile.confirmations || confirm.Confirm()) onConfirmed();
         };

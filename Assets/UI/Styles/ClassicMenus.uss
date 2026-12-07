@@ -391,6 +391,20 @@
     display: none;
 }
 
+/* The original had no Continue: its summary is not shown, only why a run could not be resumed, at the bottom of the screen */
+.classic .main-menu__continue-note {
+    display: none;
+}
+
+.classic .main-menu__continue-note.main-menu__continue-note--failed {
+    display: flex;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1010px;
+    font-size: 26px;
+}
+
 /* The original's pages changed at once */
 .classic .page--turning {
     opacity: 1;

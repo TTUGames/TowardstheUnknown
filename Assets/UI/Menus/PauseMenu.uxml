@@ -28,6 +28,8 @@
                     <MenuButton name="MainMenu" key="PauseMenuMainMenu" />
                     <MenuButton name="Quit" key="PauseMenuQuitGame" />
                 </ui:VisualElement>
+                <!-- The run is saved at each room's entry: leaving resumes it there -->
+                <LocalizedLabel key="PauseResumeNote" class="pause__note" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Instance template="Options" class="view hidden" />
             <ui:Instance template="Journal" class="view hidden pause__journal" />

@@ -6,7 +6,7 @@ Game code lives in `Assets/Scripts` and compiles into `Assembly-CSharp` (no asmd
 
 | Folder | Content |
 |---|---|
-| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `Commands` (the player's commands, their journal and the state snapshots) |
+| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `Progress` (erasing them, the hints seen, the bug report's line), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `Commands` (the player's commands, their journal and the state snapshots) |
 | `Entities` | Stats, entity data, player and enemies |
 | `Combat` | Abilities, artifacts, effects, status effects, VFX |
 | `Inventory` | Tetris grids, player inventory, chests |

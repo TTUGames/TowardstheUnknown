@@ -18,6 +18,7 @@ public class PageTabs
     private readonly IReadOnlyList<Button> tabs;
     private readonly IReadOnlyList<VisualElement> pages;
     private readonly Vector2[] offsets;
+    private readonly Label previousKey, nextKey;
     private bool listening;
 
     /// <summary>
@@ -35,6 +36,8 @@ public class PageTabs
     {
         this.tabs = tabs;
         this.pages = pages;
+        this.previousKey = previousKey;
+        this.nextKey = nextKey;
         offsets = new Vector2[pages.Count];
         for (int i = 0; i < tabs.Count; i++)
         {
@@ -46,15 +49,16 @@ public class PageTabs
                 scroll.RegisterCallback<FocusInEvent>(evt => {
                     if (evt.target is VisualElement focused && scroll.contentContainer.Contains(focused)) scroll.ScrollTo(focused);
                 });
-        WriteKey(previousKey, GameInput.Controls.Menus.PreviousPage, "‹ {0}", -1);
-        WriteKey(nextKey, GameInput.Controls.Menus.NextPage, "{0} ›", 1);
+        previousKey?.RegisterCallback<ClickEvent>(_ => Step(-1));
+        nextKey?.RegisterCallback<ClickEvent>(_ => Step(1));
+        WriteKeys();
     }
 
-    private void WriteKey(Label label, InputAction action, string format, int step)
+    // The page keys as bound now: the controls page rebinds them
+    private void WriteKeys()
     {
-        if (label == null) return;
-        label.text = string.Format(format, action.GetBindingDisplayString(0));
-        label.RegisterCallback<ClickEvent>(_ => Step(step));
+        if (previousKey != null) previousKey.text = $"‹ {GameInput.Controls.Menus.PreviousPage.GetBindingDisplayString(0)}";
+        if (nextKey != null) nextKey.text = $"{GameInput.Controls.Menus.NextPage.GetBindingDisplayString(0)} ›";
     }
 
     /// <summary>
@@ -67,6 +71,7 @@ public class PageTabs
         var menus = GameInput.Controls.Menus;
         if (listen)
         {
+            WriteKeys();
             menus.PreviousPage.performed += OnPreviousPage;
             menus.NextPage.performed += OnNextPage;
         }

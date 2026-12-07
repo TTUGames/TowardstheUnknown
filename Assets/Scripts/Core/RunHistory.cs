@@ -49,6 +49,8 @@ public static class RunHistory
         // The kills by kill family (an EntityData ID), in the order they came
         public List<string> killFamilies = new();
         public List<int> killCounts = new();
+        // Among them, the kills of an ID other than its family's (the Great Kameiko among the Kameiko)
+        public List<VariantKills> variantKills = new();
         // The EntityData ID that dealt the fatal blow, empty if none
         public string killedBy;
         // The player's grid at the end
@@ -79,6 +81,7 @@ public static class RunHistory
                 killCount = stats.KillCount,
                 killFamilies = stats.Kills.Keys.ToList(),
                 killCounts = stats.Kills.Values.ToList(),
+                variantKills = new List<VariantKills>(stats.VariantKills),
                 killedBy = !victory && stats.LastHitBy != null ? stats.LastHitBy.ID : "",
                 items = GameScene.Player != null ? CommandLog.Snapshot() : new List<RunSave.Item>(),
             };
@@ -105,6 +108,7 @@ public static class RunHistory
                 killCount = save.killCounts.Sum(),
                 killFamilies = new List<string>(save.killFamilies),
                 killCounts = new List<int>(save.killCounts),
+                variantKills = new List<VariantKills>(save.variantKills),
                 killedBy = "",
                 items = new List<RunSave.Item>(save.items),
             };
@@ -120,6 +124,14 @@ public static class RunHistory
         /// </summary>
         public bool OtherVersion => !string.IsNullOrEmpty(version) && version != Application.version;
 
+        // "Kameiko ×5 dont Grand Kameiko ×2": a family's kills, and those of its variants among them
+        private string FamilyKills(string family, int count)
+        {
+            string variants = string.Join(", ", variantKills.Where(variant => variant.family == family)
+                .Select(variant => $"{Localization.Entity(variant.id)} ×{variant.count}"));
+            return $"{Localization.Entity(family)} ×{count}" + (variants.Length > 0 ? " " + string.Format(Localization.UI("ResultsKillsAmong"), variants) : "");
+        }
+
         /// <summary>
         /// The run in a few lines: its length, the rooms crossed, the enemies defeated by family, what dealt the fatal blow, and
         /// the edition it was played in if asked (UI keys ResultsDuration, ResultsRooms, ResultsKills, ResultsKilledBy, ResultsEdition)
@@ -131,12 +143,23 @@ public static class RunHistory
                 string.Format(Localization.UI("ResultsDuration"), Localization.Clock(duration)),
                 string.Format(Localization.UI("ResultsRooms"), rooms),
             };
-            string families = string.Join(", ", killFamilies.Zip(killCounts, (family, count) => $"{Localization.Entity(family)} ×{count}"));
+            string families = string.Join(", ", killFamilies.Zip(killCounts, FamilyKills));
             lines.Add(string.Format(Localization.UI("ResultsKills"), killCount) + (families.Length > 0 ? $" ({families})" : ""));
             if (!string.IsNullOrEmpty(killedBy)) lines.Add(string.Format(Localization.UI("ResultsKilledBy"), Localization.Entity(killedBy)));
             if (withEdition) lines.Add(string.Format(Localization.UI("ResultsEdition"), EditionName));
             return lines;
         }
+    }
+
+    /// <summary>
+    /// The kills of an enemy ID counted in another's family
+    /// </summary>
+    [Serializable]
+    public class VariantKills
+    {
+        public string family;
+        public string id;
+        public int count;
     }
 
     [Serializable]
@@ -161,6 +184,22 @@ public static class RunHistory
     /// The runs kept, the latest first
     /// </summary>
     public static IReadOnlyList<Run> Runs => Loaded();
+
+    /// <summary>
+    /// Forgets every run (<see cref="Progress.Erase"/>)
+    /// </summary>
+    public static void Clear()
+    {
+        runs = new List<Run>();
+        try
+        {
+            if (File.Exists(FilePath)) File.Delete(FilePath);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("Run history not deleted: " + exception.Message);
+        }
+    }
 
     /// <summary>
     /// Adds a run that ended, first, and writes the file

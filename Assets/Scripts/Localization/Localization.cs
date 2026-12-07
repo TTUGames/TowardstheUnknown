@@ -75,4 +75,10 @@ public static class Localization
     /// Gets an entity's name from its <c>EntityData</c> asset name
     /// </summary>
     public static string Entity(string id) => Get(EntitiesTable, id);
+
+    /// <summary>
+    /// An entity's title under its name in the boss banner ("Le gardien de la Faille", key {id}Title), null if it has none
+    /// </summary>
+    public static string EntityTitle(string id) =>
+        LocalizationSettings.StringDatabase.GetTable(EntitiesTable)?.GetEntry(id + "Title") != null ? Get(EntitiesTable, id + "Title") : null;
 }

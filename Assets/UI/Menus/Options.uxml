@@ -28,8 +28,8 @@
                 <LocalizedLabel key="OptionsEdition" />
                 <!-- A button per edition, added by OptionsView -->
                 <ui:VisualElement name="Editions" class="language-list" />
-                <!-- The SwitchEdition key (EditionShortcut), which works anywhere -->
-                <LocalizedLabel key="OptionsEditionShortcut" class="setting__hint" picking-mode="Ignore" />
+                <!-- The SwitchEdition key, as bound, which works anywhere (OptionsView, KeyText) -->
+                <ui:Label name="EditionShortcut" class="setting__hint" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsScreenShake" />
@@ -40,6 +40,21 @@
                 <!-- The errors logged since the launch, if any (ErrorLog), then the button opening the log's folder -->
                 <ui:Label name="LogErrors" class="setting__hint" picking-mode="Ignore" />
                 <SlantedButton name="OpenLogs" key="OptionsOpenLogs" class="outline-button panel" corners="TopLeft, BottomRight" />
+            </ui:VisualElement>
+            <!-- The version, edition, system, seed and errors on one line, copied to paste in a bug report (Progress.BugReportInfo) -->
+            <ui:VisualElement class="setting">
+                <LocalizedLabel key="OptionsBugReport" />
+                <SlantedButton name="CopyInfo" key="OptionsCopyInfo" class="outline-button panel" corners="TopLeft, BottomRight" />
+            </ui:VisualElement>
+            <!-- The hints seen shown again; the Classic has none -->
+            <ui:VisualElement class="setting setting--anniversary">
+                <LocalizedLabel key="OptionsHints" />
+                <SlantedButton name="ShowHintsAgain" key="OptionsHintsAgain" class="outline-button panel" corners="TopLeft, BottomRight" />
+            </ui:VisualElement>
+            <!-- The history, the journal and the best score erased, at a second click (Progress.Erase) -->
+            <ui:VisualElement class="setting">
+                <LocalizedLabel key="OptionsProgress" />
+                <SlantedButton name="EraseProgress" key="OptionsEraseProgress" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsReduceImpact" />
