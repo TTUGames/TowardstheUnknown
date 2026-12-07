@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Template name="Options" src="Options.uxml" />
+    <ui:Template name="Journal" src="Journal.uxml" />
 
     <ui:VisualElement name="Home" class="screen stretch main-menu">
         <ui:VisualElement class="main-menu__logo" />
@@ -12,11 +13,9 @@
             <ui:VisualElement class="separator separator--blank" />
             <MenuButton name="OpenOptions" key="MenuOptions" />
             <ui:VisualElement class="separator separator--blank" />
-            <!-- The last runs (MainMenu.ShowHistory); the Classic's sheet hides it with its separator: the original had none -->
-            <MenuButton name="OpenHistory" key="MenuHistory" class="main-menu__anniversary" />
-            <ui:VisualElement class="separator separator--blank main-menu__anniversary" />
-            <!-- The enemies and artifacts discovered (MainMenu.ShowCompendium); hidden in the Classic as the history -->
-            <MenuButton name="OpenCompendium" key="MenuCompendium" class="main-menu__anniversary" />
+            <!-- The last runs, the enemies and artifacts discovered and the statistics (MainMenu.ShowJournal), a dot when something
+                 is new to it; the Classic's sheet hides it with its separator: the original had none -->
+            <MenuButton name="OpenJournal" key="MenuJournal" class="main-menu__anniversary main-menu__journal" />
             <ui:VisualElement class="separator separator--blank main-menu__anniversary" />
             <MenuButton name="OpenCredits" key="MenuCredits" />
             <ui:VisualElement class="separator separator--blank" />
@@ -41,45 +40,11 @@
         </SlantedPanel>
     </ui:VisualElement>
 
-    <!-- The last runs, the latest first, built by RunHistoryView -->
-    <ui:VisualElement name="History" class="screen stretch">
+    <!-- The journal: the last runs, the compendium and the statistics (JournalView) -->
+    <ui:VisualElement name="JournalScreen" class="screen stretch">
         <ui:VisualElement class="backdrop stretch" />
         <SlantedPanel class="side-panel side-panel--wide panel" corners="TopLeft">
-            <ui:VisualElement class="view history">
-                <ui:VisualElement class="history__header">
-                    <LocalizedLabel key="MenuHistory" class="title caps" />
-                    <ui:VisualElement class="accent-line" />
-                </ui:VisualElement>
-                <ui:ScrollView name="HistoryRuns" class="history__runs" mode="Vertical" horizontal-scroller-visibility="Hidden" />
-                <LocalizedLabel name="HistoryEmpty" key="HistoryEmpty" class="history__empty hidden" />
-                <ui:VisualElement class="history__footer">
-                    <SlantedButton name="CloseHistory" key="MenuReturn" class="outline-button panel" corners="TopLeft, BottomRight" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </SlantedPanel>
-    </ui:VisualElement>
-
-    <!-- The bestiary and the artifacts, in two tabs, built by CompendiumView -->
-    <ui:VisualElement name="Compendium" class="screen stretch">
-        <ui:VisualElement class="backdrop stretch" />
-        <SlantedPanel class="side-panel side-panel--wide panel" corners="TopLeft">
-            <ui:VisualElement class="view history">
-                <ui:VisualElement class="history__header">
-                    <LocalizedLabel key="MenuCompendium" class="title caps" />
-                    <ui:VisualElement class="accent-line" />
-                </ui:VisualElement>
-                <ui:VisualElement class="options__tabs">
-                    <MenuButton name="BestiaryTab" key="CompendiumBestiary" class="options-tab" />
-                    <MenuButton name="ArtifactsTab" key="CompendiumArtifacts" class="options-tab" />
-                    <!-- Those discovered of the tab shown -->
-                    <ui:Label name="CompendiumCount" class="compendium__count" />
-                </ui:VisualElement>
-                <ui:ScrollView name="Bestiary" class="history__runs compendium__page" mode="Vertical" horizontal-scroller-visibility="Hidden" />
-                <ui:ScrollView name="ArtifactList" class="history__runs compendium__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden" />
-                <ui:VisualElement class="history__footer">
-                    <SlantedButton name="CloseCompendium" key="MenuReturn" class="outline-button panel" corners="TopLeft, BottomRight" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+            <ui:Instance template="Journal" class="view" />
         </SlantedPanel>
     </ui:VisualElement>
 

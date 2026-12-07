@@ -40,6 +40,11 @@ public class RunStats : MonoBehaviour
     private bool ended;
 
     /// <summary>
+    /// The edition changed during the run (F2, the options): the history says it was played in both
+    /// </summary>
+    public bool MixedEditions { get; private set; }
+
+    /// <summary>
     /// Raised once a kill or a visited room is counted
     /// </summary>
     public event System.Action Changed;
@@ -64,6 +69,8 @@ public class RunStats : MonoBehaviour
         save.playerName = PlayerName;
         save.score = Score;
         save.visitedRoomCount = VisitedRoomCount;
+        save.duration = Duration;
+        save.mixedEditions = MixedEditions;
         foreach (KeyValuePair<string, int> kill in kills)
         {
             save.killFamilies.Add(kill.Key);
@@ -77,6 +84,9 @@ public class RunStats : MonoBehaviour
         if (!string.IsNullOrEmpty(save.playerName)) PlayerName = save.playerName;
         Score = save.score;
         VisitedRoomCount = save.visitedRoomCount;
+        // The time played before the suspension goes on
+        startTime -= save.duration;
+        MixedEditions = save.mixedEditions;
         for (int i = 0; i < save.killFamilies.Count && i < save.killCounts.Count; i++)
         {
             kills[save.killFamilies[i]] = save.killCounts[i];
@@ -90,10 +100,17 @@ public class RunStats : MonoBehaviour
         GameEvents.RoomEntered += OnRoomEntered;
         GameEvents.DamageTaken += OnDamageTaken;
         GameEvents.RunEnded += OnRunEnded;
+        Edition.Changed += OnEditionChanged;
+    }
+
+    private void OnEditionChanged(GameEdition edition)
+    {
+        if (!ended) MixedEditions = true;
     }
 
     private void OnDisable()
     {
+        Edition.Changed -= OnEditionChanged;
         GameEvents.EntityDied -= OnEntityDied;
         GameEvents.RoomEntered -= OnRoomEntered;
         GameEvents.DamageTaken -= OnDamageTaken;

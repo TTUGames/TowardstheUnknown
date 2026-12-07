@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Fills the <see cref="Discoveries"/> of the compendium from a random run (not the test maps): each enemy of a room entered
-/// is met, each enemy dying is defeated once more, each artifact in the player's grid is held. Gameplay never calls it
+/// is met, each enemy dying is defeated once more, each artifact of a chest opened is seen, each artifact in the player's grid
+/// is held. Gameplay never calls it
 /// </summary>
 public class DiscoveryTracker : MonoBehaviour
 {
@@ -10,12 +11,19 @@ public class DiscoveryTracker : MonoBehaviour
 
     private static bool Counts => GameScene.Map != null && GameScene.Map.IsRandomRun;
 
+    // A new run's first discoveries, listed by the results, start empty; a run continued keeps those of its session
+    private void Awake()
+    {
+        if (RunSave.Resumed == null) Discoveries.StartRun();
+    }
+
     private void OnEnable()
     {
         GameEvents.RoomEntered += OnRoomEntered;
         GameEvents.EntityDied += OnEntityDied;
         GameEvents.CombatEnded += Prefs.Save;
         GameEvents.RunEnded += OnRunEnded;
+        GameEvents.ChestOpened += OnChestOpened;
     }
 
     private void OnDisable()
@@ -24,6 +32,14 @@ public class DiscoveryTracker : MonoBehaviour
         GameEvents.EntityDied -= OnEntityDied;
         GameEvents.CombatEnded -= Prefs.Save;
         GameEvents.RunEnded -= OnRunEnded;
+        GameEvents.ChestOpened -= OnChestOpened;
+    }
+
+    // The artifacts of a chest are seen, even those left in it
+    private void OnChestOpened(System.Collections.Generic.IReadOnlyList<Artifact> artifacts)
+    {
+        if (!Counts) return;
+        foreach (Artifact artifact in artifacts) Discoveries.GlimpseArtifact(artifact.ID);
     }
 
     // Once the player's inventory has its grid (the starting artifacts, or a suspended run's)

@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- The journal of the main menu and the pause, built by JournalView: the last runs, the bestiary, the artifacts and the
+         statistics, a tab each, the page keys on each side of the tabs (PageTabs) -->
+    <ui:VisualElement name="Journal" class="view archive-panel">
+        <ui:VisualElement class="archive-panel__header">
+            <LocalizedLabel key="MenuJournal" class="title caps" />
+            <ui:VisualElement class="accent-line" />
+        </ui:VisualElement>
+        <ui:VisualElement class="options__tabs journal__tabs">
+            <ui:Label name="PreviousPageKey" class="key-cap options__page-key" />
+            <MenuButton name="HistoryTab" key="MenuHistory" class="options-tab" />
+            <MenuButton name="BestiaryTab" key="CompendiumBestiary" class="options-tab" />
+            <MenuButton name="ArtifactsTab" key="CompendiumArtifacts" class="options-tab" />
+            <MenuButton name="StatsTab" key="JournalStats" class="options-tab" />
+            <ui:Label name="NextPageKey" class="key-cap options__page-key options__page-key--next" />
+        </ui:VisualElement>
+        <ui:ScrollView name="HistoryRuns" class="archive-panel__page" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+        <ui:ScrollView name="Bestiary" class="archive-panel__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+        <ui:ScrollView name="ArtifactList" class="archive-panel__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+        <ui:ScrollView name="Stats" class="archive-panel__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+        <ui:VisualElement class="archive-panel__footer">
+            <!-- Those discovered of the compendium's page shown -->
+            <ui:Label name="JournalCount" class="compendium__count hidden" />
+            <SlantedButton name="CloseJournal" key="MenuReturn" class="outline-button panel" corners="TopLeft, BottomRight" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

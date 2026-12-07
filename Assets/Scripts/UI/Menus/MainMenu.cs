@@ -6,9 +6,10 @@ using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// The main menu (Assets/UI/Menus/MainMenu.uxml): home, options, the last runs' history (<see cref="RunHistoryView"/>), the
-/// compendium of the enemies and artifacts discovered (<see cref="CompendiumView"/>), credits and the disclaimer shown on the
-/// first launch.
+/// The main menu (Assets/UI/Menus/MainMenu.uxml): home, options, the journal (<see cref="JournalView"/>: the last runs, the
+/// compendium of the enemies and artifacts discovered, the statistics), credits and the welcome shown on the first launch.
+/// Back to the home, the focus goes to the button that opened the screen left; a screen the edition chosen doesn't have (the
+/// journal in the Classic) goes back to the home.
 /// A badge in a corner of the home gives the version and the edition played, and opens the options where it is chosen
 /// With a suspended run (<see cref="RunSave"/>), Continue goes on with it and Play
 /// asks for a second click before dropping it. A seed typed in the bottom left field starts Play's run on it, unranked
@@ -22,15 +23,16 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private UISounds sounds;
     [SerializeField, Tooltip("Every artifact: the history draws the runs' final grids")] private ArtifactCatalog catalog;
     [SerializeField, Tooltip("The rarities' colors of the artifact pieces")] private RarityPalette rarityPalette;
-    [SerializeField, Tooltip("The enemies and artifacts the compendium lists")] private CompendiumData compendium;
+    [SerializeField, Tooltip("The enemies and artifacts the journal's compendium lists")] private CompendiumData compendium;
 
     private VisualElement home;
     private VisualElement optionsScreen;
     private VisualElement credits;
-    private VisualElement historyScreen;
-    private RunHistoryView history;
-    private VisualElement compendiumScreen;
-    private CompendiumView compendiumView;
+    private VisualElement journalScreen;
+    private JournalView journal;
+    private MenuButton journalButton;
+    // The home's button that opened the screen shown, focused again back to the home
+    private Button opener;
     private VisualElement disclaimer;
     private OptionsView options;
     private SlantedButton badge;
@@ -46,10 +48,8 @@ public class MainMenu : MonoBehaviour
         optionsScreen = root.Q("OptionsScreen");
         credits = root.Q("Credits");
         disclaimer = root.Q("Disclaimer");
-        historyScreen = root.Q("History");
-        history = new RunHistoryView(historyScreen, catalog, rarityPalette, () => CanContinue, ShowHome);
-        compendiumScreen = root.Q("Compendium");
-        compendiumView = new CompendiumView(compendiumScreen, compendium, rarityPalette, ShowHome);
+        journalScreen = root.Q("JournalScreen");
+        journal = new JournalView(journalScreen.Q("Journal"), compendium, catalog, rarityPalette, () => CanContinue, ShowHome, sounds, gameObject);
         options = new OptionsView(optionsScreen.Q("Options").parent, ShowHome);
         MenuScreen.Setup(root, gameObject, sounds);
 
@@ -66,13 +66,16 @@ public class MainMenu : MonoBehaviour
         RefreshSeedPlaceholder();
         Edition.Changed += OnEditionChanged;
         home.Q<Button>("OpenOptions").clicked += ShowOptions;
+        // The button clicked or submitted is the one to focus back
+        home.Query<Button>().ForEach(button => button.clicked += () => opener = button);
         badge = home.Q<SlantedButton>("EditionBadge");
         badge.clicked += ShowOptions;
         RefreshBadge(Edition.Current);
         Edition.Changed += RefreshBadge;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        home.Q<Button>("OpenHistory").clicked += ShowHistory;
-        home.Q<Button>("OpenCompendium").clicked += ShowCompendium;
+        journalButton = home.Q<MenuButton>("OpenJournal");
+        journalButton.clicked += ShowJournal;
+        journalButton.Add(JournalView.NewDot());
         home.Q<Button>("OpenCredits").clicked += ShowCredits;
         home.Q<Button>("Quit").clicked += GameFlow.Quit;
         credits.Q<Button>("CloseCredits").clicked += ShowHome;
@@ -89,7 +92,8 @@ public class MainMenu : MonoBehaviour
         Edition.Changed -= OnEditionChanged;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         options?.Show(false);
-        compendiumView?.Show(false);
+        journal?.Show(false);
+        journal?.Dispose();
     }
 
     private void OnLocaleChanged(Locale locale)
@@ -97,8 +101,6 @@ public class MainMenu : MonoBehaviour
         RefreshBadge(Edition.Current);
         RefreshBest();
         RefreshSeedPlaceholder();
-        if (historyScreen.ClassListContains("open")) history.Refresh();
-        if (compendiumScreen.ClassListContains("open")) compendiumView.Refresh();
     }
 
     private void RefreshSeedPlaceholder() => seedField.textEdition.placeholder = Localization.UI("SeedRandom");
@@ -125,6 +127,8 @@ public class MainMenu : MonoBehaviour
     {
         RefreshContinue();
         RefreshBest();
+        // The Classic has no journal: its sheet hides the button, and the screen goes with it
+        if (edition == GameEdition.Classic && journalScreen.ClassListContains("open")) ShowHome();
     }
 
     // Continue shows with a suspended run, in an edition that has them
@@ -160,7 +164,10 @@ public class MainMenu : MonoBehaviour
     {
         RefreshContinue();
         RefreshBest();
+        journalButton.EnableInClassList("main-menu__journal--new", Discoveries.AnyNew);
         Show(home);
+        // Back from a screen, to the button that opened it, if still shown
+        if (opener != null && opener.IsShown() && opener.enabledInHierarchy) home.schedule.Execute(() => opener.Focus()).StartingIn(1);
     }
 
     // The best score of the random runs, written as the edition writes numbers; hidden before the first
@@ -180,30 +187,25 @@ public class MainMenu : MonoBehaviour
 
     private void ShowCredits() => Show(credits);
 
-    private void ShowCompendium()
+    private void ShowJournal()
     {
-        Show(compendiumScreen);
-        compendiumView.Show(true);
-    }
-
-    private void ShowHistory()
-    {
-        history.Refresh();
-        Show(historyScreen);
+        Show(journalScreen, false);
+        journal.Show(true);
     }
 
     /// <summary>
     /// Opens one screen and closes the others
     /// </summary>
-    private void Show(VisualElement screen)
+    private void Show(VisualElement screen, bool focusFirst = true)
     {
         // Leaving the options closes them: their keys stop, their settings are written to disk
         if (screen != optionsScreen && optionsScreen.ClassListContains("open")) options.Show(false);
-        // Leaving the compendium stops its page keys
-        if (screen != compendiumScreen) compendiumView.Show(false);
-        foreach (VisualElement other in new[] { home, optionsScreen, historyScreen, compendiumScreen, credits, disclaimer })
+        // Leaving the journal stops its page keys
+        if (screen != journalScreen) journal.Show(false);
+        foreach (VisualElement other in new[] { home, optionsScreen, journalScreen, credits, disclaimer })
             other.EnableInClassList("open", other == screen);
-        MenuScreen.FocusFirst(screen);
+        // The home focuses its first button only when no button opened a screen
+        if (focusFirst && (screen != home || opener == null)) MenuScreen.FocusFirst(screen);
     }
 
     private void CloseDisclaimer()

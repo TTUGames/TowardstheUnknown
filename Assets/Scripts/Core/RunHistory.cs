@@ -7,7 +7,10 @@ using UnityEngine;
 /// <summary>
 /// The last runs played to their end, the latest first, in <c>runs.json</c> of the game's data folder (next to
 /// <c>settings.json</c>, which Steam Auto-Cloud can sync too): what the results showed of each, for the main menu's history.
-/// <see cref="RunStats"/> records a randomly generated run as it ends; the test maps are left out. The editor keeps its own file
+/// <see cref="RunStats"/> records a randomly generated run as it ends, <see cref="RunSave.StartNew"/> a suspended one dropped
+/// (abandoned); the test maps are left out. The editor keeps its own file. Past <see cref="MaxRuns"/>, the oldest runs go,
+/// except the best ranked one and the first victory (<see cref="Best"/>, <see cref="FirstVictory"/>). Each run recorded adds to
+/// the <see cref="RunTotals"/>
 /// </summary>
 public static class RunHistory
 {
@@ -24,9 +27,16 @@ public static class RunHistory
     {
         // When it ended, in UTC (ISO 8601, round trip)
         public string date;
-        // The GameEdition it was played in
+        // The GameEdition it was played in, the last one if it changed during the run (mixedEditions)
         public string edition;
+        public bool mixedEditions;
         public bool victory;
+        // Dropped for a new run before its end: neither a victory nor a defeat
+        public bool abandoned;
+        // The game's version (Application.version): a seed may play differently in another
+        public string version;
+        // The character's name (RunStats.PlayerName)
+        public string playerName;
         public int score;
         // The score beat the best of the ranked runs
         public bool newBest;
@@ -56,7 +66,10 @@ public static class RunHistory
             {
                 date = DateTime.UtcNow.ToString("o"),
                 edition = Edition.Current.ToString(),
+                mixedEditions = stats.MixedEditions,
                 victory = victory,
+                version = Application.version,
+                playerName = stats.PlayerName,
                 score = stats.Score,
                 newBest = newBest,
                 ranked = map != null && map.IsRanked,
@@ -72,6 +85,42 @@ public static class RunHistory
         }
 
         /// <summary>
+        /// A suspended run dropped for a new one, as its save left it
+        /// </summary>
+        public static Run Abandoned(RunSave.Data save)
+        {
+            return new Run
+            {
+                date = DateTime.UtcNow.ToString("o"),
+                edition = Edition.Current.ToString(),
+                mixedEditions = save.mixedEditions,
+                abandoned = true,
+                version = Application.version,
+                playerName = save.playerName,
+                score = save.score,
+                ranked = !save.chosenSeed,
+                seed = save.seed,
+                duration = save.duration,
+                rooms = save.visitedRoomCount,
+                killCount = save.killCounts.Sum(),
+                killFamilies = new List<string>(save.killFamilies),
+                killCounts = new List<int>(save.killCounts),
+                killedBy = "",
+                items = new List<RunSave.Item>(save.items),
+            };
+        }
+
+        /// <summary>
+        /// The edition's name, "Mixed" if the run changed edition (UI keys Edition&lt;GameEdition&gt;, EditionMixed)
+        /// </summary>
+        public string EditionName => Localization.UI(mixedEditions ? "EditionMixed" : "Edition" + edition);
+
+        /// <summary>
+        /// Played in another version of the game than this one
+        /// </summary>
+        public bool OtherVersion => !string.IsNullOrEmpty(version) && version != Application.version;
+
+        /// <summary>
         /// The run in a few lines: its length, the rooms crossed, the enemies defeated by family, what dealt the fatal blow, and
         /// the edition it was played in if asked (UI keys ResultsDuration, ResultsRooms, ResultsKills, ResultsKilledBy, ResultsEdition)
         /// </summary>
@@ -85,7 +134,7 @@ public static class RunHistory
             string families = string.Join(", ", killFamilies.Zip(killCounts, (family, count) => $"{Localization.Entity(family)} ×{count}"));
             lines.Add(string.Format(Localization.UI("ResultsKills"), killCount) + (families.Length > 0 ? $" ({families})" : ""));
             if (!string.IsNullOrEmpty(killedBy)) lines.Add(string.Format(Localization.UI("ResultsKilledBy"), Localization.Entity(killedBy)));
-            if (withEdition) lines.Add(string.Format(Localization.UI("ResultsEdition"), Localization.UI("Edition" + edition)));
+            if (withEdition) lines.Add(string.Format(Localization.UI("ResultsEdition"), EditionName));
             return lines;
         }
     }
@@ -119,10 +168,25 @@ public static class RunHistory
     public static void Record(Run run)
     {
         List<Run> list = Loaded();
+        RunTotals.Add(run);
         list.Insert(0, run);
-        if (list.Count > MaxRuns) list.RemoveRange(MaxRuns, list.Count - MaxRuns);
+        // The oldest go first, the best and the first victory stay
+        for (int i = list.Count - 1; list.Count > MaxRuns && i >= 0; i--)
+            if (list[i] != Best && list[i] != FirstVictory) list.RemoveAt(i);
         SafeFile.Write(FilePath, JsonUtility.ToJson(new Data { runs = list }), "Run history");
+        // The totals
+        Prefs.Save();
     }
+
+    /// <summary>
+    /// The ranked run of the best score, null if none
+    /// </summary>
+    public static Run Best => Loaded().Where(run => run.ranked && !run.abandoned && run.score > 0).OrderByDescending(run => run.score).FirstOrDefault();
+
+    /// <summary>
+    /// The oldest victory kept, null if none
+    /// </summary>
+    public static Run FirstVictory => Loaded().LastOrDefault(run => run.victory);
 
     private static List<Run> Loaded()
     {

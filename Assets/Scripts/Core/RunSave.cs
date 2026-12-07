@@ -6,7 +6,8 @@ using UnityEngine;
 /// <summary>
 /// A suspended run, written as the player goes from a room to the next (<see cref="Map"/>): the run's seed and where its random streams were (<see cref="GameRandom"/>), the rooms visited, the room entered and the side it was entered
 /// from, the player's health and grid, the run's progress. The main menu's Continue loads it (<see cref="GameFlow.ContinueRun"/>):
-/// the run goes on as the player entered that room. A new run or the run's end deletes it
+/// the run goes on as the player entered that room. A new run or the run's end deletes it; a new run records the one it drops in
+/// the <see cref="RunHistory"/>, abandoned
 /// </summary>
 public static class RunSave
 {
@@ -31,6 +32,10 @@ public static class RunSave
         public int visitedRoomCount;
         public List<string> killFamilies = new();
         public List<int> killCounts = new();
+        // Seconds played so far, the pauses left out
+        public float duration;
+        // The edition changed during the run
+        public bool mixedEditions;
     }
 
     /// <summary>
@@ -79,6 +84,12 @@ public static class RunSave
     public static void StartNew()
     {
         Resumed = null;
+        // The run dropped stays in the history, abandoned
+        if (Exists)
+        {
+            Data dropped = SafeFile.Read<Data>(FilePath, "Run save");
+            if (dropped != null && dropped.version == Version) RunHistory.Record(RunHistory.Run.Abandoned(dropped));
+        }
         Delete();
     }
 

@@ -13,10 +13,266 @@ MonoBehaviour:
   m_Name: Compendium
   m_EditorClassIdentifier: Assembly-CSharp::CompendiumData
   enemies:
-  - {fileID: 3909907950459037227, guid: 874a2292b76bbb642a13bf0fb0b117a9, type: 3}
-  - {fileID: 7397181042416887617, guid: 09766bd57e4189d4783aa2abfeddcb98, type: 3}
-  - {fileID: 8382615695921082570, guid: 66adbc6f313c7af40abfddad5532b40c, type: 3}
-  - {fileID: 5818921377449181572, guid: b05a7bb991ef9be4d912db7a09129a27, type: 3}
-  - {fileID: 4882652901151917777, guid: 66b8fe6c44a55f44f9668d0e9b3c8441, type: 3}
-  - {fileID: 4559260592689908324, guid: f7204f9d060c42947bcfa0eff957b0ee, type: 3}
+  - id: Kameiko
+    portrait: {fileID: 21300000, guid: 4a2fa1c8ebac607469586ba8b53519b4, type: 3}
+    health: 50
+    armor: 0
+    phases:
+    - fromHealth: 0
+      movement: 4
+      attacks:
+      - name: KameikoSlashPattern
+        minDamage: 20
+        maxDamage: 30
+        minRange: 1
+        maxRange: 1
+        shape: 4
+        area: 0
+        effects: []
+  - id: GreatKameiko
+    portrait: {fileID: 21300000, guid: 78fc500b20ebf1147bd0c6c8730d1795, type: 3}
+    health: 70
+    armor: 0
+    phases:
+    - fromHealth: 0
+      movement: 5
+      attacks:
+      - name: GreatKameikoSlashPattern
+        minDamage: 20
+        maxDamage: 30
+        minRange: 1
+        maxRange: 1
+        shape: 4
+        area: 0
+        effects: []
+      - name: GreatKameikoOffensiveFluidPattern
+        minDamage: 0
+        maxDamage: 0
+        minRange: 0
+        maxRange: 0
+        shape: 0
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: AttackUp
+          turns: 2
+          onCaster: 1
+  - id: Nanuko
+    portrait: {fileID: 21300000, guid: b82982a1294b9ec40ab56ae32546a100, type: 3}
+    health: 60
+    armor: 0
+    phases:
+    - fromHealth: 0
+      movement: 3
+      attacks:
+      - name: NanukoStrikePattern
+        minDamage: 15
+        maxDamage: 25
+        minRange: 1
+        maxRange: 1
+        shape: 4
+        area: 0
+        effects: []
+      - name: NanukoHauntingPattern
+        minDamage: 10
+        maxDamage: 20
+        minRange: 1
+        maxRange: 2
+        shape: 1
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: AttackDown
+          turns: 2
+          onCaster: 0
+  - id: GreatNanuko
+    portrait: {fileID: 21300000, guid: 6f0095ea66679004fa0db7d6202e5bf3, type: 3}
+    health: 90
+    armor: 0
+    phases:
+    - fromHealth: 0
+      movement: 3
+      attacks:
+      - name: GreatNanukoRushPattern
+        minDamage: 20
+        maxDamage: 25
+        minRange: 1
+        maxRange: 4
+        shape: 5
+        area: 0
+        effects:
+        - kind: 2
+          value: 4
+          status: 
+          turns: 0
+          onCaster: 1
+      - name: GreatNanukoDefensiveFluidPattern
+        minDamage: 0
+        maxDamage: 0
+        minRange: 0
+        maxRange: 0
+        shape: 0
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: DefenseUp
+          turns: 2
+          onCaster: 1
+  - id: Golem
+    portrait: {fileID: 21300000, guid: 9cc003d635f0b1e488fde823ac5b80bf, type: 3}
+    health: 130
+    armor: 0
+    phases:
+    - fromHealth: 0
+      movement: 2
+      attacks:
+      - name: GolemShockWavePattern
+        minDamage: 25
+        maxDamage: 35
+        minRange: 1
+        maxRange: 1
+        shape: 1
+        area: 0
+        effects:
+        - kind: 0
+          value: 3
+          status: 
+          turns: 0
+          onCaster: 0
+      - name: GolemRockFallPattern
+        minDamage: 10
+        maxDamage: 15
+        minRange: 2
+        maxRange: 5
+        shape: 1
+        area: 0
+        effects: []
+  - id: Drareg
+    portrait: {fileID: 21300000, guid: 3a4b0901a420f3847ace5fce01118a54, type: 3}
+    health: 350
+    armor: 0
+    phases:
+    - fromHealth: 0
+      movement: 3
+      attacks:
+      - name: DraregBasicDamagePattern
+        minDamage: 30
+        maxDamage: 35
+        minRange: 1
+        maxRange: 1
+        shape: 4
+        area: 0
+        effects: []
+      - name: DraregPrecisionShotPattern
+        minDamage: 20
+        maxDamage: 30
+        minRange: 3
+        maxRange: 5
+        shape: 1
+        area: 0
+        effects: []
+      - name: DraregShockWavePattern
+        minDamage: 25
+        maxDamage: 35
+        minRange: 1
+        maxRange: 1
+        shape: 1
+        area: 0
+        effects:
+        - kind: 0
+          value: 3
+          status: 
+          turns: 0
+          onCaster: 0
+      - name: DraregHauntingPattern
+        minDamage: 10
+        maxDamage: 20
+        minRange: 1
+        maxRange: 2
+        shape: 1
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: AttackDown
+          turns: 2
+          onCaster: 0
+    - fromHealth: 150
+      movement: 2
+      attacks:
+      - name: DraregDragonStrikePattern
+        minDamage: 50
+        maxDamage: 55
+        minRange: 1
+        maxRange: 1
+        shape: 4
+        area: 0
+        effects: []
+      - name: DraregKineticVortexPattern
+        minDamage: 0
+        maxDamage: 0
+        minRange: 1
+        maxRange: 5
+        shape: 5
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: AttackUp
+          turns: 2
+          onCaster: 1
+        - kind: 1
+          value: 4
+          status: 
+          turns: 0
+          onCaster: 0
+      - name: DraregBlastPattern
+        minDamage: 10
+        maxDamage: 20
+        minRange: 1
+        maxRange: 5
+        shape: 1
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: DefenseDown
+          turns: 2
+          onCaster: 0
+      - name: DraregUltimateSuccessPattern
+        minDamage: 60
+        maxDamage: 65
+        minRange: 3
+        maxRange: 2147483647
+        shape: 0
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: AttackUp
+          turns: 1
+          onCaster: 0
+      - name: DraregUltimateFailPattern
+        minDamage: 0
+        maxDamage: 0
+        minRange: 0
+        maxRange: 2147483647
+        shape: 0
+        area: 0
+        effects:
+        - kind: 5
+          value: 0
+          status: DefenseUp
+          turns: 2
+          onCaster: 0
+  enemySources:
+  - 874a2292b76bbb642a13bf0fb0b117a9
+  - 09766bd57e4189d4783aa2abfeddcb98
+  - 66adbc6f313c7af40abfddad5532b40c
+  - b05a7bb991ef9be4d912db7a09129a27
+  - 66b8fe6c44a55f44f9668d0e9b3c8441
+  - f7204f9d060c42947bcfa0eff957b0ee
   artifacts: {fileID: 11400000, guid: a8c66a5fabde4e544b8268db5168c71e, type: 2}

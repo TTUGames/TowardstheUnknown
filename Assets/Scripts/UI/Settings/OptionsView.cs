@@ -221,10 +221,18 @@ public class OptionsView
     private void ShowPage(int index)
     {
         // The reset asked for, and a key awaited, belonged to the page left
-        if (index != page) resetConfirm.Cancel();
+        bool turned = index != page;
+        if (turned) resetConfirm.Cancel();
         controls.Cancel();
         if (pages[index] == controlsPage) controls.Refresh();
         page = index;
+        // The page turned fades in, as the journal's (PageTabs)
+        if (turned)
+        {
+            VisualElement shown = pages[index];
+            shown.AddToClassList("page--turning");
+            shown.schedule.Execute(() => shown.RemoveFromClassList("page--turning")).StartingIn(16);
+        }
         for (int i = 0; i < pages.Count; i++)
         {
             pages[i].EnableInClassList("hidden", i != index);

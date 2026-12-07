@@ -13,6 +13,8 @@
         <ui:VisualElement name="Artifacts" class="results__artifacts" picking-mode="Ignore" />
         <ui:VisualElement class="results__buttons">
             <SlantedButton name="Restart" key="EndScreenRestart" class="outline-button panel caps--original" corners="TopLeft, BottomRight" />
+            <!-- The same seed again, unranked; the Classic's sheet hides it: the original had none -->
+            <SlantedButton name="ReplaySeed" key="HistoryReplay" class="outline-button panel results__replay" corners="TopLeft, BottomRight" />
             <SlantedButton name="MainMenu" key="EndScreenMainMenu" class="outline-button panel caps--original" corners="TopLeft, BottomRight" />
         </ui:VisualElement>
         <!-- The run's seed and its copy button, and whether the run is unranked (SeedTag) -->

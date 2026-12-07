@@ -89,6 +89,7 @@ public class Hud : MonoBehaviour
             new QueuedCastMarkers(root.Q("Popups"), player.playerAttack),
             new EntityInfoPanel(root.Q("EntityInfo")),
             new ZoneIntro(root.Q("ZoneIntro"), Fade),
+            new DiscoveryToast(root.Q("Discovery"), Fade),
             new HudHints(root.Q<HintCard>("Hint"), player),
         });
         Minimap.Bind(root.Q("Minimap"));

@@ -231,6 +231,45 @@
     -unity-text-align: middle-center;
 }
 
+/* A first discovery, new in the journal (DiscoveryToast): it slides in from the right edge, stays, then fades */
+.discovery-toast {
+    --show-duration: 3s;
+    --hide-duration: 0.5s;
+    position: absolute;
+    top: 340px;
+    right: var(--space-edge);
+    padding: 12px 32px 14px 32px;
+    align-items: flex-end;
+    --cut-size: 14;
+    opacity: 0;
+    translate: 40px 0;
+    transition-property: opacity, translate;
+    transition-duration: var(--duration-results);
+    transition-timing-function: ease-out-cubic;
+}
+
+.discovery-toast--shown {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.reduced-motion .discovery-toast {
+    translate: 0 0;
+}
+
+.discovery-toast__title {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-sm);
+    color: var(--color-accent);
+}
+
+.discovery-toast__name {
+    margin-top: 4px;
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-xl);
+    color: var(--color-text);
+}
+
 /* Turn order: during a combat, the entity playing stands out */
 .hud-timeline {
     right: var(--space-edge);

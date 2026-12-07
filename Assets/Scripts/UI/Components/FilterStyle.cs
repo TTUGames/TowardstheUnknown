@@ -21,14 +21,17 @@ public class FilterStyle
     public FilterStyle(VisualElement element) => this.element = element;
 
     /// <summary>
-    /// Calls <paramref name="animate"/> about 30 times a second while <paramref name="owner"/> is shown (the time picks the
+    /// Calls <paramref name="animate"/> about 30 times a second while <paramref name="owner"/> is shown, and in its scroll view's
+    /// viewport if it is in one (the journal's lists hold dozens of pieces; the time picks the
     /// animation up where it would have been), unless its style sets <c>--ui-effects</c> to 0: the schedule then stops and
     /// the <paramref name="filters"/> are left out
     /// </summary>
     public static void Run(VisualElement owner, Action animate, params FilterStyle[] filters)
     {
+        ScrollView scroll = null;
+        owner.RegisterCallback<AttachToPanelEvent>(_ => scroll = owner.GetFirstAncestorOfType<ScrollView>());
         IVisualElementScheduledItem tick = owner.schedule.Execute(() => {
-            if (owner.IsShown()) animate();
+            if (owner.IsShown() && (scroll == null || scroll.contentViewport.worldBound.Overlaps(owner.worldBound))) animate();
         }).Every(Interval);
         owner.RegisterCallback<CustomStyleResolvedEvent>(_ => {
             if (!owner.customStyle.TryGetValue(effectsProperty, out float effects) || effects > 0)

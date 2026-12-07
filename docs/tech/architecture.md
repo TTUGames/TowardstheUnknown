@@ -6,7 +6,7 @@ Game code lives in `Assets/Scripts` and compiles into `Assembly-CSharp` (no asmd
 
 | Folder | Content |
 |---|---|
-| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `Discoveries` and `DiscoveryTracker` (the compendium's), `CompendiumData`, `Commands` (the player's commands, their journal and the state snapshots) |
+| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `Commands` (the player's commands, their journal and the state snapshots) |
 | `Entities` | Stats, entity data, player and enemies |
 | `Combat` | Abilities, artifacts, effects, status effects, VFX |
 | `Inventory` | Tetris grids, player inventory, chests |
@@ -73,7 +73,7 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `DeployStarted` | `PlayerDeploy`, when the player starts choosing their tile | `CombatGrid`, `EntityRing` |
 | `DeployChoiceShown(deploy)` | `PlayerDeploy`, once the room is revealed | `Hud` (the action button ends that deploy), `HudHints` (the first deploy's hint) |
 | `Redeployed(entity, from)` | `PlayerDeploy.Choose`, when the player changes deploy tile (not for a click on the tile it stands on), with the place it left | `FootstepDust` (a puff at the tile left and at the tile reached) |
-| `ChestOpened(artifacts)` | `Collectable`, when its relic is opened (after its burst with `chestReveal`) | `InventoryScreen` (opens them in a chest) |
+| `ChestOpened(artifacts)` | `Collectable`, when its relic is opened (after its burst with `chestReveal`) | `InventoryScreen` (opens them in a chest), `DiscoveryTracker` (the artifacts glimpsed) |
 | `PushBlocked(entity)` | `MoveTowardsAction`, once a push stopped short by a wall or an entity has moved (a `CallAction` after its move) | `BlockedPushFeedback` (dust and a shake) |
 | `AttackStarted(caster, tiles)` | `AttackAnimationAction`, as an attack starts, with the tiles it hits (`Ability.Cast` gives them) | `AttackTelegraph` (an enemy's tiles in red) |
 | `ExitTargeted(room)` | `Map`, when an open exit comes under the pointer or leaves it (null) | `MinimapPanel` (marks the room it leads to) |
@@ -85,7 +85,7 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `Healed`, `ArmorGained`, `StatusApplied` | `EntityStats.Heal`, `GainArmor`, `AddStatusEffect` | `CombatPopups`, `RecoveryFeedback` (heals, armor), `StatusEffectsPanel` (statuses) |
 | `BossIntroStarted(boss, seconds)` | `DraregAI`, as its entrance starts, with how long it lasts | `TurnCameraFocus` (turns to the boss), `BannerPanel` (its name) |
 | `BossPhaseChanged(phase)` | `DraregPhaseTransitionAction` | `MusicDirector`, `ImpactFeedback` (shake), `RunPresence` |
-| `RunEnded(isVictory)` | `PlayerStats` and `DraregStats` on death | `RunStats` (the best score, the [run history](../features/run-and-platforms.md#run-history)), `DiscoveryTracker`, `Results`, `MusicDirector`, `SteamAchievements`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus`, `RunPresence` |
+| `RunEnded(isVictory)` | `PlayerStats` and `DraregStats` on death | `RunStats` (the best score, the [run history](../features/run-and-platforms.md#run-history) and its totals), `DiscoveryTracker`, `Results`, `MusicDirector`, `SteamAchievements`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus`, `RunPresence` |
 | `ScoreRanked(rank, newBest)` | `SteamAchievements`, once the run's score is on the leaderboard | `Results` |
 
 `DamageTaken`, like the entity's own `Hit`, fires before `currentHealth` drops: a listener reading `CurrentHealth` sees the health before the hit, and `healthLost` is the amount to subtract (a boss's `OnDamageTaken` clamp comes after, see [Drareg](../features/entities.md#drareg)).

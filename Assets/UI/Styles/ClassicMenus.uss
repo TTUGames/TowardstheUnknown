@@ -384,10 +384,21 @@
     display: none;
 }
 
-/* What the original's main menu didn't have (the history, the compendium), with their separators: the buttons and lines keep
-   their places */
-.classic .main-menu__anniversary {
+/* What the original's menus didn't have (the journal's button, in the main menu with its separator and in the pause), and the
+   results' replay of the seed: the buttons and lines keep their places */
+.classic .main-menu__anniversary,
+.classic .results__replay {
     display: none;
+}
+
+/* The original's pages changed at once */
+.classic .page--turning {
+    opacity: 1;
+}
+
+.classic .archive-panel__page,
+.classic .options__page {
+    transition-duration: 0s;
 }
 
 .classic .main-menu__buttons {

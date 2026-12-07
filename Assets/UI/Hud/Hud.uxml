@@ -70,6 +70,11 @@
             <ui:Label name="ZoneIntroText" class="zone-intro__text" picking-mode="Ignore" />
         </SlantedPanel>
         <HintCard name="Hint" class="hint--hud" picking-mode="Ignore" />
+        <!-- A first discovery, new in the journal (DiscoveryToast) -->
+        <SlantedPanel name="Discovery" class="discovery-toast panel" corners="TopLeft, BottomRight" picking-mode="Ignore">
+            <ui:Label name="DiscoveryTitle" class="discovery-toast__title caps" picking-mode="Ignore" />
+            <ui:Label name="DiscoveryName" class="discovery-toast__name" picking-mode="Ignore" />
+        </SlantedPanel>
 
         <SlantedWipe name="Fade" class="slanted-wipe stretch" />
     </ui:VisualElement>

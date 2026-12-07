@@ -72,7 +72,8 @@ Prefer events to per-frame polling and to gameplay calling the UI. Besides the [
 | `BoardPointer.EntityHovered` (static) | Hovered enemy info, entity rings |
 | `FootstepDust.Planted` (static: a foot planted, its print's size) | `SnowPrints` (the prints in the snow) |
 | `ChangeUI.MenuChanged` (a menu opens or closes) | HUD tooltips (blocked while a menu is open) |
-| `Edition.Changed` (static) | `EditionOnly`, `EditionLight`, `EditionMix`, `Hud`, `MenuScreen`, `OptionsView`, `TileOverlay`, `Collectable`, `EntityAnimator`, `PlayerGlow`, `PlayerTurn` (see [editions](../features/editions.md)) |
+| `Edition.Changed` (static) | `EditionOnly`, `EditionLight`, `EditionMix`, `Hud`, `MenuScreen`, `OptionsView`, `JournalView`, `MainMenu`, `RunStats` (`MixedEditions`), `TileOverlay`, `Collectable`, `EntityAnimator`, `PlayerGlow`, `PlayerTurn` (see [editions](../features/editions.md)) |
+| `Discoveries.Discovered` (static: a first discovery, its ID and whether it is an enemy) | `JournalView` (builds its pages again), `DiscoveryToast` (the HUD's card) |
 | `ActionManager.QueueFree` | See [Action queue](architecture.md#action-queue) |
 
 Subscribe in `OnEnable` (or when a plain class is built) and unsubscribe in `OnDisable` (or `Dispose`); a listener of an object that can be destroyed first checks it for null before unsubscribing.

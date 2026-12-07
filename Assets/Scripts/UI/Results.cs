@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -27,6 +28,7 @@ public class Results : MonoBehaviour
         // The original's death screen buttons were silent
         MenuScreen.Setup(screen, gameObject, sounds, originalSounds: false);
         SecondClick.Guard(screen.Q<SlantedButton>("Restart"), () => GameFlow.StartRun());
+        SecondClick.Guard(screen.Q<SlantedButton>("ReplaySeed"), () => GameFlow.StartRun(GameScene.Map != null ? GameScene.Map.Seed : 0));
         SecondClick.Guard(screen.Q<SlantedButton>("MainMenu"), GameFlow.LoadMainMenu);
         // Not focused on opening: Space, which ends the turns, is also the submit key
         MenuScreen.FocusFirstOnNavigation(screen);
@@ -142,5 +144,13 @@ public class Results : MonoBehaviour
     /// The run in a few lines (<see cref="RunHistory.Run.SummaryLines"/>), as the main menu's history shows it too. The Classic's
     /// sheet hides it: the original showed the score alone
     /// </summary>
-    private static string Summary(bool isVictory) => string.Join("\n", RunHistory.Run.Of(GameScene.Run, isVictory, false).SummaryLines(true));
+    private static string Summary(bool isVictory)
+    {
+        var lines = RunHistory.Run.Of(GameScene.Run, isVictory, false).SummaryLines(true);
+        // What the run added to the compendium
+        if (Discoveries.RunFinds.Count > 0)
+            lines.Add(string.Format(Localization.UI("ResultsDiscoveries"), string.Join(", ", Discoveries.RunFinds.Select(find =>
+                find.enemy ? Localization.Entity(find.id) : Localization.Artifact(find.id, "Title")))));
+        return string.Join("\n", lines);
+    }
 }

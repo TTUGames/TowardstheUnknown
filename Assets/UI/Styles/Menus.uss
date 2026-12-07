@@ -415,60 +415,118 @@
 }
 
 /* Main menu */
-/* The main menu's history (RunHistoryView): the last runs in a scrolled list, a line each, its texts on the left and its final
-   grid on the right */
-.history {
+/* The journal (JournalView, Journal.uxml) of the main menu and the pause: the options' tabs over four scrolled pages, the
+   back button under them */
+.archive-panel {
     width: 920px;
     align-self: flex-end;
     align-items: stretch;
 }
 
-.history__header {
+.archive-panel__header {
     align-items: flex-end;
     margin-bottom: 24px;
 }
 
-.history__runs {
-    height: 680px;
+.archive-panel__page {
+    height: 600px;
+}
+
+/* A page fades in as it is turned (PageTabs) */
+.archive-panel__page,
+.options__page {
+    transition-property: opacity;
+    transition-duration: var(--duration-medium);
+}
+
+.page--turning {
+    opacity: 0;
+    transition-duration: 0s;
+}
+
+.reduced-motion .page--turning {
+    opacity: 1;
 }
 
 /* A thin bar, without arrows, as the options' pages */
-.history__runs .unity-scroller--vertical {
+.archive-panel__page .unity-scroller--vertical {
     width: 6px;
     margin-left: 8px;
 }
 
-.history__runs .unity-scroller__low-button,
-.history__runs .unity-scroller__high-button {
+.archive-panel__page .unity-scroller__low-button,
+.archive-panel__page .unity-scroller__high-button {
     display: none;
 }
 
-.history__runs .unity-scroller--vertical .unity-base-slider__tracker {
+.archive-panel__page .unity-scroller--vertical .unity-base-slider__tracker {
     background-color: var(--color-clear);
     border-width: 0;
 }
 
-.history__runs .unity-scroller--vertical .unity-base-slider__dragger {
+.archive-panel__page .unity-scroller--vertical .unity-base-slider__dragger {
     background-color: var(--color-line-faint);
     border-width: 0;
 }
 
-.history__empty {
-    height: 680px;
-    -unity-font-definition: var(--font-body);
-    font-size: var(--font-size-base);
-    color: var(--color-muted);
-    -unity-text-align: middle-center;
-}
-
-.history__footer {
+.archive-panel__footer {
     flex-direction: row;
     justify-content: flex-end;
     margin-top: 32px;
 }
 
-.history__footer > .outline-button {
-    margin: 0;
+.archive-panel__footer > .outline-button {
+    margin: 0 0 0 auto;
+}
+
+/* Four tabs: tighter than the options' five shorter ones; the count sits before the next page's key */
+.journal__tabs > .options-tab {
+    margin-right: 32px;
+}
+
+.journal__tabs > .options__page-key--next {
+    margin-left: 24px;
+}
+
+/* Something new behind a button (the journal's, a tab of it): a dot at its top right, added by the code (NewDot) */
+.new-dot {
+    position: absolute;
+    top: 10px;
+    right: -14px;
+    width: 9px;
+    height: 9px;
+    border-radius: 5px;
+    background-color: var(--color-accent);
+    display: none;
+}
+
+.options-tab--new > .new-dot,
+.main-menu__journal--new > .new-dot {
+    display: flex;
+}
+
+/* The pause's journal, in the widened panel */
+.pause__journal {
+    flex-grow: 1;
+}
+
+.history__empty {
+    height: 560px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-base);
+    color: var(--color-muted);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* The totals over the runs */
+.history__totals {
+    padding: 4px 0 16px 0;
+    border-bottom-width: var(--border-width);
+    border-color: var(--color-line-subtle);
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
 }
 
 .history-run {
@@ -506,6 +564,31 @@
     color: var(--color-accent);
 }
 
+.history-run__result--abandoned {
+    color: var(--color-muted);
+}
+
+/* The best run and the first victory, pinned first */
+.history-run__pin {
+    margin-bottom: 4px;
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-sm);
+    color: var(--color-victory);
+}
+
+.history-run__title {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+/* The character's name, after the result */
+.history-run__name {
+    margin: 0 0 3px 14px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+}
+
 .history-run__score-line {
     flex-direction: row;
     align-items: center;
@@ -540,8 +623,20 @@
     margin-top: 12px;
 }
 
+.history-run__replay-holder {
+    align-items: flex-end;
+}
+
 .history-run__replay {
     margin: 0;
+}
+
+/* Unranked, in which edition, from which version */
+.history-run__replay-note {
+    margin-top: 4px;
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
 }
 
 /* The final grid, small: cells of --slot-size */
@@ -558,14 +653,8 @@
     border-color: var(--color-line-faint);
 }
 
-/* The main menu's compendium (CompendiumView): the history's panel, with the options' tabs above its two pages */
-.history__runs.compendium__page {
-    height: 600px;
-}
-
-/* Those discovered of the tab shown, at the tabs' right end */
+/* Those discovered of the compendium's page shown, left of the back button */
 .compendium__count {
-    margin-left: auto;
     align-self: center;
     -unity-font-definition: var(--font-body);
     font-size: var(--font-size-md);
@@ -583,9 +672,15 @@
 .compendium-entry {
     flex-direction: row;
     align-items: flex-start;
-    padding: 18px 0;
+    padding: 18px 12px;
     border-bottom-width: var(--border-width);
     border-color: var(--color-line-subtle);
+}
+
+/* Reached with the keyboard or the gamepad */
+.compendium-entry:focus,
+.journal-stat:focus {
+    background-color: var(--color-line-subtle);
 }
 
 /* The enemy's timeline icon; a silhouette until it is met */
@@ -612,13 +707,18 @@
     --slot-size: 32;
 }
 
-.compendium-entry--locked > .compendium-entry__piece {
-    width: 96px;
-    height: 64px;
-    margin-left: 12px;
-    margin-right: 40px;
+/* Seen in a chest, never held: dimmed, its effects unknown */
+.compendium-entry--glimpsed > .compendium-entry__piece {
+    opacity: 0.6;
+}
+
+/* Its piece's silhouette until it is held, as the enemies' locked portraits: the shape's cells in one dark tone */
+.compendium-entry__silhouette-cell {
+    position: absolute;
+    background-color: var(--color-text-dark);
     border-width: var(--border-width);
-    border-color: var(--color-line-faint);
+    border-color: var(--color-line-subtle);
+    opacity: 0.6;
 }
 
 .compendium-entry__column {
@@ -636,6 +736,31 @@
     -unity-font-definition: var(--font-display);
     font-size: var(--font-size-xl);
     color: var(--color-text);
+}
+
+.compendium-entry__name-line {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* Discovered since the journal last showed its page */
+.compendium-entry__new {
+    margin-left: 12px;
+    padding: 2px 8px;
+    background-color: var(--color-accent);
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-xs);
+    color: var(--color-text);
+}
+
+/* The artifact's haiku, under its name */
+.compendium-entry__haiku {
+    margin-top: 6px;
+    -unity-font-definition: var(--font-body);
+    -unity-font-style: italic;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+    white-space: normal;
 }
 
 .compendium-entry--locked .compendium-entry__name {
@@ -667,6 +792,27 @@
     -unity-font-definition: var(--font-display);
     font-size: var(--font-size-sm);
     color: var(--color-muted);
+}
+
+/* The journal's statistics: a name and its value a line */
+.journal-stat {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px;
+    border-bottom-width: var(--border-width);
+    border-color: var(--color-line-subtle);
+}
+
+.journal-stat__name {
+    -unity-font-definition: var(--font-body);
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+}
+
+.journal-stat__value {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
 }
 
 .compendium-entry__defeats {
