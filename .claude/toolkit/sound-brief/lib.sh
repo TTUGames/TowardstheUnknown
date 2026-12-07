@@ -1,7 +1,7 @@
 # Shooting helpers: source it from the repo root. The raw clips go to $SOUND_BRIEF_WORK/clips (default: the temp folder)
 # A Windows path for the editor under Git Bash, the path as it is on macOS
 win() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
-R=$(win "$(git rev-parse --show-toplevel)/.claude/skills/sound-brief/scripts")
+R=$(win "$(git rev-parse --show-toplevel)/.claude/toolkit/sound-brief")
 RUN="$(git rev-parse --show-toplevel)/.claude/skills/unity-playtest/scripts/run.py"
 WORK=$(win "${SOUND_BRIEF_WORK:-${TMP:-/tmp}/sound-brief}")
 CLIPS="$WORK/clips"

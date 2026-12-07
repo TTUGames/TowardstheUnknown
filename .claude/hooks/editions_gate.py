@@ -1,8 +1,10 @@
-"""PreToolUse hook on Bash: blocks a `git commit` whose code or asset changes concern docs that the commit does not update,
-or that leaves an edition reference broken (an EditionOnly or ClassicSkin entry lost: coverage.py of classic-restore).
+"""PreToolUse hook on Bash: blocks a `git commit` that leaves an edition reference broken (an EditionOnly or ClassicSkin
+entry lost: coverage.py of classic-restore). No bypass.
+
+The docs half of the old docs gate (a commit whose changes concern docs it does not update) is the workflow plugin's
+hook now, on through `"gate": true` in the `docs` section of .claude/toolkit.json (bypass: DOCS_REVIEWED=1).
 
 Reads the hook input (JSON) on stdin. Exit 2 blocks the command and shows the report to Claude.
-Bypass once the docs are checked and need no change: prefix the command with DOCS_REVIEWED=1.
 """
 import json
 import os
@@ -24,19 +26,10 @@ stages = re.search(r'\bgit\s+add\b|\bcommit\b[^&|;]*\s-(a|am|[a-z]*a[a-z]*)\b', 
 changed = subprocess.run(['git', 'diff', '--name-only'] + (['HEAD'] if stages else ['--cached']), cwd=root, capture_output=True, text=True).stdout.splitlines()
 if stages:
     changed += subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=root, capture_output=True, text=True).stdout.splitlines()
-editions = subprocess.CompletedProcess([], 0, '', '') if not any(path.startswith('Assets/') for path in changed) else subprocess.run([sys.executable, coverage, '--broken'], cwd=os.path.dirname(coverage), capture_output=True, text=True, encoding='utf-8')
+if not any(path.startswith('Assets/') for path in changed):
+    sys.exit(0)
+editions = subprocess.run([sys.executable, coverage, '--broken'], cwd=os.path.dirname(coverage), capture_output=True, text=True, encoding='utf-8')
 if editions.returncode != 0:
     print(editions.stdout[editions.stdout.find('Broken edition references:'):]
           + '\nFix them before committing (docs/features/editions.md).', file=sys.stderr)
     sys.exit(2)
-if 'DOCS_REVIEWED=1' in command:
-    sys.exit(0)
-check = os.path.join(root, '.claude', 'skills', 'docs-sync', 'scripts', 'doc_check.py')
-mode = 'impacted' if stages else 'staged'
-result = subprocess.run([sys.executable, check, mode], cwd=root, capture_output=True, text=True, encoding='utf-8')
-if result.returncode == 0:
-    sys.exit(0)
-print('Docs to review before this commit (docs-sync skill, or the docs-keeper agent):\n' + result.stdout
-      + '\nUpdate and stage them with the commit. If they need no change, run the commit again prefixed with DOCS_REVIEWED=1.',
-      file=sys.stderr)
-sys.exit(2)

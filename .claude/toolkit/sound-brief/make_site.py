@@ -18,7 +18,7 @@ _spec.loader.exec_module(_brief)
 SOUNDS, CLIPS, BY_KEY, key_of = _brief.SOUNDS, _brief.CLIPS, _brief.BY_KEY, _brief.key_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, '../../../..'))
+REPO = os.path.abspath(os.path.join(HERE, '../../..'))
 WORK, DEST = sys.argv[1], sys.argv[2]
 RENDERED = os.path.join(WORK, 'out')
 ORIGINALS = os.path.join(REPO, 'TowardstheUnknown_WwiseProject', 'Originals', 'SFX')

@@ -15,4 +15,6 @@ Run from the repo root:
 - `up_to_date` right after a change is normal: the asset refresh already compiled it.
 - Exit 2: the editor is closed or busy (domain reload, modal dialog). Ask the user to open the project in Unity rather than falling back to `dotnet build`: its `.csproj` is stale after files are added or moved, so a pass there proves nothing.
 
+The generic compile loop of the `unity` CLI is in the `unity-dev:editor-cli` skill; this script adds what the project needs on top: the changed USS and TSS sheets of `Assets/UI` reimported for good (their `:root` variables), and the errors read from the console when `recompile_status` reports a failure without them.
+
 On failure, fix the errors and run the script again until it passes. Compiling does not validate the scene and prefab wiring: follow with the `unity-playtest` skill for gameplay changes.

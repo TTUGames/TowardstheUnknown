@@ -29,12 +29,12 @@ The backlog is the GitHub issues of `TTUGames/TowardstheUnknown` (worked from Or
 
 The docs are part of the change: every commit that changes the architecture, a feature, a data asset type, a convention, the tooling or the workflow updates the docs describing it (`docs/`, and this file for the rules and the tables) in the same commit. Renamed or removed classes, fields, events, assets and folders must disappear from the docs; a new subsystem gets its section or doc, listed in `docs/README.md` and above.
 
-- Before committing, run the `docs-sync` skill (or delegate to the `docs-keeper` agent): `python3 .claude/skills/docs-sync/scripts/doc_check.py impacted` lists the docs concerned by the changes, `stale` the names the docs mention that no longer exist.
-- A project hook blocks a `git commit` whose code or asset changes concern docs it does not update. Update and stage them; if they truly need no change (a bug fix, a tuned value), commit again with the command prefixed by `DOCS_REVIEWED=1`. The same hook blocks a commit leaving a broken edition reference (`coverage.py` of `classic-restore`), without bypass.
+- Before committing, run the `workflow:docs-sync` skill (or delegate to the `docs-keeper` agent): its `doc_check.py impacted` lists the docs concerned by the changes, `stale` the names the docs mention that no longer exist. The doc map is `docs` in `.claude/toolkit.json`, the project's rules `.claude/toolkit/docs-sync.md`.
+- A hook (the `workflow` plugin's, `"gate": true`) blocks a `git commit` whose code or asset changes concern docs it does not update. Update and stage them; if they truly need no change (a bug fix, a tuned value), commit again with the command prefixed by `DOCS_REVIEWED=1`. A project hook (`editions_gate.py`) blocks a commit leaving a broken edition reference (`coverage.py` of `classic-restore`), without bypass.
 
 ## Tooling
 
-Project skills (`.claude/skills`) and agents (`.claude/agents`) automate the Unity workflow; use them instead of improvising:
+Project skills (`.claude/skills`), agents (`.claude/agents`) and the generic skills of the toolkit plugins (set up by `.claude/toolkit.json` and `.claude/toolkit/`) automate the Unity workflow; use them instead of improvising:
 
 | Tool | Use |
 |---|---|
@@ -45,20 +45,20 @@ Project skills (`.claude/skills`) and agents (`.claude/agents`) automate the Uni
 | `unity-asset-refs` skill | Find what references a script, asset or member before renaming or deleting it |
 | `classic-restore` skill | Restore assets of the original release (main) for the Classic edition, list what the Anniversary changed, write the `ClassicSkin` pairs |
 | `attack-inspect` skill | Measure the attack clips, set their timing, build the Anniversary VFX prefab of a player attack, film an attack frame by frame into a contact sheet |
-| `sound-brief` skill | Film the moments where the placeholder sounds play, with the game's sound and a label at each sound's instant, and build the sound designer's folder (HTML brief, videos, current placeholders, zip); any other brief of the same kind from another data module |
-| `polish-audit` skill | Audit the whole game for polish ideas (agents by area, screenshots) and build the HTML page the user checks them in; their selection, pasted back, becomes GitHub issues |
+| `gamedev:sound-brief` skill (plugin; steps, scripts and data in `.claude/toolkit/sound-brief*`) | Film the moments where the placeholder sounds play, with the game's sound and a label at each sound's instant, and build the sound designer's folder (HTML brief, videos, current placeholders, zip); any other brief of the same kind from another data module |
+| `gamedev:polish-audit` skill (plugin; `polishAudit` of `toolkit.json`, `.claude/toolkit/polish-audit*`) | Audit the whole game for polish ideas (agents by area, screenshots) and build the HTML page the user checks them in; their selection, pasted back, becomes GitHub issues |
 | `wwise-events` skill | List Wwise events, create the references of events, game parameters and states, fill `AK.Wwise.Event` fields, edit the open Wwise project through WAAPI (containers, trims, states, soundbanks) |
 | `unity-build` skill | Build the Windows player (Addressables, then the player with `steam_appid.txt`) and report the result; restore the settings files the build rewrites |
 | `unity-upgrade` skill | Move the project to a new Unity version (the next Unity 7 alpha) on its own branch: install, batch-mode import, C# and shader errors, what was re-serialized, then the checks before the commit |
-| `docs-sync` skill | Update the docs for a change |
+| `workflow:docs-sync` skill (plugin) | Update the docs for a change |
 | `unity-verifier` agent | Verify a change end to end (compile, prefabs, playtest) and report, without editing |
 | `docs-keeper` agent | Update the docs for a change, without touching the code |
 
-Improve these tools when a task shows a gap (a probe missing from `Playtest.cs`, a new folder missing from the doc map of `doc_check.py`), and document the change in [editor tooling](docs/tech/editor-tooling.md).
+Improve these tools when a task shows a gap (a probe missing from `Playtest.cs`, a new folder missing from `docs.map` in `.claude/toolkit.json`), and document the change in [editor tooling](docs/tech/editor-tooling.md).
 
 ## Working with the editor
 
-- The open editor is driven with the `unity` CLI (`unity command` lists the commands, `unity command <name> --<param> <value>` runs one): `script recompile` / `script recompile_status` to compile, `console get --level error`, `script run --file <path.cs> --entry Type.Method` to edit assets or drive Play mode, `editor.playmode start` / `editor.playmode stop`. Keep helper scripts outside `Assets`. Details in [editor tooling](docs/tech/editor-tooling.md).
+- The open editor is driven with the `unity` CLI (`unity command` lists the commands, `unity command <name> --<param> <value>` runs one): `script recompile` / `script recompile_status` to compile, `console get --level error`, `script run --file <path.cs> --entry Type.Method` to edit assets or drive Play mode, `editor.playmode start` / `editor.playmode stop`. Keep helper scripts outside `Assets`. Details in [editor tooling](docs/tech/editor-tooling.md); the generic reference of the CLI is the `unity-dev:editor-cli` skill.
 - Check a gameplay change in Play mode (`unity-playtest`, or the `unity-verifier` agent) before committing: compiling does not validate the scene and prefab wiring.
 - Saving a prefab or scene through the editor re-serializes the whole file: prefer surgical YAML edits (`unity-yaml-edit`) for shared prefabs and test scenes, then verify them. Validate a material edited as YAML with its shader before committing.
 

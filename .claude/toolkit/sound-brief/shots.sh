@@ -1,10 +1,10 @@
 #!/bin/bash
 # The shots of the sound brief, as filmed on 2026-10-02 (the delivered sounds' shots dropped on 2026-12-02): run from the repo root with the editor and Wwise open.
-#   .claude/skills/sound-brief/scripts/shots.sh [shot ...]   (all of them by default; a shot is a function name below)
+#   .claude/toolkit/sound-brief/shots.sh [shot ...]   (all of them by default; a shot is a function name below)
 # Each REC ... STOP pair writes <work>/clips/<name>.mp4, .wav (the Wwise capture) and .json (the voices that started, from
 # the profiler). Check each STOP's list: the placeholder must be in it. Then compose.py and make_site.py.
 cd "$(git rev-parse --show-toplevel)" || exit 2
-source .claude/skills/sound-brief/scripts/lib.sh
+source .claude/toolkit/sound-brief/lib.sh
 
 test_room() {
     SCENE Assets/Scenes/Tests/RoomTestScene.unity 15

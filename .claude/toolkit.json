@@ -1,0 +1,473 @@
+{
+ "project": "Towards the Unknown",
+ "lang": "fr",
+ "read": [
+  "CLAUDE.md"
+ ],
+ "git": {
+  "base": "anniversary-edition",
+  "flow": "direct",
+  "merge": "agent",
+  "branch": "{type}/{key}-{slug}",
+  "requiredChecks": [],
+  "afterMerge": "Un push sur anniversary-edition qui touche autre chose que docs/, .claude/ ou du Markdown lance la build Steam (docs/tech/ci.md)."
+ },
+ "tracker": {
+  "kind": "github",
+  "github": {
+   "repo": "TTUGames/TowardstheUnknown",
+   "closeKeyword": "Ferme"
+  },
+  "labels": {
+   "domain": {
+    "ennemis": "",
+    "attaques": "",
+    "combat": "",
+    "menus": "",
+    "audio": "",
+    "textes": "",
+    "outils": "",
+    "build": "",
+    "manuel": ""
+   },
+   "domainMax": 1
+  }
+ },
+ "docs": {
+  "engine": "unity",
+  "map": [
+   [
+    ".github",
+    [
+     "docs/tech/ci.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Editor/CiBuild",
+    [
+     "docs/tech/ci.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Core/GameEvents",
+    [
+     "docs/tech/architecture.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Core/RunStats",
+    [
+     "docs/features/run-and-platforms.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Core/Input",
+    [
+     "docs/tech/conventions.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Core",
+    [
+     "docs/tech/architecture.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Combat",
+    [
+     "docs/features/combat.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Entities",
+    [
+     "docs/features/entities.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Map",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Inventory",
+    [
+     "docs/features/inventory.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/UI",
+    [
+     "docs/features/ui.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Audio",
+    [
+     "docs/tech/audio.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Localization",
+    [
+     "docs/tech/localization.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Platform",
+    [
+     "docs/features/run-and-platforms.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/DevTools",
+    [
+     "docs/features/run-and-platforms.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Editions",
+    [
+     "docs/features/editions.md"
+    ]
+   ],
+   [
+    "Assets/Data/Editions",
+    [
+     "docs/features/editions.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Visuals",
+    [
+     "docs/features/entities.md",
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Scripts/Editor",
+    [
+     "docs/tech/editor-tooling.md"
+    ]
+   ],
+   [
+    "Assets/Scripts",
+    [
+     "docs/tech/architecture.md"
+    ]
+   ],
+   [
+    "Assets/Data/Artifacts",
+    [
+     "docs/features/combat.md"
+    ]
+   ],
+   [
+    "Assets/Data/EnemyPatterns",
+    [
+     "docs/features/combat.md"
+    ]
+   ],
+   [
+    "Assets/Data/StatusEffects",
+    [
+     "docs/features/combat.md"
+    ]
+   ],
+   [
+    "Assets/Data/Entities",
+    [
+     "docs/features/entities.md"
+    ]
+   ],
+   [
+    "Assets/Data/ArtifactPools",
+    [
+     "docs/features/inventory.md"
+    ]
+   ],
+   [
+    "Assets/Data/Rooms",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Data/Audio",
+    [
+     "docs/tech/audio.md"
+    ]
+   ],
+   [
+    "Assets/Localization",
+    [
+     "docs/tech/localization.md"
+    ]
+   ],
+   [
+    "Assets/UI",
+    [
+     "docs/features/ui.md"
+    ]
+   ],
+   [
+    "Assets/Prefabs/UI",
+    [
+     "docs/features/ui.md"
+    ]
+   ],
+   [
+    "Assets/Prefabs/LevelDesign",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Prefabs/Environment",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Art/Models/Nature",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Art/Materials/Nature",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/NatureLit",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/Wind",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/Snow",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/Water",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/MagicCrystal",
+    [
+     "docs/features/map.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/Relic",
+    [
+     "docs/features/inventory.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/Glow",
+    [
+     "docs/features/entities.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/SpectralGlow",
+    [
+     "docs/features/entities.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/CharacterGlow",
+    [
+     "docs/features/entities.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/DepthPasses",
+    [
+     "docs/tech/editor-tooling.md"
+    ]
+   ],
+   [
+    "Assets/Rendering/Noise",
+    [
+     "docs/tech/editor-tooling.md"
+    ]
+   ],
+   [
+    "Assets/Prefabs/Entities",
+    [
+     "docs/features/entities.md"
+    ]
+   ],
+   [
+    "Assets/Prefabs/Managers",
+    [
+     "docs/tech/architecture.md"
+    ]
+   ],
+   [
+    "Assets/Scenes/Game",
+    [
+     "docs/tech/architecture.md"
+    ]
+   ],
+   [
+    "TowardstheUnknown_WwiseProject",
+    [
+     "docs/tech/audio.md"
+    ]
+   ],
+   [
+    ".claude",
+    [
+     "CLAUDE.md",
+     "docs/tech/editor-tooling.md"
+    ]
+   ]
+  ],
+  "ignored": [
+   "Assets/Wwise",
+   "Assets/Plugins",
+   "Assets/ThirdParty",
+   "Assets/Scenes/Tests"
+  ],
+  "indexed": [
+   "Assets",
+   "docs",
+   ".claude",
+   "Packages",
+   "ProjectSettings",
+   "TowardstheUnknown_WwiseProject",
+   "Steamworks"
+  ],
+  "skipDirs": [
+   "plans"
+  ],
+  "knownNames": ".claude/toolkit/known-names.txt",
+  "lang": "en",
+  "backlog": true,
+  "gate": true
+ },
+ "polishAudit": {
+  "title": "Polish Towards the Unknown",
+  "out": "~/Downloads/TTU_Polish",
+  "file": "TTU_Polish.html",
+  "shots": "bash .claude/toolkit/polish-audit/shots.sh",
+  "hero": "BossRoom01.jpg",
+  "areas": [
+   [
+    "Observé en jeu",
+    "OBS"
+   ],
+   [
+    "Combat",
+    "CBT"
+   ],
+   [
+    "Entités",
+    "ENT"
+   ],
+   [
+    "Monde",
+    "MON"
+   ],
+   [
+    "Interface",
+    "UI"
+   ],
+   [
+    "Inventaire",
+    "INV"
+   ],
+   [
+    "Run & progression",
+    "RUN"
+   ],
+   [
+    "Plateformes",
+    "PLT"
+   ],
+   [
+    "Audio",
+    "AUD"
+   ],
+   [
+    "Éditions",
+    "EDI"
+   ],
+   [
+    "Technique",
+    "TEC"
+   ]
+  ],
+  "kinds": [
+   "Feel",
+   "Lisibilité",
+   "UX",
+   "Visuel",
+   "Audio",
+   "Bug",
+   "Cohérence",
+   "Perf",
+   "Accessibilité",
+   "Gameplay",
+   "Tech"
+  ],
+  "fields": [
+   {
+    "key": "edition",
+    "label": "Édition",
+    "values": [
+     "Les deux",
+     "Anniversary",
+     "Classic"
+    ]
+   },
+   {
+    "key": "room",
+    "label": "Salle",
+    "required": false
+   }
+  ],
+  "lede": "Une passe complète sur le jeu : code, données, UI, string tables, salles, sons et éditions, plus des captures prises en Play mode. Coche ce qui te plaît, ajoute une note si besoin, puis copie la sélection et colle-la-moi : j'en fais des issues GitHub.",
+  "shotsNote": "Captures prises dans l'éditeur (RoomGallery, salle de test, menus), dans les deux éditions.",
+  "theme": {
+   "bg": "#080c18",
+   "grid": "rgba(190,205,255,.05)",
+   "surface": "rgba(17,26,47,.92)",
+   "raised": "rgba(22,33,59,.95)",
+   "rail": "#16213b",
+   "text": "#e8ecf8",
+   "muted": "#97a1bd",
+   "accent": "#e22e55",
+   "accent2": "#5cc8ff",
+   "on-accent": "#080c18",
+   "ok": "#2fd67a",
+   "warn": "#ff8a3d",
+   "bad": "#e22e55",
+   "head": "\"Chakra Petch\", system-ui, sans-serif",
+   "body": "\"Inter\", system-ui, sans-serif",
+   "num": "\"Chakra Petch\", system-ui, sans-serif",
+   "googleFonts": "Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600"
+  },
+  "noEmDash": false
+ },
+ "soundBrief": {
+  "dest": "~/Downloads/TTU_Sons_Placeholders",
+  "label": "audio"
+ }
+}

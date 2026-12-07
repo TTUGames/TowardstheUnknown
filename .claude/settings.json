@@ -6,9 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/docs_gate.py\"",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/editions_gate.py\"",
             "timeout": 60,
-            "statusMessage": "Checking that the docs follow the commit"
+            "statusMessage": "Checking that the commit keeps both editions whole"
           }
         ]
       }

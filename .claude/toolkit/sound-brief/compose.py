@@ -16,7 +16,7 @@ _spec.loader.exec_module(_brief)
 CLIPS, BY_KEY, key_of = _brief.CLIPS, _brief.BY_KEY, _brief.key_of
 
 HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
-REPO = os.path.abspath(os.path.join(HERE, '../../../..')).replace('\\', '/')
+REPO = os.path.abspath(os.path.join(HERE, '../../..')).replace('\\', '/')
 WORK = sys.argv[1].replace('\\', '/')
 CLIPS_DIR = WORK + '/clips'
 OUT = WORK + '/out'
