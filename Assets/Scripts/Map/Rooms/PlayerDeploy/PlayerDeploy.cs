@@ -40,7 +40,7 @@ public class PlayerDeploy : MonoBehaviour
     public static bool InDeployPhase => GameScene.Map != null && GameScene.Map.CurrentRoom != null
         && GameScene.Map.CurrentRoom.TryGetComponent(out PlayerDeploy deploy) && deploy.player != null && !deploy.isDone;
 
-    // The tiles of the layout's deploy cells, the first one by default
+    // The tiles of the layout's deploy cells
     private List<Tile> DeployTiles => room.Layout == null ? new List<Tile>() : room.Layout.deployCells.ConvertAll(cell =>
         room.TileAt(cell) ?? throw new System.Exception(room.name + " has no tile on its deploy cell " + cell));
 
@@ -74,7 +74,7 @@ public class PlayerDeploy : MonoBehaviour
         foreach (Tile deployTile in tiles)
             deployTile.Selection = Tile.SelectionType.DEPLOY;
 
-        MovePlayerTo(player, tiles[0]);
+        MovePlayerTo(player, NearestTo(tiles, fromDirection));
         FaceEnemies();
         BoardPointer.TileClicked += Choose;
         GameEvents.StartDeploy();
@@ -83,6 +83,25 @@ public class PlayerDeploy : MonoBehaviour
         GameEvents.ShowDeployChoice(this);
 
         yield return new WaitUntil(() => isDone);
+    }
+
+    // The deploy tile nearest the exit the player comes through, the first one at equal distance or without that exit (the
+    // first room): the player starts on the side they entered, in both editions
+    private Tile NearestTo(List<Tile> tiles, Direction fromDirection) {
+        TransitionTile entrance = null;
+        foreach (TransitionTile exit in room.Exits)
+            if (exit.direction == fromDirection) entrance = exit;
+        if (entrance == null) return tiles[0];
+        Tile nearest = tiles[0];
+        float best = float.MaxValue;
+        foreach (Tile tile in tiles) {
+            float distance = (tile.transform.position - entrance.transform.position).sqrMagnitude;
+            if (distance < best - 0.01f) {
+                best = distance;
+                nearest = tile;
+            }
+        }
+        return nearest;
     }
 
     // Walks the model from the exit's tile to its own, at its walking speed, in scaled time
