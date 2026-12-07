@@ -24,6 +24,9 @@ public class SteamManager : MonoBehaviour
 
     private bool initialized;
 
+    // The game's Steam app (the CI uploads to it, docs/tech/ci.md)
+    private static readonly AppId_t AppId = new(2232100);
+
     /// <summary>
     /// The Steam API is running. Reading it never creates the manager: a call while the game quits or leaves Play mode
     /// would leave a new one in the scene
@@ -60,6 +63,16 @@ public class SteamManager : MonoBehaviour
         if (!DllCheck.Test()) Debug.LogError("[Steamworks.NET] DllCheck test failed: one or more of the Steamworks binaries is the wrong version", this);
         try
         {
+#if !UNITY_EDITOR
+            // Launched outside Steam (the .exe or the .app opened directly): Steam starts the game again through itself, and
+            // this process quits. A build with steam_appid.txt beside it (a local build) runs as it is
+            if (SteamAPI.RestartAppIfNecessary(AppId))
+            {
+                Debug.Log("[Steamworks.NET] Launched outside Steam: restarting through Steam", this);
+                Application.Quit();
+                return;
+            }
+#endif
             if (!SteamAPI.IsSteamRunning())
             {
                 Debug.LogWarning("[Steamworks.NET] The Steam client is not running: Steam stats and achievements are disabled", this);

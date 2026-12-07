@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -78,6 +79,7 @@ public class EditionSkin : ScriptableObject
         foreach (AsyncOperationHandle handle in handles)
             if (handle.IsValid()) handle.Release();
         handles.Clear();
+        unavailable.Clear();
         toClassic = null;
         classicPrefabs = null;
         classicClips = null;
@@ -109,32 +111,63 @@ public class EditionSkin : ScriptableObject
                 classicClips[pair.anniversary] = pair.classic;
     }
 
+    // The Classic sides that failed to load or took longer than PreloadTimeout: the cache leaves them out (their Anniversary
+    // side shows) rather than waiting on them
+    private readonly HashSet<object> unavailable = new();
+    // Seconds a preload waits at most for the Classic sides
+    private const float PreloadTimeout = 20;
+
+    /// <summary>
+    /// The share of the Classic sides a preload has loaded, from 0 to 1: 1 with none under way
+    /// </summary>
+    public float PreloadProgress { get; private set; } = 1;
+
     /// <summary>
     /// Loads the addressable Classic sides in the background, then builds the cache from them: a switch to the Classic waits
-    /// for it behind its wipe, a few frames rather than one long one. Nothing if the cache is built
+    /// for it behind its wipe, a few frames rather than one long one. Nothing if the cache is built. A side that fails to load,
+    /// or still loads after <see cref="PreloadTimeout"/> seconds, is logged and left out: the Classic shows with the others
     /// </summary>
     public IEnumerator Preload()
     {
         if (toClassic != null) yield break;
-        var pending = new List<AsyncOperationHandle>();
+        var pending = new List<(object key, AsyncOperationHandle handle)>();
         foreach (MaterialPair pair in materials)
             if (pair.classic == null) StartLoad(pair.classicAsset, pending);
         foreach (PrefabPair pair in prefabs)
             if (pair.classic == null) StartLoad(pair.classicAsset, pending);
-        while (pending.Exists(handle => !handle.IsDone)) yield return null;
-        // Loaded: the cache's own loads complete at once
-        if (toClassic == null) BuildCache();
-        foreach (AsyncOperationHandle handle in pending) handle.Release();
+        float deadline = Time.realtimeSinceStartup + PreloadTimeout;
+        PreloadProgress = 0;
+        while (pending.Exists(load => !load.handle.IsDone))
+        {
+            PreloadProgress = pending.Count == 0 ? 1 : pending.Sum(load => load.handle.PercentComplete) / pending.Count;
+            if (Time.realtimeSinceStartup > deadline) break;
+            yield return null;
+        }
+        PreloadProgress = 1;
+        // Unless another preload built it meanwhile (the main menu's, then a switch)
+        if (toClassic == null)
+        {
+            foreach ((object key, AsyncOperationHandle handle) in pending)
+            {
+                if (!handle.IsDone) Debug.LogError($"Classic skin: {key} still loading after {PreloadTimeout} s, left out");
+                else if (handle.Status != AsyncOperationStatus.Succeeded) Debug.LogError($"Classic skin: {key} failed to load, left out: {handle.OperationException?.Message}");
+                else continue;
+                unavailable.Add(key);
+            }
+            // Loaded: the cache's own loads complete at once
+            BuildCache();
+        }
+        foreach ((_, AsyncOperationHandle handle) in pending) handle.Release();
     }
 
-    private static void StartLoad<T>(AssetReferenceT<T> reference, List<AsyncOperationHandle> pending) where T : UnityEngine.Object
+    private static void StartLoad<T>(AssetReferenceT<T> reference, List<(object, AsyncOperationHandle)> pending) where T : UnityEngine.Object
     {
-        if (reference != null && reference.RuntimeKeyIsValid()) pending.Add(Addressables.LoadAssetAsync<T>(reference.RuntimeKey));
+        if (reference != null && reference.RuntimeKeyIsValid()) pending.Add((reference.RuntimeKey, Addressables.LoadAssetAsync<T>(reference.RuntimeKey)));
     }
 
     private T Load<T>(AssetReferenceT<T> reference) where T : UnityEngine.Object
     {
-        if (reference == null || !reference.RuntimeKeyIsValid()) return null;
+        if (reference == null || !reference.RuntimeKeyIsValid() || unavailable.Contains(reference.RuntimeKey)) return null;
         AsyncOperationHandle<T> handle = Addressables.LoadAssetAsync<T>(reference.RuntimeKey);
         handle.WaitForCompletion();
         handles.Add(handle);

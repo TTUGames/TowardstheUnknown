@@ -380,14 +380,21 @@ public class OptionsView
     /// </summary>
     private static string FormatValue(GameSetting setting, float value)
     {
-        CultureInfo culture = LocalizationSettings.SelectedLocale != null ? LocalizationSettings.SelectedLocale.Identifier.CultureInfo : null;
-        culture ??= CultureInfo.InvariantCulture;
+        CultureInfo culture = Culture();
         return setting switch {
             GameSetting.Luminosity => Percent(UnityEngine.Mathf.Pow(2, value) * 100, false, culture),
             GameSetting.Contrast => Percent(value, true, culture),
             _ => Percent(value, false, culture),
         };
     }
+
+    private static CultureInfo Culture() =>
+        (LocalizationSettings.SelectedLocale != null ? LocalizationSettings.SelectedLocale.Identifier.CultureInfo : null) ?? CultureInfo.InvariantCulture;
+
+    /// <summary>
+    /// A percent as the selected language writes it ("42 %" in French), rounded
+    /// </summary>
+    public static string Percent(float value) => Percent(value, false, Culture());
 
     // French writes a space before the percent sign (a plain one: the fonts may lack the no-break one)
     private static string Percent(float value, bool signed, CultureInfo culture)

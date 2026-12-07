@@ -71,6 +71,21 @@ public static class VFXWarmup
     }
 
     /// <summary>
+    /// <see cref="Rewarm"/> a few effects a frame, so that the switch's wipe doesn't add their whole warming to the long first
+    /// frame of the new edition
+    /// </summary>
+    public static System.Collections.IEnumerator RewarmOverFrames(int perFrame)
+    {
+        var prefabs = new List<GameObject>(warmed);
+        warmed.Clear();
+        for (int start = 0; start < prefabs.Count; start += perFrame)
+        {
+            Warm(prefabs.Skip(start).Take(perFrame));
+            yield return null;
+        }
+    }
+
+    /// <summary>
     /// Advances the effects so that their particles exist when rendered, the delayed ones too
     /// </summary>
     private static void Simulate(GameObject instance)

@@ -31,6 +31,9 @@
             <ui:TextField name="SeedField" class="seed-entry__field" max-length="10" />
             <LocalizedLabel name="SeedUnranked" key="SeedUnranked" class="seed-entry__note hidden" />
         </ui:VisualElement>
+        <!-- After a session that ended without quitting (ErrorLog.CrashedLastTime), in both editions: says so; a click opens the
+             folder of the logs (MainMenu.ShowCrashNote) -->
+        <LocalizedLabel name="CrashNote" key="MenuCrashNote" class="main-menu__crash-note hidden" />
         <!-- The version and the edition played; opens the options, where the edition is chosen (MainMenu.RefreshBadge) -->
         <SlantedButton name="EditionBadge" class="outline-button panel edition-badge" corners="TopLeft, BottomRight" />
     </ui:VisualElement>

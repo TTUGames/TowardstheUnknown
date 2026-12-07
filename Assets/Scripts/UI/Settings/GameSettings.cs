@@ -272,6 +272,16 @@ public static partial class GameSettings
     };
 
     //These keys are already stored on the players' computers
+    /// <summary>
+    /// The keys of the settings that belong to the machine rather than the player (display, graphics quality, the screen's
+    /// calibration): <see cref="Prefs"/> keeps them in their own file, out of Steam Cloud
+    /// </summary>
+    public static readonly HashSet<string> MachineKeys = new[] {
+        GameSetting.Fullscreen, GameSetting.VSync, GameSetting.RenderScale, GameSetting.Resolution, GameSetting.FrameRateCap,
+        GameSetting.Quality, GameSetting.AirQuality, GameSetting.AmbientOcclusion, GameSetting.ShadowQuality, GameSetting.WaterReflections,
+        GameSetting.Luminosity, GameSetting.Contrast,
+    }.Select(Key).ToHashSet();
+
     public static string Key(GameSetting setting) => setting switch {
         GameSetting.MasterVolume => "MasterVolumeValue",
         GameSetting.MusicVolume => "MusicVolumeValue",

@@ -223,6 +223,26 @@
     opacity: 1;
 }
 
+/* Beside the diamond: how far the work behind the cover is (SceneTransition.SetProgress, an edition switch) */
+.loading-percent {
+    position: absolute;
+    right: 92px;
+    bottom: var(--space-edge);
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-right;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--duration-fade);
+}
+
+.loading-percent.loading-diamond--shown {
+    opacity: 1;
+}
+
 /* Shown at once, ahead of a long frame (SceneTransition.ShowLoading) */
 .loading-diamond--now {
     transition-duration: 0s;

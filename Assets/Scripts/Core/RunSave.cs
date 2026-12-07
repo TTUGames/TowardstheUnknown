@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// A suspended run, written as the player goes from a room to the next (<see cref="Map"/>): the run's seed and where its random streams were (<see cref="GameRandom"/>), the rooms visited, the room entered and the side it was entered
-/// from, the player's health and grid, the run's progress. The main menu's Continue loads it (<see cref="GameFlow.ContinueRun"/>):
+/// from, the player's health and grid, the run's progress, the relics left lying in the rooms visited. The main menu's Continue loads it (<see cref="GameFlow.ContinueRun"/>):
 /// the run goes on as the player entered that room. A new run or the run's end deletes it; a new run records the one it drops in
 /// the <see cref="RunHistory"/>, abandoned
 /// </summary>
@@ -37,6 +37,19 @@ public static class RunSave
         public float duration;
         // The edition changed during the run
         public bool mixedEditions;
+        // The relics left lying in the rooms visited, laid again where they were when the rooms load
+        public List<Relic> relics = new();
+    }
+
+    /// <summary>
+    /// A relic left lying in a visited room: the room, its place in the room and the IDs of its artifacts
+    /// </summary>
+    [Serializable]
+    public class Relic
+    {
+        public Vector2Int room;
+        public Vector3 position;
+        public List<string> artifacts = new();
     }
 
     /// <summary>
@@ -64,7 +77,7 @@ public static class RunSave
         Resumed = null;
     }
 
-    public static bool Exists => File.Exists(FilePath);
+    public static bool Exists => SafeFile.Exists(FilePath);
 
     /// <summary>
     /// The suspended run as Continue would resume it, with when it was written; null if there is none or it can't be resumed
@@ -118,7 +131,7 @@ public static class RunSave
     {
         try
         {
-            if (File.Exists(FilePath)) File.Delete(FilePath);
+            SafeFile.Delete(FilePath);
         }
         catch (Exception exception)
         {

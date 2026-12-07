@@ -30,6 +30,7 @@ public static class CiBuild
             if (EditorUserBuildSettings.activeBuildTarget != target)
                 throw new Exception($"the editor is on {EditorUserBuildSettings.activeBuildTarget}, not {target}: pass -buildTarget");
             Directory.CreateDirectory(output);
+            StampBuild();
 
             AddressableAssetSettings.CleanPlayerContent();
             AddressableAssetSettings.BuildPlayerContent(out var addressables);
@@ -53,6 +54,19 @@ public static class CiBuild
             Debug.LogError("[CiBuild] FAILED " + e.Message);
             EditorApplication.Exit(1);
         }
+    }
+
+    // The run number and the commit of the workflow after the version ("2.0.0+412.abc1234", read by BuildInfo), and the run
+    // number as the Mac bundle's build number; the change stays in the CI's checkout, never committed
+    private static void StampBuild()
+    {
+        string run = Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER");
+        string sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
+        if (string.IsNullOrEmpty(run) || string.IsNullOrEmpty(sha)) return;
+        string version = PlayerSettings.bundleVersion.Split('+')[0];
+        PlayerSettings.bundleVersion = $"{version}+{run}.{sha[..Math.Min(7, sha.Length)]}";
+        PlayerSettings.macOS.buildNumber = run;
+        Debug.Log("[CiBuild] version " + PlayerSettings.bundleVersion);
     }
 
     private static string Argument(string name)

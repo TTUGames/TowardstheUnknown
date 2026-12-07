@@ -10,8 +10,12 @@ public class RoomInfo
 	private Room loadedRoom;
 	//Made ahead, inactive under the map, while the player is next door: its first load only activates it
 	private Room preloaded;
+	//Being made ahead, over a few frames
+	private AsyncInstantiateOperation<Room> preloading;
 
 	private bool alreadyVisited;
+	// The relics a suspended run left in the room, laid again when it first loads
+	private System.Collections.Generic.List<RunSave.Relic> savedRelics;
 	private int layoutIndex;
 
 	/// <summary>
@@ -39,6 +43,12 @@ public class RoomInfo
 			loadedRoom.enabled = true;
 		}
 		else {
+			// Entered before its preload is done: it finishes now
+			if (preloading != null) {
+				preloading.WaitForCompletion();
+				preloaded = preloading.Result[0];
+				preloading = null;
+			}
 			if (preloaded != null) {
 				loadedRoom = preloaded;
 				preloaded = null;
@@ -48,6 +58,8 @@ public class RoomInfo
 			loadedRoom.DressTiles(TileSeed);
 			EditionMaterials.Apply(loadedRoom.gameObject);
 			loadedRoom.SetExits(hasExit, exitVFX);
+			if (savedRelics != null) loadedRoom.RestoreRelics(savedRelics);
+			savedRelics = null;
 		}
 		loadedRoom.Init(this);
 		alreadyVisited = true;
@@ -56,10 +68,18 @@ public class RoomInfo
 
 	/// <summary>
 	/// Makes the room ahead of its first visit, under <paramref name="holder"/>, an inactive object: its objects wake when it
-	/// loads. Nothing if it is already made
+	/// loads. Instantiated asynchronously, its objects integrated a few milliseconds a frame, rather than in one frame of 3
+	/// to 10 ms. Nothing if it is already made
 	/// </summary>
-	public void Preload(Transform holder) {
-		if (loadedRoom == null && preloaded == null) preloaded = Object.Instantiate(roomPrefab, holder, false);
+	public System.Collections.IEnumerator Preload(Transform holder) {
+		if (loadedRoom != null || preloaded != null || preloading != null) yield break;
+		AsyncInstantiateOperation<Room> operation = Object.InstantiateAsync(roomPrefab, holder);
+		preloading = operation;
+		yield return operation;
+		// Loaded meanwhile: LoadRoom took it
+		if (preloading != operation) yield break;
+		preloaded = operation.Result[0];
+		preloading = null;
 	}
 
 	/// <summary>
@@ -75,15 +95,24 @@ public class RoomInfo
 	/// A relic lies in the room: one not picked up yet once loaded, or the chest of a treasure room or of the antechamber
 	/// before the first visit
 	/// </summary>
-	public bool HasLoot => loadedRoom != null ? loadedRoom.HasLoot : roomPrefab.type is RoomType.TREASURE or RoomType.ANTECHAMBER;
+	public bool HasLoot => loadedRoom != null ? loadedRoom.HasLoot
+		: alreadyVisited ? savedRelics != null : roomPrefab.type is RoomType.TREASURE or RoomType.ANTECHAMBER;
 
 	/// <summary>
-	/// A room of a suspended run visited before it was saved: it loads as left, without its layout (its enemies dead, its
-	/// relic taken or lost)
+	/// A room of a suspended run visited before it was saved: it loads as left, without its layout (its enemies dead), with
+	/// the relics left lying in it
 	/// </summary>
-	public void MarkVisited() {
+	public void MarkVisited(System.Collections.Generic.List<RunSave.Relic> relics) {
 		alreadyVisited = true;
+		if (relics.Count > 0) savedRelics = relics;
 	}
+
+	/// <summary>
+	/// The relics lying in the room for a suspended run: those of the room loaded, or those a suspended run left in it
+	/// before it loads again
+	/// </summary>
+	public System.Collections.Generic.IEnumerable<RunSave.Relic> Relics(Vector2Int position) =>
+		loadedRoom != null ? loadedRoom.LyingRelics(position) : savedRelics ?? new System.Collections.Generic.List<RunSave.Relic>();
 
 	public bool IsAlreadyVisited() {
 		return alreadyVisited;

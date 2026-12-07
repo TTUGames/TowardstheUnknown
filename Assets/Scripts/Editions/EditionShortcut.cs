@@ -11,5 +11,11 @@ public class EditionShortcut : MonoBehaviour
 
     private void OnDisable() => GameInput.Controls.Menus.SwitchEdition.performed -= OnSwitch;
 
-    private void OnSwitch(InputAction.CallbackContext context) => Edition.Toggle();
+    // Not while the player goes from a room to the next: its fade and the deployment play in real time, unseen behind the wipe
+    private void OnSwitch(InputAction.CallbackContext context)
+    {
+        Map map = GameScene.Map;
+        if (map != null && GameScene.Player != null && GameScene.Player.playerMove.IsMapTransitioning) return;
+        Edition.Toggle();
+    }
 }

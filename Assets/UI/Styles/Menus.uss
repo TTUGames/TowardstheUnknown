@@ -949,6 +949,23 @@
 
 /* The version and the edition, in the home's bottom right corner (MainMenu) */
 /* The best score, above the edition badge */
+/* The last session ended without quitting: above the seed, a click opens the logs */
+.main-menu__crash-note {
+    position: absolute;
+    left: var(--space-edge);
+    bottom: 100px;
+    max-width: 640px;
+    margin: 0;
+    white-space: normal;
+    font-size: var(--font-size-sm);
+    color: var(--color-warning);
+    cursor: link;
+}
+
+.main-menu__crash-note:hover {
+    color: var(--color-text);
+}
+
 .main-menu__best {
     position: absolute;
     right: var(--space-edge);

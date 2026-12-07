@@ -26,7 +26,7 @@ Play mode starts without a domain reload (Project Settings > Editor > Enter Play
 
 Input goes through the Input System: `Core/Input/Controls.inputactions` and its generated `Controls` class, owned by the static `GameInput`. The player may rebind its keyboard keys in the options (`ControlsPage`): read a key's name with `GetBindingDisplayString` (or `HintCard.Key`), never a literal, since `GameInput` applies the saved overrides. A key can change while its text is shown: `GameInput.BindingsChanged` (static) follows a rebind or a reset, and a localized text naming keys takes them as arguments through `KeyText.Bind` (see [UI components](../features/ui.md#components)) rather than writing them in the string table.
 
-What is saved for the player (settings, progress) goes through `Prefs`, a JSON file Steam Auto-Cloud can sync, never `PlayerPrefs` (see [saved settings](../features/run-and-platforms.md#saved-settings)).
+What is saved for the player (settings, progress) goes through `Prefs`, a JSON file Steam Auto-Cloud can sync, never `PlayerPrefs`; a setting of the machine (display, graphics, calibration) joins `GameSettings.MachineKeys`, kept in `display.json`, out of the Cloud (see [saved settings](../features/run-and-platforms.md#saved-settings)). A file of the game is written and read through `SafeFile`, and checked with `SafeFile.Exists`, not `File.Exists` (see [saved files](../features/run-and-platforms.md#saved-files)).
 
 | Map | Actions |
 |---|---|
@@ -40,7 +40,7 @@ Subscribe to an action's `performed` / `canceled` in `OnEnable` and unsubscribe 
 
 ## Time
 
-`GameTime` owns `Time.timeScale`: set `GameTime.Paused`, `HitStop(seconds)`, or `SlowMotion(scale, seconds)`, never `Time.timeScale` directly. What the time scale doesn't stop or slow (Wwise, which plays in real time) listens to `GameTime.PausedChanged` and `GameTime.SlowMotionChanged` (the slow motion's scale as it starts, 1 as it ends; the hit stops don't raise it), as `TimeAudio` does for the mix ([audio](audio.md#time)). The feedback that must play through a hit stop (camera shake, hit flash) runs in unscaled time.
+`GameTime` owns `Time.timeScale`: set `GameTime.Paused`, `Held`, `HitStop(seconds)`, or `SlowMotion(scale, seconds)`, never `Time.timeScale` directly. `Held` stops the time like `Paused` but raises nothing, so the sounds and the pause's muffle are left alone: an edition switch holds it behind its wipe (`Edition.SwitchTo`), so that nothing plays unseen there (an enemy's turn, the actions queued). What the time scale doesn't stop or slow (Wwise, which plays in real time) listens to `GameTime.PausedChanged` and `GameTime.SlowMotionChanged` (the slow motion's scale as it starts, 1 as it ends; the hit stops don't raise it), as `TimeAudio` does for the mix ([audio](audio.md#time)). The feedback that must play through a hit stop (camera shake, hit flash) runs in unscaled time.
 
 ## Randomness
 
@@ -72,7 +72,7 @@ Prefer events to per-frame polling and to gameplay calling the UI. Besides the [
 | `BoardPointer.EntityHovered` (static) | Hovered enemy info, entity rings |
 | `FootstepDust.Planted` (static: a foot planted, its print's size) | `SnowPrints` (the prints in the snow) |
 | `ChangeUI.MenuChanged` (a menu opens or closes) | HUD tooltips (blocked while a menu is open) |
-| `Edition.Changed` (static) | `EditionOnly`, `EditionLight`, `EditionMix`, `Hud`, `MenuScreen`, `OptionsView`, `JournalView`, `MainMenu`, `RunStats` (`MixedEditions`), `TileOverlay`, `Collectable`, `EntityAnimator`, `PlayerGlow`, `PlayerTurn` (see [editions](../features/editions.md)) |
+| `Edition.Changed` (static) | `EditionOnly`, `EditionLight`, `EditionMix`, `Hud`, `MenuScreen`, `OptionsView`, `JournalView`, `MainMenu`, `RunStats` (`MixedEditions`), `SteamPresence`, `TileOverlay`, `Collectable`, `EntityAnimator`, `PlayerGlow`, `PlayerTurn` (see [editions](../features/editions.md)) |
 | `Discoveries.Discovered` (static: a first discovery, its ID and whether it is an enemy) | `JournalView` (builds its pages again), `DiscoveryToast` (the HUD's card) |
 | `Progress.Erased` (static: the history, totals, discoveries and best score erased from the options) | `JournalView` (builds its pages again) |
 | `GameInput.BindingsChanged` (static: a key rebound, or the defaults given back) | `KeyText` labels, the options' page keys (`OptionsView`) |

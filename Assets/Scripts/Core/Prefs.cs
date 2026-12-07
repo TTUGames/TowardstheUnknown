@@ -9,7 +9,9 @@ using UnityEngine;
 /// game's data folder, <c>settings.json</c>, rather than in the PlayerPrefs, which live in the registry on Windows, where Steam
 /// Auto-Cloud can't reach them. The same calls as the PlayerPrefs; <see cref="Save"/> writes the file, as does quitting.
 /// On first use without a file, the keys saved in the PlayerPrefs by earlier versions are taken over. The editor keeps its own
-/// file, as it kept its own PlayerPrefs
+/// file, as it kept its own PlayerPrefs. The settings of the machine (display, graphics quality, calibration,
+/// <see cref="GameSettings.MachineKeys"/>) are kept apart in <c>display.json</c>, left out of Steam Cloud: a 4K desktop
+/// doesn't give its resolution to a laptop
 /// </summary>
 public static class Prefs
 {
@@ -37,6 +39,7 @@ public static class Prefs
     private static bool loaded, dirty;
 
     private static string FilePath => Path.Combine(Application.persistentDataPath, Application.isEditor ? "settings-editor.json" : "settings.json");
+    private static string MachinePath => Path.Combine(Application.persistentDataPath, Application.isEditor ? "display-editor.json" : "display.json");
 
     public static int GetInt(string key, int fallback = 0) => Loaded(ints).TryGetValue(key, out int value) ? value : fallback;
     public static float GetFloat(string key, float fallback = 0) => Loaded(floats).TryGetValue(key, out float value) ? value : fallback;
@@ -73,10 +76,16 @@ public static class Prefs
     {
         if (!loaded || !dirty) return;
         var data = new Data();
-        foreach (var (key, value) in ints) data.ints.Add(new Entry { key = key, value = value.ToString(System.Globalization.CultureInfo.InvariantCulture) });
-        foreach (var (key, value) in floats) data.floats.Add(new Entry { key = key, value = value.ToString("R", System.Globalization.CultureInfo.InvariantCulture) });
-        foreach (var (key, value) in strings) data.strings.Add(new Entry { key = key, value = value });
-        if (SafeFile.Write(FilePath, JsonUtility.ToJson(data, true), "Settings")) dirty = false;
+        var machine = new Data();
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (var (key, value) in ints) Of(key).ints.Add(new Entry { key = key, value = value.ToString(culture) });
+        foreach (var (key, value) in floats) Of(key).floats.Add(new Entry { key = key, value = value.ToString("R", culture) });
+        foreach (var (key, value) in strings) Of(key).strings.Add(new Entry { key = key, value = value });
+        bool written = SafeFile.Write(FilePath, JsonUtility.ToJson(data, true), "Settings");
+        written &= SafeFile.Write(MachinePath, JsonUtility.ToJson(machine, true), "Display settings");
+        if (written) dirty = false;
+
+        Data Of(string key) => GameSettings.MachineKeys.Contains(key) ? machine : data;
     }
 
     private static void Set<T>(Dictionary<string, T> values, string key, T value)
@@ -100,13 +109,21 @@ public static class Prefs
         loaded = true;
         Application.quitting -= Save;
         Application.quitting += Save;
-        if (!File.Exists(FilePath))
+        if (!SafeFile.Exists(FilePath))
         {
             ImportPlayerPrefs();
             return;
         }
-        // Unreadable: back to the defaults
-        Data data = SafeFile.Read<Data>(FilePath, "Settings");
+        // Unreadable: back to the defaults, the file kept aside as settings.json.corrupt (SafeFile)
+        Read(SafeFile.Read<Data>(FilePath, "Settings"));
+        // The machine's settings over those the settings file held before they were kept apart; without the file, the next
+        // save writes it and takes them out of the settings file
+        if (SafeFile.Exists(MachinePath)) Read(SafeFile.Read<Data>(MachinePath, "Display settings"));
+        else dirty = true;
+    }
+
+    private static void Read(Data data)
+    {
         if (data == null) return;
         var culture = System.Globalization.CultureInfo.InvariantCulture;
         foreach (Entry entry in data.ints)

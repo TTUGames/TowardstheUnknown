@@ -101,7 +101,7 @@ public class Discord_Controller : MonoBehaviour
         using var assets = new ActivityAssets();
         assets.SetLargeImage(largeImageName);
         // The version shows on the image's hover
-        assets.SetLargeText(string.IsNullOrEmpty(largeImageText) ? $"v{Application.version}" : $"{largeImageText} · v{Application.version}");
+        assets.SetLargeText(string.IsNullOrEmpty(largeImageText) ? BuildInfo.Label : $"{largeImageText} · {BuildInfo.Label}");
         assets.SetSmallImage(Edition.Current == GameEdition.Classic ? classicImageName : anniversaryImageName);
         assets.SetSmallText(Localization.UI("Edition" + Edition.Current));
         activity.SetAssets(assets);

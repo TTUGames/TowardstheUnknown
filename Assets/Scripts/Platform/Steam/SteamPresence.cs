@@ -9,12 +9,18 @@ public static class SteamPresence
 {
     // After RunPresence's events are cleared for the session
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Init() => RunPresence.Changed += Show;
+    private static void Init()
+    {
+        RunPresence.Changed += Show;
+        Edition.Changed += _ => Show();
+    }
 
-    // "Room 6 · Fighting", "Facing Drareg · phase 2"; what a run shows stays until its first room starts
+    // "Room 6 · Fighting · Anniversary", "Facing Drareg · phase 2 · Classic"; what a run shows stays until its first room
+    // starts. The edition as Discord shows it (its small image)
     private static void Show()
     {
         if (RunPresence.Shown == RunPresence.Display.None) return;
+        Set("edition", Edition.Current.ToString());
         if (RunPresence.Shown == RunPresence.Display.Boss) Set("phase", RunPresence.Number.ToString());
         if (RunPresence.Shown == RunPresence.Display.Room)
         {

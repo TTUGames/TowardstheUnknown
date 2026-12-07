@@ -5,14 +5,14 @@ Every push on `anniversary-edition` builds the Windows and macOS players and put
 | Piece | Where | Role |
 |---|---|---|
 | `.github/workflows/steam-anniversary.yml` | repo | Checks out, builds both players, uploads, sets live |
-| `CiBuild.Windows`, `CiBuild.Mac` | `Assets/Scripts/Editor/CiBuild.cs` | Batch-mode build of one platform: its Addressables content (the ClassicSkin group, which the player build does not build), then its player (Release, the build settings' scenes) into `-ciOutput`, without `steam_appid.txt`; exits 1 on failure |
+| `CiBuild.Windows`, `CiBuild.Mac` | `Assets/Scripts/Editor/CiBuild.cs` | Batch-mode build of one platform: the version stamped with the workflow's run and commit (`StampBuild`, from `GITHUB_RUN_NUMBER` and `GITHUB_SHA`: `bundleVersion` `2.0.0+412.abc1234`, the run number as the macOS build number; never committed: the next run's `git reset --hard` gives `ProjectSettings` back; nothing outside the CI, without the variables; read by `BuildInfo`, see [version](../features/run-and-platforms.md#version)), then its Addressables content (the ClassicSkin group, which the player build does not build), then its player (Release, the build settings' scenes) into `-ciOutput`, without `steam_appid.txt`; exits 1 on failure |
 | `.github/scripts/steam-upload.sh` | repo, run in WSL | Removes the editor-only native libraries the vendored packages ship to the players (Wwise's `WwiseProjectDatabase`, Hot Reload's `HotReloadNativeHelper.dylib`: in the script, not in their `.meta`, which an update would overwrite), signs the app ad hoc (`rcodesign`), writes the `app_build.vdf` of both depots and runs the Linux steamcmd |
 | Runner `corsair-ttu` (label `ttu-corsair`) | Corsair, `S:\runners\ttu\runner` | The only machine the job runs on; its workspace `S:\runners\ttu\w` keeps `Library` between runs |
 | Scheduled task `ttu-runner` | Corsair | Starts the runner at logon, not elevated (Unity 7 refuses to run as admin); log in `S:\runners\ttu\runner.log` |
 | WSL distribution `ttu-steam` | Corsair | Ubuntu 24.04 with steamcmd (`/opt/steamcmd`) and `rcodesign` (`/usr/local/bin`), run as root; the build account's cached session is in `/root/Steam/config/config.vdf`: no Steam secret in the repo |
 | Repo variable | GitHub | `STEAM_USERNAME`: the account logged in steamcmd |
 
-The players' bundle identifier is `com.TTUGames.TowardsTheUnknown` (Player Settings, Standalone). Steamworks side: depot 2232101 « Towards the Unknown Content » is Windows only, depot 2232102 « Towards the Unknown macOS » macOS only, both in the packages 800138 to 800141; launch option 0 starts `Towards The Unknown.exe` on Windows, launch option 1 `Towards the Unknown.app` on macOS.
+The players' bundle identifier is `com.TTUGames.TowardsTheUnknown` (Player Settings, Standalone). Steamworks side: depot 2232101 « Towards the Unknown Content » is Windows only, depot 2232102 « Towards the Unknown macOS » macOS only, both in the packages 800138 to 800141; launch option 0 starts `Towards the Unknown.exe` on Windows (the name `CiBuild.Windows` gives it; the option still read `Towards The Unknown.exe`, which Windows matches regardless of case but a script or Proton may not: to align in Steamworks > Installation > General, then publish), launch option 1 `Towards the Unknown.app` on macOS.
 
 ## How a run goes
 

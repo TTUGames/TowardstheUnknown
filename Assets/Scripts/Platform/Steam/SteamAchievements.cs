@@ -5,7 +5,7 @@ using Steamworks;
 /// <summary>
 /// Updates the Steam stats and achievements from the run's progress (<see cref="RunStats"/>) and its end, only in a ranked
 /// run (<see cref="Map.IsRanked"/>): the test maps and the runs on a chosen seed push nothing. At the run's end, the score goes to the best scores' leaderboard (kept if it
-/// is the player's best), whose world rank <see cref="GameEvents.ScoreRanked"/> gives to the results; not from the editor,
+/// is the player's best) with its seed and edition as details, whose world rank <see cref="GameEvents.ScoreRanked"/> gives to the results; not from the editor,
 /// whose test runs would rank
 /// </summary>
 public class SteamAchievements : MonoBehaviour
@@ -84,17 +84,18 @@ public class SteamAchievements : MonoBehaviour
         else AddToStat("death", 1);
         if (GameScene.Run.Score >= MaxScore) SetAchievement("ACH_MAXSCORE");
         Store();
-        if (!Application.isEditor) UploadScore(GameScene.Run.Score);
+        if (!Application.isEditor) UploadScore(GameScene.Run.Score, new[] { GameScene.Map.Seed, (int)Edition.Current });
     }
 
     // Finds the leaderboard (made on its first use), then sends the score, the best one kept
-    private void UploadScore(int score)
+    // The details kept with the score: the run's seed and its edition, so that a friend's run can be played again
+    private void UploadScore(int score, int[] details)
     {
         leaderboardFound = CallResult<LeaderboardFindResult_t>.Create((found, failure) => {
             if (failure || found.m_bLeaderboardFound == 0) return;
             scoreUploaded = CallResult<LeaderboardScoreUploaded_t>.Create(OnScoreUploaded);
             scoreUploaded.Set(SteamUserStats.UploadLeaderboardScore(found.m_hSteamLeaderboard,
-                ELeaderboardUploadScoreMethod.k_ELeaderboardUploadScoreMethodKeepBest, score, null, 0));
+                ELeaderboardUploadScoreMethod.k_ELeaderboardUploadScoreMethodKeepBest, score, details, details.Length));
         });
         leaderboardFound.Set(SteamUserStats.FindOrCreateLeaderboard(Leaderboard,
             ELeaderboardSortMethod.k_ELeaderboardSortMethodDescending, ELeaderboardDisplayType.k_ELeaderboardDisplayTypeNumeric));

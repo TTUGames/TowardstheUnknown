@@ -72,7 +72,7 @@ public class AmbienceDirector : MonoBehaviour
             place.Post(gameObject);
             current = place;
         }
-        bool hasWater = room.GetComponentInChildren<WaterSurface>() != null;
+        bool hasWater = room.HasWater;
         if (hasWater == waterPlaying) return;
         (hasWater ? water : waterStop).Post(gameObject);
         waterPlaying = hasWater;

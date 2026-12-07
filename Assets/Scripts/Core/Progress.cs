@@ -43,7 +43,7 @@ public static class Progress
     public static string BugReportInfo()
     {
         string seed = GameScene.Map != null ? GameScene.Map.Seed.ToString() : "-";
-        return $"{Application.productName} v{Application.version} · {Edition.Current} · {SystemInfo.operatingSystem} · "
+        return $"{Application.productName} {BuildInfo.Label} · {Edition.Current} · {SystemInfo.operatingSystem} · "
             + $"{SystemInfo.graphicsDeviceName} · seed {seed} · {ErrorLog.Count} error(s) · {Application.consoleLogPath}";
     }
 }

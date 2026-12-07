@@ -21,7 +21,8 @@ public class DiscoveryTracker : MonoBehaviour
     {
         GameEvents.RoomEntered += OnRoomEntered;
         GameEvents.EntityDied += OnEntityDied;
-        GameEvents.CombatEnded += Prefs.Save;
+        // Written as the room is left, behind the wipe, rather than during the victory's slow motion
+        GameEvents.RoomLeft += Prefs.Save;
         GameEvents.RunEnded += OnRunEnded;
         GameEvents.ChestOpened += OnChestOpened;
     }
@@ -30,7 +31,7 @@ public class DiscoveryTracker : MonoBehaviour
     {
         GameEvents.RoomEntered -= OnRoomEntered;
         GameEvents.EntityDied -= OnEntityDied;
-        GameEvents.CombatEnded -= Prefs.Save;
+        GameEvents.RoomLeft -= Prefs.Save;
         GameEvents.RunEnded -= OnRunEnded;
         GameEvents.ChestOpened -= OnChestOpened;
     }
@@ -59,7 +60,7 @@ public class DiscoveryTracker : MonoBehaviour
     {
         if (!Counts) return;
         bool found = false;
-        foreach (EnemyStats enemy in room.GetComponentsInChildren<EnemyStats>())
+        foreach (EnemyStats enemy in room.Enemies)
             found |= Discoveries.DiscoverEnemy(enemy.ID);
         if (found) Prefs.Save();
     }

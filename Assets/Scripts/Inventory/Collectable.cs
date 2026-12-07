@@ -46,6 +46,11 @@ public class Collectable : MonoBehaviour
         if (popIn) collectable.PopIn();
     }
 
+    /// <summary>
+    /// The IDs of the artifacts it holds, which a suspended run saves (<see cref="RunSave.Relic"/>)
+    /// </summary>
+    public IEnumerable<string> ArtifactIds => artifacts.Select(artifact => artifact.ID);
+
     public void SetArtifacts(List<Artifact> artifacts) {
         this.artifacts = artifacts;
         ShowAura();

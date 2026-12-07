@@ -19,7 +19,10 @@ public class SceneTransition : MonoBehaviour
     // The transition covering the screen, for ShowLoading
     private static SceneTransition covering;
     private VisualElement loading;
+    private Label loadingPercent;
     private bool loadingNow;
+    // What the cover waits for, from 0 to 1, shown beside the diamond; null when unknown (a scene's load)
+    private static Func<float> loadingProgress;
     // How long the announcement after the reveal stays, then fades out (UssTime), set on it by Common.uss
     private static readonly CustomStyleProperty<string> showDurationProperty = new("--show-duration");
     private static readonly CustomStyleProperty<string> hideDurationProperty = new("--hide-duration");
@@ -43,6 +46,7 @@ public class SceneTransition : MonoBehaviour
     {
         playing = 0;
         covering = null;
+        loadingProgress = null;
         SceneLeaving = null;
     }
 
@@ -51,6 +55,12 @@ public class SceneTransition : MonoBehaviour
     /// long frame (an edition shown for the first time compiles its pipeline states as it renders), during which the
     /// diamond can't turn; drawn on the next frame, it stays on screen meanwhile. Nothing in a cut
     /// </summary>
+    /// <summary>
+    /// Tells how far the work behind the cover is, from 0 to 1, written beside the loading diamond ("42 %") while it shows;
+    /// null hides it. Cleared when the cover lifts
+    /// </summary>
+    public static void SetProgress(Func<float> progress) => loadingProgress = progress;
+
     public static void ShowLoading()
     {
         if (covering == null || covering.loading == null) return;
@@ -120,11 +130,13 @@ public class SceneTransition : MonoBehaviour
         loading = wipe.Instant ? null : AddLoadingDiamond();
         covering = this;
         bool covered = true;
-        if (loading != null) StartCoroutine(TurnLoadingDiamond(loading, () => covered, () => loadingNow));
+        if (loading != null) StartCoroutine(TurnLoadingDiamond(loading, loadingPercent, () => covered, () => loadingNow));
         yield return whileCovered;
         covered = false;
         covering = null;
+        loadingProgress = null;
         loading?.RemoveFromHierarchy();
+        loadingPercent?.RemoveFromHierarchy();
         loading = null;
         yield return wipe.Reveal(unscaledTime: true);
         playing--;
@@ -138,11 +150,14 @@ public class SceneTransition : MonoBehaviour
         var diamond = new VisualElement { pickingMode = PickingMode.Ignore };
         diamond.AddToClassList("loading-diamond");
         GetComponent<UIDocument>().rootVisualElement.Add(diamond);
+        loadingPercent = new Label { pickingMode = PickingMode.Ignore };
+        loadingPercent.AddToClassList("loading-percent");
+        GetComponent<UIDocument>().rootVisualElement.Add(loadingPercent);
         return diamond;
     }
 
-    // Shown once the cover lasts, turning in real time while the screen stays covered
-    private static IEnumerator TurnLoadingDiamond(VisualElement diamond, Func<bool> covered, Func<bool> now)
+    // Shown once the cover lasts, turning in real time while the screen stays covered, with the progress beside it if known
+    private static IEnumerator TurnLoadingDiamond(VisualElement diamond, Label percent, Func<bool> covered, Func<bool> now)
     {
         // Once its style is resolved
         yield return null;
@@ -151,8 +166,11 @@ public class SceneTransition : MonoBehaviour
         while (covered())
         {
             float time = Time.unscaledTime - start;
-            diamond.EnableInClassList("loading-diamond--shown", time >= delay || now());
+            bool shown = time >= delay || now();
+            diamond.EnableInClassList("loading-diamond--shown", shown);
             diamond.style.rotate = new Rotate(45 + time * LoadingTurnSpeed);
+            percent.EnableInClassList("loading-diamond--shown", shown && loadingProgress != null);
+            if (loadingProgress != null) percent.text = OptionsView.Percent(Mathf.Clamp01(loadingProgress()) * 100);
             yield return null;
         }
     }
@@ -186,5 +204,19 @@ public class SceneTransition : MonoBehaviour
         yield return SceneManager.LoadSceneAsync(sceneIndex);
         // Lets the new scene run its Start (the map loads its first room)
         yield return null;
+        // Then stays while its first frames are long (on Metal, its pipeline states compile as they first render), so that
+        // the reveal is smooth: a few short frames in a row, or SettleTimeout seconds at most
+        float end = Time.realtimeSinceStartup + SettleTimeout;
+        int settled = 0;
+        while (settled < SettledFrames && Time.realtimeSinceStartup < end)
+        {
+            yield return null;
+            settled = Time.unscaledDeltaTime <= LongFrame ? settled + 1 : 0;
+        }
     }
+
+    // A frame longer than this, in seconds, is a hitch the reveal waits out
+    private const float LongFrame = 1 / 20f;
+    private const int SettledFrames = 3;
+    private const float SettleTimeout = 1;
 }

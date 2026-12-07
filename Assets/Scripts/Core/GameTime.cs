@@ -10,6 +10,8 @@ public static class GameTime
     private const float HitStopScale = 0;
 
     private static bool paused;
+    // The time held behind an edition switch's wipe (Edition.SwitchTo), without the pause's sounds
+    private static bool held;
     // In unscaled time
     private static float hitStopEnd;
     private static float slowMotionEnd;
@@ -21,6 +23,7 @@ public static class GameTime
     private static void ResetStatics()
     {
         paused = false;
+        held = false;
         PausedChanged = null;
         SlowMotionChanged = null;
         toldScale = 1;
@@ -50,6 +53,20 @@ public static class GameTime
             paused = value;
             Apply();
             if (changed) PausedChanged?.Invoke(value);
+        }
+    }
+
+    /// <summary>
+    /// Stops the time while an edition switch covers the screen: nothing plays unseen behind it (an enemy's turn, a
+    /// deployment). Unlike <see cref="Paused"/>, the sounds and the pause's muffle are left alone
+    /// </summary>
+    public static bool Held
+    {
+        get => held;
+        set
+        {
+            held = value;
+            Apply();
         }
     }
 
@@ -94,7 +111,7 @@ public static class GameTime
     private static void Apply()
     {
         float now = Time.unscaledTime;
-        if (paused) Time.timeScale = 0;
+        if (paused || held) Time.timeScale = 0;
         else if (now < hitStopEnd) Time.timeScale = HitStopScale;
         else Time.timeScale = now < slowMotionEnd ? slowMotionScale : 1;
         float slowMotion = now < slowMotionEnd ? slowMotionScale : 1;

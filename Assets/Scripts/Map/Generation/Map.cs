@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -106,7 +107,7 @@ public class Map : MonoBehaviour
         // The draws go on as they would have: the save was written before the room it enters loaded
         GameRandom.Restore(save.randomStreams);
         foreach (Vector2Int visited in save.visitedRooms)
-            if (RoomExists(visited)) rooms[visited.x][visited.y].MarkVisited();
+            if (RoomExists(visited)) rooms[visited.x][visited.y].MarkVisited(save.relics.Where(relic => relic.room == visited).ToList());
         if (!RoomExists(save.room)) return;
         currentRoomPosition = save.room;
         startDirection = save.enteredFrom;
@@ -126,7 +127,10 @@ public class Map : MonoBehaviour
             randomStreams = GameRandom.Save(),
         };
         foreach ((Vector2Int position, RoomInfo room) in AllRooms)
-            if (room.IsAlreadyVisited()) save.visitedRooms.Add(position);
+            if (room.IsAlreadyVisited()) {
+                save.visitedRooms.Add(position);
+                save.relics.AddRange(room.Relics(position));
+            }
         save.items = CommandLog.Snapshot();
         GameScene.Run.Save(save);
         save.commandCount = CommandLog.Count;
@@ -138,8 +142,9 @@ public class Map : MonoBehaviour
     private Transform preloadHolder;
 
     /// <summary>
-    /// Makes the unvisited rooms next to the current one ahead, one per frame, so that walking into them costs only their
-    /// waking: a room's instantiation is the bulk of its loading
+    /// Makes the unvisited rooms next to the current one ahead, one after the other, each over a few frames
+    /// (<see cref="RoomInfo.Preload"/>), so that walking into them costs only their waking: a room's instantiation is the
+    /// bulk of its loading
     /// </summary>
     private IEnumerator PreloadNeighbors() {
         if (preloadHolder == null) {
@@ -153,7 +158,7 @@ public class Map : MonoBehaviour
             //The player left meanwhile
             if (currentRoomPosition != from) yield break;
             Vector2Int next = from + DirectionConverter.DirToVect(direction);
-            if (RoomExists(next)) rooms[next.x][next.y].Preload(preloadHolder);
+            if (RoomExists(next)) yield return rooms[next.x][next.y].Preload(preloadHolder);
         }
     }
 

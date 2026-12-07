@@ -42,6 +42,22 @@ public class Room : MonoBehaviour
     }
 
     /// <summary>
+    /// The enemies in the room as the player entered it: looked for once per entry
+    /// (<see cref="GameEvents.RoomEntered"/>) rather than by each listener
+    /// </summary>
+    public EnemyStats[] Enemies { get; private set; } = System.Array.Empty<EnemyStats>();
+
+    /// <summary>
+    /// Drareg among <see cref="Enemies"/>, null if he isn't
+    /// </summary>
+    public DraregStats Drareg { get; private set; }
+
+    /// <summary>
+    /// The room shows water (an active <see cref="WaterSurface"/>; not kept: a water may belong to one edition)
+    /// </summary>
+    public bool HasWater => GetComponentInChildren<WaterSurface>() != null;
+
+    /// <summary>
     /// The room's tiles, exits included
     /// </summary>
     public Tile[] Tiles { get; private set; }
@@ -104,6 +120,28 @@ public class Room : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Lays again the relics a suspended run left in the room, at their place in it; an artifact the catalog no longer has
+    /// is left out
+    /// </summary>
+    public void RestoreRelics(IEnumerable<RunSave.Relic> relics) {
+        InventoryManager inventory = GameScene.Player.Inventory;
+        foreach (RunSave.Relic relic in relics) {
+            List<Artifact> artifacts = relic.artifacts.Select(inventory.Create).Where(artifact => artifact != null).ToList();
+            Collectable.Spawn(collectablePrefab, artifacts, this, transform.TransformPoint(relic.position));
+        }
+    }
+
+    /// <summary>
+    /// The relics lying in the room, with their place in it, for a suspended run (<see cref="RunSave.Relic"/>)
+    /// </summary>
+    public IEnumerable<RunSave.Relic> LyingRelics(Vector2Int position) =>
+        GetComponentsInChildren<Collectable>(true).Select(collectable => new RunSave.Relic {
+            room = position,
+            position = transform.InverseTransformPoint(collectable.transform.position),
+            artifacts = collectable.ArtifactIds.ToList(),
+        });
+
     private void SpawnEnemies(RoomLayout.EnemyLayout enemyLayout) {
         foreach (RoomLayout.EnemyPlacement placement in enemyLayout.enemies) {
             Tile tile = TileAt(placement.cell);
@@ -159,6 +197,9 @@ public class Room : MonoBehaviour
         turnSystem.RegisterPlayer(player);
 
         if (info.GetLayoutIndex() != -1) SpawnLayoutAt(info.GetLayoutIndex());
+        // Once per entry, for those that listen to it (the music, the discoveries, the boss's bar)
+        Enemies = GetComponentsInChildren<EnemyStats>();
+        Drareg = System.Array.Find(Enemies, enemy => enemy is DraregStats) as DraregStats;
 
         turnSystem.NotifyTurnOrderChanged();
         //Before they first play, so that the first show of an effect does not freeze the game

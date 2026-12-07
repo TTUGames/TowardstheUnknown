@@ -22,7 +22,7 @@ public static class GameFlow
     // The version heads the Player.log, for the bug reports
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void LogVersion() {
-        Debug.Log($"{Application.productName} v{Application.version} (Unity {Application.unityVersion}, {Application.platform})");
+        Debug.Log($"{Application.productName} {BuildInfo.Label} (Unity {Application.unityVersion}, {Application.platform})");
     }
 
     public static void LoadMainMenu() => Load(MainMenuScene);

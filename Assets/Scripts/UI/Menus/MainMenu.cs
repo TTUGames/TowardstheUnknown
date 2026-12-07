@@ -74,6 +74,8 @@ public class MainMenu : MonoBehaviour
         badge.clicked += ShowOptions;
         RefreshBadge(Edition.Current);
         Edition.Changed += RefreshBadge;
+        ShowCrashNote(home.Q<Label>("CrashNote"));
+        StartCoroutine(EditionPrewarm.WhileIdle());
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         journalButton = home.Q<MenuButton>("OpenJournal");
         journalButton.clicked += ShowJournal;
@@ -141,10 +143,28 @@ public class MainMenu : MonoBehaviour
     /// </summary>
     private int ReadSeed() => int.TryParse(seedField.value, out int seed) && seed > 0 ? seed : 0;
 
-    // "v2.0.0 · Anniversary"
-    private void RefreshBadge(GameEdition edition) => badge.text = $"v{Application.version} · {Localization.UI("Edition" + edition)}";
+    // "v2.0.0 (412.abc1234) · Anniversary": the build, from the CI
+    private void RefreshBadge(GameEdition edition) => badge.text = $"{BuildInfo.Label} · {Localization.UI("Edition" + edition)}";
 
     private static bool CanContinue => RunSave.Exists;
+
+    // Once per launch, after a session that ended without quitting: the run resumes at the room's entry, and the logs say why
+    private static bool crashNoted;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => crashNoted = false;
+
+    private static void ShowCrashNote(Label note)
+    {
+        if (!ErrorLog.CrashedLastTime || crashNoted) return;
+        crashNoted = true;
+        note.RemoveFromClassList("hidden");
+        note.RegisterCallback<ClickEvent>(_ =>
+        {
+            ErrorLog.OpenFolder();
+            note.AddToClassList("hidden");
+        });
+    }
 
     // "3 salles visitées · 34 PV · il y a 2 h": what Continue gives back, and what Play would drop; the room it resumes in
     // counts (the save is written as it is entered, before it is counted)

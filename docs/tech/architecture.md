@@ -6,7 +6,7 @@ Game code lives in `Assets/Scripts` and compiles into `Assembly-CSharp` (no asmd
 
 | Folder | Content |
 |---|---|
-| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `Progress` (erasing them, the hints seen, the bug report's line), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `Commands` (the player's commands, their journal and the state snapshots) |
+| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `Progress` (erasing them, the hints seen, the bug report's line), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `Prefs` and `SafeFile` (the saved files), `ErrorLog` (the errors counted, the crash noticed), `BuildInfo` (the version and the CI's build), `Commands` (the player's commands, their journal and the state snapshots) |
 | `Entities` | Stats, entity data, player and enemies |
 | `Combat` | Abilities, artifacts, effects, status effects, VFX |
 | `Inventory` | Tetris grids, player inventory, chests |
@@ -67,8 +67,8 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 
 | Event | Raised by | Listened to by |
 |---|---|---|
-| `RoomEntered(room, firstVisit)` | `Room.Init`, once enemies and loot are spawned | `MinimapPanel` (the map and the current room, read from `Map`), `RunStats` (then its `Changed`, which `SteamAchievements` follows), `DiscoveryTracker` (the enemies met), `MusicDirector`, `AmbienceDirector`, `PlayerStats` (the antechamber's first visit heal), `CombatGrid` (builds the room's grid), `BossBar` (binds to a living Drareg), `RiftLighting`, `SnowCover` (builds the room's snow, gathers its heat sources), `Wind` (the room's bounds) |
-| `RoomLeft` | `Map`, when the player takes an exit | `PlayerTurn` (stops using the board), `BannerPanel`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus` (snaps back) |
+| `RoomEntered(room, firstVisit)` | `Room.Init`, once enemies and loot are spawned and found (`Room.Enemies`, `Room.Drareg`, which its listeners read rather than searching the room each) | `MinimapPanel` (the map and the current room, read from `Map`), `RunStats` (then its `Changed`, which `SteamAchievements` follows), `DiscoveryTracker` (the enemies met), `MusicDirector`, `AmbienceDirector`, `PlayerStats` (the antechamber's first visit heal), `CombatGrid` (builds the room's grid), `BossBar` (binds to a living Drareg), `RiftLighting`, `SnowCover` (builds the room's snow, gathers its heat sources), `Wind` (the room's bounds) |
+| `RoomLeft` | `Map`, when the player takes an exit | `PlayerTurn` (stops using the board), `DiscoveryTracker` (writes the defeats, behind the wipe), `BannerPanel`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus` (snaps back) |
 | `LootChanged(room)` | `Room.CountLoot`, when a collectable starts lying in it or is picked up | `MinimapPanel` (the rooms' relics) |
 | `DeployStarted` | `PlayerDeploy`, when the player starts choosing their tile | `CombatGrid`, `EntityRing` |
 | `DeployChoiceShown(deploy)` | `PlayerDeploy`, once the room is revealed | `Hud` (the action button ends that deploy), `HudHints` (the first deploy's hint) |
@@ -78,7 +78,7 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `AttackStarted(caster, tiles, impact, ability)` | `AttackAnimationAction`, as an attack starts, with the tiles it hits (`Ability.Cast` gives them), the game seconds until its strike (`Clock.EventTime(data.ImpactPosition(Clock))`, a projectile's flight not counted) and the `AbilityData` cast | `AttackTelegraph` (an enemy's tiles in red until the strike, and the moves of its effects) |
 | `ExitTargeted(room)` | `Map`, when an open exit comes under the pointer or leaves it (null) | `MinimapPanel` (marks the room it leads to) |
 | `CombatStarted` | `TurnSystem` | `Room` (locks its exits), `Hud` (end turn button), `CombatGrid`, `EntityRing`, `BannerPanel`, `ThreatTiles`, `PlayerGlow`, `RunPresence` |
-| `CombatEnded` | `TurnSystem` | `Room` (spawns the reward, after the victory's beat), `PlayerStats` (victory heal, if alive), `DiscoveryTracker` (writes the defeats), `MusicDirector`, `CombatGrid`, `EntityRing`, `BannerPanel`, `ThreatTiles`, `PlayerGlow`, `EntityFocus` |
+| `CombatEnded` | `TurnSystem` | `Room` (spawns the reward, after the victory's beat), `PlayerStats` (victory heal, if alive), `MusicDirector`, `CombatGrid`, `EntityRing`, `BannerPanel`, `ThreatTiles`, `PlayerGlow`, `EntityFocus` |
 | `ExplorationStarted` | `TurnSystem`, for a room without combat or after one | `Room` (opens its exits), `Hud`, `PlayerGlow`, `RunPresence` |
 | `EntityDied(entity)` | `EntityStats.Die` | `RunStats`, `DiscoveryTracker` (the enemies defeated), `CombatPopups`, `ImpactFeedback`, `DeathFeedback`, `EntityInfoPanel`, `ThreatTiles`, `Wind` (a wave from the body) |
 | `DamageTaken(entity, damage, healthLost)` | `EntityStats.TakeDamage` (damage before armor; health lost 0 if the armor took it all) | `CombatPopups`, `ImpactFeedback`, `ArmorBreakFeedback`, `LowHealthPanel`, `PlayerHurtAudio`, `EntityInfoPanel` |

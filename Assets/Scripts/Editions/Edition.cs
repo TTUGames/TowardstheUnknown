@@ -17,8 +17,12 @@ public enum GameEdition { Anniversary, Classic }
 public static class Edition
 {
     private const string Key = "Edition";
-    // Shader variants compiled each frame of a switch, behind its wipe (as many as the splash)
-    private const int VariantsPerFrame = 8;
+    // The player switched the edition once: the main menu then gets the other edition ready (EditionPrewarm)
+    public const string SwitchedKey = "EditionSwitched";
+    // Milliseconds of each frame of a switch spent compiling shader variants, behind its wipe (as the splash)
+    private const float WarmupBudget = 8;
+    // Effects warmed again each frame of a switch, after the edition is set
+    private const int EffectsPerFrame = 4;
 
     private static GameEdition? current;
     private static bool switching;
@@ -73,8 +77,12 @@ public static class Edition
     {
         if (switching || edition == Current || SceneTransition.IsPlaying) return;
         switching = true;
+        // Nothing plays unseen behind the wipe: an enemy's turn, the actions queued
+        GameTime.Held = true;
+        Prefs.SetInt(SwitchedKey, 1);
         SceneTransition.Play(Switching(edition), () => {
             switching = false;
+            GameTime.Held = false;
             onDone?.Invoke();
         }, announce ? () => string.Format(Localization.UI("EditionToast"), Localization.UI("Edition" + Current)) : null);
     }
@@ -83,17 +91,23 @@ public static class Edition
     // frame, so that the wipe's loading diamond shows and turns; then the edition is set at once
     private static IEnumerator Switching(GameEdition edition)
     {
-        if (edition == GameEdition.Classic && GameAssets.Instance.classicSkin != null)
-            yield return GameAssets.Instance.classicSkin.Preload();
         EditionProfile next = GameAssets.Instance.EditionProfile(edition);
-        while (!ShaderWarmup.Step(next, VariantsPerFrame)) yield return null;
+        EditionSkin skin = edition == GameEdition.Classic ? GameAssets.Instance.classicSkin : null;
+        // The Classic's assets then the shaders, half each, written beside the loading diamond
+        SceneTransition.SetProgress(() => skin != null
+            ? (skin.PreloadProgress + ShaderWarmup.Progress(next)) / 2
+            : ShaderWarmup.Progress(next));
+        if (skin != null) yield return skin.Preload();
+        while (!ShaderWarmup.Step(next, WarmupBudget)) yield return null;
         // Its first frame blocks a while (several seconds on a Mac): the loading diamond is drawn before it
         if (shown.Add(edition))
         {
             SceneTransition.ShowLoading();
             yield return null;
         }
-        Set(edition);
+        Set(edition, rewarmEffects: false);
+        // The effects warmed in the scene, warmed again in the new edition a few a frame
+        yield return VFXWarmup.RewarmOverFrames(EffectsPerFrame);
         // Lets the change show: the new materials render and the style sheets resolve
         yield return null;
     }
@@ -107,7 +121,8 @@ public static class Edition
     /// Saves the edition and applies it at once; <see cref="SwitchTo"/> does it behind a wipe. In the editor outside Play
     /// mode, only saves it
     /// </summary>
-    public static void Set(GameEdition edition)
+    /// <param name="rewarmEffects">Warms the scene's effects again at once; a switch does it over its next frames</param>
+    public static void Set(GameEdition edition, bool rewarmEffects = true)
     {
         if (edition == Current) return;
         current = edition;
@@ -123,7 +138,7 @@ public static class Edition
         ApplyPipeline();
         EditionMaterials.ApplyToLoadedScenes();
         ShaderWarmup.Warm();
-        VFXWarmup.Rewarm();
+        if (rewarmEffects) VFXWarmup.Rewarm();
         Changed?.Invoke(edition);
     }
 

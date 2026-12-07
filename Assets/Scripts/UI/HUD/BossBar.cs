@@ -53,7 +53,7 @@ public class BossBar : IDisposable
 
     private void OnRoomEntered(Room room, bool firstVisit)
     {
-        DraregStats found = room.GetComponentInChildren<DraregStats>();
+        DraregStats found = room.Drareg;
         if (found == null || found.IsDead) return;
         boss = found;
         healthKnown = false;

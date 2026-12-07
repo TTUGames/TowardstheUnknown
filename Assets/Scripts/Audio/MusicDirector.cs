@@ -104,7 +104,7 @@ public class MusicDirector : MonoBehaviour
     /// </summary>
     private void OnRoomEntered(Room room, bool firstVisit)
     {
-        bool startsFight = firstVisit && room.GetComponentInChildren<EnemyStats>() != null;
+        bool startsFight = firstVisit && room.Enemies.Length > 0;
         switch (room.type)
         {
             case RoomType.ANTECHAMBER:

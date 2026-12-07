@@ -70,7 +70,7 @@ public static class RunHistory
                 edition = Edition.Current.ToString(),
                 mixedEditions = stats.MixedEditions,
                 victory = victory,
-                version = Application.version,
+                version = BuildInfo.Version,
                 playerName = stats.PlayerName,
                 score = stats.Score,
                 newBest = newBest,
@@ -98,7 +98,7 @@ public static class RunHistory
                 edition = Edition.Current.ToString(),
                 mixedEditions = save.mixedEditions,
                 abandoned = true,
-                version = Application.version,
+                version = BuildInfo.Version,
                 playerName = save.playerName,
                 score = save.score,
                 ranked = !save.chosenSeed,
@@ -120,9 +120,9 @@ public static class RunHistory
         public string EditionName => Localization.UI(mixedEditions ? "EditionMixed" : "Edition" + edition);
 
         /// <summary>
-        /// Played in another version of the game than this one
+        /// Played in another version of the game than this one (a CI build of the same version is not another one)
         /// </summary>
-        public bool OtherVersion => !string.IsNullOrEmpty(version) && version != Application.version;
+        public bool OtherVersion => !string.IsNullOrEmpty(version) && version != BuildInfo.Version;
 
         // "Kameiko ×5 dont Grand Kameiko ×2": a family's kills, and those of its variants among them
         private string FamilyKills(string family, int count)
@@ -193,7 +193,7 @@ public static class RunHistory
         runs = new List<Run>();
         try
         {
-            if (File.Exists(FilePath)) File.Delete(FilePath);
+            SafeFile.Delete(FilePath);
         }
         catch (Exception exception)
         {
@@ -230,7 +230,13 @@ public static class RunHistory
     private static List<Run> Loaded()
     {
         if (runs != null) return runs;
-        Data data = File.Exists(FilePath) ? SafeFile.Read<Data>(FilePath, "Run history") : null;
+        Data data = SafeFile.Exists(FilePath) ? SafeFile.Read<Data>(FilePath, "Run history") : null;
+        // Another version's history is kept aside before the next run writes over it
+        if (data != null && data.version != Version)
+        {
+            Debug.LogWarning($"Run history of version {data.version} kept aside, this one reads version {Version}");
+            SafeFile.Keep(FilePath, $"v{data.version}.bak");
+        }
         runs = data != null && data.version == Version && data.runs != null ? data.runs : new List<Run>();
         return runs;
     }
