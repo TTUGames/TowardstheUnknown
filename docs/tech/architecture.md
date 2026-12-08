@@ -87,6 +87,7 @@ The static `GameEvents` carries the game-wide events. Gameplay only raises them;
 | `ArmorFaded(entity, armor)` | `EntityStats.OnTurnLaunch`, when the armor left at the start of the entity's turn fades, with how much | `CombatPopups` ("Armure dissipée") |
 | `BossIntroStarted(boss, seconds)` | `DraregAI`, as its entrance starts, with how long it lasts | `TurnCameraFocus` (turns to the boss), `BannerPanel` (its name) |
 | `BossPhaseChanged(phase)` | `DraregPhaseTransitionAction` | `MusicDirector`, `ImpactFeedback` (shake), `RunPresence`, `PlayerAttack` (refunds the queued casts) |
+| `BossPhaseRevealed(boss, phase)` | `DraregPhaseTransitionAction`, as the orb fades, if Drareg lives | `BannerPanel` (its name and "Unleashed form") |
 | `RunEnded(isVictory)` | `PlayerStats` and `DraregStats` on death | `RunStats` (the best score, the [run history](../features/run-and-platforms.md#run-history) and its totals), `DiscoveryTracker`, `Results`, `MusicDirector`, `SteamAchievements`, `BossBar`, `CombatGrid`, `EntityRing`, `TurnCameraFocus`, `RunPresence` |
 | `ScoreRanked(rank, newBest)` | `SteamAchievements`, once the run's score is on the leaderboard | `Results` |
 
