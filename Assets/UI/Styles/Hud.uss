@@ -1014,6 +1014,12 @@
     border-color: var(--color-room-treasure);
 }
 
+/* The way to Drareg's garden, the antechamber's chest notwithstanding: the line of its exits' portals (ExitDestination.GARDEN) */
+.minimap-room.minimap-room--antechamber,
+.minimap-room.minimap-room--boss {
+    border-color: var(--color-room-garden);
+}
+
 .minimap-room.current {
     border-color: var(--color-valid);
     border-width: 3px;
@@ -1033,6 +1039,11 @@
 
 .minimap-room.loot.targeted {
     background-color: var(--color-room-treasure-target);
+}
+
+.minimap-room.minimap-room--antechamber.targeted,
+.minimap-room.minimap-room--boss.targeted {
+    background-color: var(--color-room-garden-target);
 }
 
 .minimap-room.targeted.targeted--beat {
