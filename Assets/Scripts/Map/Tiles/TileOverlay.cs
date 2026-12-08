@@ -9,7 +9,7 @@ public class TileOverlay : MonoBehaviour
     [SerializeField] Material deployMaterial;
     [SerializeField, Tooltip("The tiles a hovered enemy can hit this turn")] Material threatMaterial;
     [SerializeField, Tooltip("The tiles in an aimed artifact's range that its line of sight can't reach")] Material blockedMaterial;
-    [SerializeField, Tooltip("Where an aimed push, pull or dash would leave an entity: a dashed ring, apart from the deploy's gold and the relics' (the Classic shows the deploy material, ClassicSkin)")] Material landingMaterial;
+    [SerializeField, Tooltip("Where an aimed push, pull or dash would leave an entity: a dashed square, apart from the deploy's gold and the relics' (the Classic shows the deploy material, ClassicSkin)")] Material landingMaterial;
     [SerializeField, Tooltip("The blink of a refused click: neutral, apart from the threat's red (the Classic blinks the threat material, ClassicSkin)")] Material refusedMaterial;
 
     private MeshRenderer meshRenderer;
@@ -53,7 +53,7 @@ public class TileOverlay : MonoBehaviour
 
 	/// <summary>
 	/// What a tile shows over its selection: the entities an aimed artifact hits, where an aimed push or dash would leave an
-	/// entity (MovePreview, the landing ring), what a hovered enemy can hit, where the boss's ultimate misses (Refuge, the
+	/// entity (MovePreview, the landing square), what a hovered enemy can hit, where the boss's ultimate misses (Refuge, the
 	/// deploy material: where to stand), the aimed range an obstacle hides
 	/// </summary>
 	public enum Mark { Target, MovePreview, Threat, OutOfSight, Refuge }

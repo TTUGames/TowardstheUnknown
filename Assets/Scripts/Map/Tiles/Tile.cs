@@ -113,6 +113,11 @@ public class Tile : MonoBehaviour
     public void FlashLanding(float seconds, float untilGameSeconds = 0) => overlay.Flash(this, seconds, untilGameSeconds, TileOverlay.Mark.MovePreview);
 
     /// <summary>
+    /// The middle of the tile's surface, where its overlay lies: what is drawn over the tile starts there
+    /// </summary>
+    public Vector3 SurfacePoint => overlay.transform.position;
+
+    /// <summary>
     /// Takes away the selection, the target and the out of sight marks
     /// </summary>
     public void ClearSelection() {
