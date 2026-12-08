@@ -216,7 +216,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
 
     /// <summary>
     /// Queues a move to the tile after the casts playing (the cast queue's edition): false if no cast plays or the tile can't
-    /// be walked on. A new one replaces it, the same tile again drops it; the landing ring marks it meanwhile
+    /// be walked on. A new one replaces it, the same tile again drops it; the landing square marks it meanwhile
     /// </summary>
     public bool QueueMove(Tile tile)
     {
