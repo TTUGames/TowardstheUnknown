@@ -24,6 +24,7 @@ public class ExitPortal : MonoBehaviour
     [SerializeField] private Look visited = new Look { color = new Color(0.85f, 0.88f, 0.95f), streaks = 0.5f, motes = 0 };
     [SerializeField] private Look combat = new Look { color = new Color(0.35f, 0.6f, 2f), streaks = 1.2f, motes = 0.5f };
     [SerializeField] private Look treasure = new Look { color = new Color(1.1f, 0.72f, 0.14f), streaks = 1.2f, motes = 1.5f };
+    [SerializeField] private Look garden = new Look { color = new Color(1.25f, 0.55f, 2f), streaks = 1.4f, motes = 1.2f };
     [SerializeField, Min(0.01f), Tooltip("Seconds the hover highlight takes to come and go")] private float hoverDuration = 0.15f;
     [Header("Sounds")]
     [SerializeField, Tooltip("Once for all the exits opening together")] private AK.Wwise.Event openSound = new AK.Wwise.Event();
@@ -70,6 +71,7 @@ public class ExitPortal : MonoBehaviour
         Look look = destination switch {
             ExitDestination.VISITED => visited,
             ExitDestination.TREASURE => treasure,
+            ExitDestination.GARDEN => garden,
             _ => combat,
         };
         floor.GetPropertyBlock(block);
