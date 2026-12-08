@@ -118,6 +118,11 @@ public static class GameEvents
     public static event System.Action<EntityStats, float> BossIntroStarted;
 
     /// <summary>
+    /// Fired when a boss shows its new phase, once its transformation is over (Drareg's orb faded), with the boss and the phase
+    /// </summary>
+    public static event System.Action<EntityStats, int> BossPhaseRevealed;
+
+    /// <summary>
     /// Fired when the run ends, with true if the player won
     /// </summary>
     public static event System.Action<bool> RunEnded;
@@ -174,6 +179,7 @@ public static class GameEvents
 
     public static void ChangeBossPhase(int phase) => BossPhaseChanged?.Invoke(phase);
 
+    public static void RevealBossPhase(EntityStats boss, int phase) => BossPhaseRevealed?.Invoke(boss, phase);
     public static void StartBossIntro(EntityStats boss, float seconds) => BossIntroStarted?.Invoke(boss, seconds);
 
     public static void EndRun(bool isVictory) => RunEnded?.Invoke(isVictory);

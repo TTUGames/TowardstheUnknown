@@ -229,9 +229,10 @@ public class Map : MonoBehaviour
     }
 
     /// <summary>
-    /// What an exit leading to <paramref name="room"/> shows, as the minimap: a relic lies there, visited, or unknown
+    /// What an exit leading to <paramref name="room"/> shows, as the minimap: the garden's way, a relic lies there, visited, or unknown
     /// </summary>
     private static ExitDestination Destination(RoomInfo room) {
+        if (room.GetRoomType() is RoomType.ANTECHAMBER or RoomType.BOSS) return ExitDestination.GARDEN;
         if (room.HasLoot) return ExitDestination.TREASURE;
         return room.IsAlreadyVisited() ? ExitDestination.VISITED : ExitDestination.COMBAT;
     }

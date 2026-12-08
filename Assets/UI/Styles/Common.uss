@@ -65,15 +65,18 @@
     --color-clear: rgba(0, 0, 0, 0);
 
     /* The minimap's rooms: their dark fill. The rooms by what they hold, shared by the minimap's lines and the exits'
-       portals (ExitPortal, in HDR): a room never entered, a treasure room never entered, a room visited */
+       portals (ExitPortal, in HDR): a room never entered, a treasure room never entered, a room visited, the way to Drareg's
+       garden (its antechamber and his room) */
     --color-minimap-room: rgba(20, 20, 24, 0.85);
     --color-room-unknown: #5A8CFF;
     --color-room-treasure: #F2B846;
     --color-room-visited: #D2D6DE;
+    --color-room-garden: #C98CFF;
     /* The room an exit under the pointer leads to: filled with its line's color */
     --color-room-unknown-target: rgba(90, 140, 255, 0.26);
     --color-room-treasure-target: rgba(242, 184, 70, 0.26);
     --color-room-visited-target: rgba(210, 214, 222, 0.06);
+    --color-room-garden-target: rgba(201, 140, 255, 0.26);
 
     /* The inventory: the cells' outline, the pieces' outline (read by ArtifactPiece), the pressed artifact's frame, the disc
        hiding the frame under its cooldown ring and the dark number on the ring; an icon left untinted */

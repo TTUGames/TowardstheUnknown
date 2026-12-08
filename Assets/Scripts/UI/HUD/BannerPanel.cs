@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// Announces the steps of a combat in the middle of the screen: its start, a boss's name at its entrance, the player's turns with their number, the enemies' turns and the victory.
+/// Announces the steps of a combat in the middle of the screen: its start, a boss's name at its entrance and at its new phase, the player's turns with their number, the enemies' turns and the victory.
 /// A banner slides in with its sound (EditionProfile.extraUISounds; none for a boss's name), stays, then fades out (transitions of Hud.uss); the next one waits for it.
 /// A banner USS doesn't display (the Classic's) announces nothing
 /// </summary>
@@ -33,6 +33,7 @@ public class BannerPanel : IDisposable
         this.sounds = sounds;
         GameEvents.CombatStarted += OnCombatStarted;
         GameEvents.BossIntroStarted += OnBossIntroStarted;
+        GameEvents.BossPhaseRevealed += OnBossPhaseRevealed;
         GameEvents.CombatEnded += OnCombatEnded;
         GameEvents.RoomLeft += Clear;
         TurnSystem.Instance.TurnChanged += OnTurnChanged;
@@ -42,6 +43,7 @@ public class BannerPanel : IDisposable
     {
         GameEvents.CombatStarted -= OnCombatStarted;
         GameEvents.BossIntroStarted -= OnBossIntroStarted;
+        GameEvents.BossPhaseRevealed -= OnBossPhaseRevealed;
         GameEvents.CombatEnded -= OnCombatEnded;
         GameEvents.RoomLeft -= Clear;
         //The turn system may be destroyed first when the scene unloads
@@ -60,6 +62,13 @@ public class BannerPanel : IDisposable
     {
         string title = Localization.EntityTitle(boss.ID);
         Show(Localization.Entity(boss.ID) + (title != null ? $"\n<size=45%>{title}</size>" : ""), "banner--boss");
+    }
+
+    // The boss's name again over its new form, as at its entrance (EditionProfile.bossIntro: the Classic had neither)
+    private void OnBossPhaseRevealed(EntityStats boss, int phase)
+    {
+        if (!Edition.Profile.bossIntro) return;
+        Show(Localization.Entity(boss.ID) + $"\n<size=45%>{Localization.UI("BannerBossUnleashed")}</size>", "banner--boss");
     }
 
     private void OnCombatEnded() => Show(Localization.UI("BannerVictory"), "banner--victory");
