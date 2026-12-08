@@ -45,6 +45,8 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
     }
 
     private readonly System.Collections.Generic.List<QueuedCast> queuedCasts = new();
+    // A move clicked during the casts, made once they are done if the tile is then in reach (paid then), marked meanwhile
+    private Tile queuedMove;
 
     /// <summary>
     /// The casts waiting for the current one to end, in order
@@ -212,6 +214,29 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
 
     private bool HasQueuedCasts() => queuedCasts.Count > 0;
 
+    /// <summary>
+    /// Queues a move to the tile after the casts playing (the cast queue's edition): false if no cast plays or the tile can't
+    /// be walked on. A new one replaces it, the same tile again drops it; the landing square marks it meanwhile
+    /// </summary>
+    public bool QueueMove(Tile tile)
+    {
+        if (!IsCasting || aiming || tile == null || tile.GetEntity() != null) return false;
+        Tile previous = queuedMove;
+        DropQueuedMove();
+        if (previous != tile)
+        {
+            queuedMove = tile;
+            tile.IsMovePreview = true;
+        }
+        return true;
+    }
+
+    private void DropQueuedMove()
+    {
+        if (queuedMove != null) queuedMove.IsMovePreview = false;
+        queuedMove = null;
+    }
+
     private static int IndexOf(System.Collections.Generic.IReadOnlyList<Artifact> artifacts, Artifact artifact)
     {
         for (int i = 0; i < artifacts.Count; i++)
@@ -247,6 +272,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
         if (endTurnRequested)
         {
             endTurnRequested = false;
+            DropQueuedMove();
             if (playing)
             {
                 turns.EndPlayerTurn();
@@ -259,7 +285,13 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
         {
             playerStats.PreviewEnergyCost(0);
             playerTurn.Move();
+            // The move queued meanwhile, if its tile is now in reach: as a click on it, recorded as one
+            Tile move = queuedMove;
+            DropQueuedMove();
+            if (move != null && move.Selection == Tile.SelectionType.MOVEMENT && playing) playerTurn.playerMove.OnTileClicked(move);
+            return;
         }
+        DropQueuedMove();
     }
 
     /// <summary>
@@ -292,6 +324,7 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
     public void CancelQueuedCasts()
     {
         endTurnRequested = false;
+        DropQueuedMove();
         if (queuedCasts.Count == 0) return;
         for (int i = queuedCasts.Count - 1; i >= 0; i--)
             queuedCasts[i].Artifact.Refund(playerStats);

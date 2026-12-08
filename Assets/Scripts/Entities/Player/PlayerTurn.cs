@@ -81,9 +81,10 @@ public class PlayerTurn : EntityTurn
     private void OnTileClicked(Tile tile) => mode?.OnTileClicked(tile);
 
     // Out of the aimed artifact's range, any tile; while moving, an empty floor tile only: clicking an entity or a wall
-    // out of reach isn't meant as a move
+    // out of reach isn't meant as a move. While casts play and nothing is aimed, an empty floor tile is a move queued after them
     private void OnUnselectableTileClicked(Tile tile)
     {
+        if (CanQueue && CanAct && !GameScene.IsGameplayBlocked && tile.isWalkable && playerAttack.QueueMove(tile)) return;
         if (IsAttacking || (tile.isWalkable && tile.GetEntity() == null)) RefuseClick(tile);
     }
 

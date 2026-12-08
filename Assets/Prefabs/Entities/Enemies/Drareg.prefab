@@ -58,6 +58,7 @@ GameObject:
   - component: {fileID: 4669396604685606176}
   - component: {fileID: 1891294091400675706}
   - component: {fileID: 6716740259438490144}
+  - component: {fileID: 6860939401769776415}
   m_Layer: 7
   m_Name: Drareg
   m_TagString: Enemy
@@ -423,6 +424,7 @@ MonoBehaviour:
   edition: 0
   objects: []
   behaviours:
+  - {fileID: 6860939401769776415}
   - {fileID: 6234157194452652118}
   - {fileID: 5662836321303390695}
   - {fileID: 6858527146864936842}
@@ -477,6 +479,20 @@ MonoBehaviour:
   easing: 6
   wisps:
   - {fileID: 4937271363685517555}
+--- !u!114 &6860939401769776415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7181863053671818654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8440551a38eb74af39988f41e0554f6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusAuras
+  armorAura: {fileID: 7167955987136756287, guid: ca379ea7c8b68436aa3a54adf0dfb552, type: 3}
+  size: 1.8
 --- !u!1 &7254200687121034356
 GameObject:
   m_ObjectHideFlags: 0
