@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 /// victory pinned first (kept past the 20 last), then the others, the latest first. Each run shows when it ended (relative, the
 /// full date while hovered), its edition (Mixed if it changed) and version if another, its result (abandoned included), the
 /// character's name, score, summary, seed (a <see cref="SeedTag"/>, copied on a click), final grid, and a button replaying its
-/// seed, unranked, in its edition. The Classic's sheet hides the journal: the original had none
+/// seed, unranked, in its edition
 /// </summary>
 public class RunHistoryView
 {

@@ -11,8 +11,8 @@ using UnityEngine.UIElements;
 /// keys (<see cref="PageTabs"/>), the last runs (<see cref="RunHistoryView"/>), the bestiary and the artifacts
 /// (<see cref="CompendiumView"/>), and the statistics of every run (<see cref="RunTotals"/>, <see cref="Discoveries"/>). It opens
 /// on the page and at the scroll it was left at, and builds its pages again only when the language, the edition or the
-/// discoveries changed. A tab with something new to it wears a dot; the page shown marks it seen. The Classic's sheets hide the
-/// buttons opening it: the original had none
+/// discoveries changed. A tab with something new to it wears a dot; the page shown marks it seen. Both editions have it, the
+/// Classic in its menus' look
 /// </summary>
 public class JournalView : IDisposable
 {

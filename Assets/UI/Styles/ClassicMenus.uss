@@ -384,9 +384,7 @@
     display: none;
 }
 
-/* What the original's menus didn't have (the journal's button, in the main menu with its separator and in the pause), and the
-   results' replay of the seed: the buttons and lines keep their places */
-.classic .main-menu__anniversary,
+/* What the original's results didn't have: the replay of the seed */
 .classic .results__replay {
     display: none;
 }
@@ -421,14 +419,14 @@
     top: 0;
     right: 0;
     bottom: 0;
-    padding-top: 722.5px;
+    padding-top: 703.5px;
 }
 
 .classic .main-menu .separator {
     align-self: center;
     width: 55px;
     height: 0;
-    margin: 0 0 104.5px 0;
+    margin: 0 0 85px 0;
     border-top-width: 1px;
     border-color: var(--classic-line);
 }
@@ -451,17 +449,23 @@
     font-size: 64px;
 }
 
+/* The original's Options, Credits and Quit, with the journal (none in the original) between Options and Credits: the five buttons
+   85 points apart, their lines halfway between */
 .classic .main-menu__buttons > #OpenOptions {
-    top: 741.5px;
+    top: 707.5px;
+}
+
+.classic .main-menu__buttons > #OpenJournal {
+    top: 792.5px;
 }
 
 .classic .main-menu__buttons > #OpenCredits {
-    top: 843.4px;
+    top: 877.5px;
 }
 
 .classic .main-menu__buttons > #Quit {
     left: 858.2px;
-    top: 959.6px;
+    top: 974.5px;
     width: 203.6px;
     height: 53.1px;
 }
@@ -763,15 +767,23 @@
     -unity-text-align: middle-center;
 }
 
+/* Resume, Main menu and Quit right-aligned as the original's, the journal (none in the original) between Resume and Main menu:
+   the four 95 points apart, Options above them where the original had it */
 #Pause.classic #Resume {
     left: 154.4px;
-    top: 485.5px;
+    top: 465px;
+    width: 470.5px;
+}
+
+#Pause.classic #OpenJournal {
+    left: 154.4px;
+    top: 560px;
     width: 470.5px;
 }
 
 #Pause.classic #MainMenu {
     left: 132.9px;
-    top: 604.2px;
+    top: 655px;
     width: 493.5px;
 }
 
@@ -782,12 +794,13 @@
 
 #Pause.classic #Quit {
     left: 146.4px;
-    top: 716.3px;
+    top: 750px;
     width: 478.7px;
 }
 
 /* The lines, drawn by the buttons' bars as borders, 2 points tall: the original's 1.4 vanish below 1080p */
 #Pause.classic #Resume > .menu-button__bar,
+#Pause.classic #OpenJournal > .menu-button__bar,
 #Pause.classic #MainMenu > .menu-button__bar,
 #Pause.classic #Quit > .menu-button__bar {
     right: auto;
@@ -800,7 +813,8 @@
     transition-duration: 0s;
 }
 
-#Pause.classic #Resume > .menu-button__bar {
+#Pause.classic #Resume > .menu-button__bar,
+#Pause.classic #OpenJournal > .menu-button__bar {
     left: 234px;
     top: -39.1px;
 }
@@ -1078,7 +1092,36 @@
     display: flex;
     position: absolute;
     right: 60px;
-    top: 790px;
+    top: 805px;
+}
+
+/* The journal (none in the original) in the pause: the panel of the main menu's journal, as wide, filled and lined, rather than
+   the original pause's picture; it stops above the HUD, which the Classic's pause leaves in sight */
+#Pause.classic .side-panel.side-panel--journal {
+    width: 58%;
+    bottom: 236px;
+    padding: 48px 100px 24px 72px;
+    justify-content: center;
+    background-image: none;
+    --fill-color: var(--panel-fill);
+    --line-color: var(--panel-line);
+    --cut-size: 96;
+}
+
+/* Its pages shortened so that the footer and Return fit above the HUD */
+#Pause.classic .side-panel--journal .archive-panel__page {
+    height: 470px;
+}
+
+/* Where the run resumes (none in the original), under the seed */
+#Pause.classic .pause__note {
+    position: absolute;
+    right: 60px;
+    top: 835px;
+}
+
+#Pause.classic.pause--options .pause__note {
+    display: none;
 }
 
 #Pause.classic.pause--options .seed-tag--classic {
@@ -1086,34 +1129,38 @@
 }
 
 
-/* Continue (none in the original) takes Play's place and size; Play, Options, Credits and Quit go down to make room, 85
-   points apart, their lines halfway between */
+/* Continue (none in the original) takes Play's place and size; Play, Options, the journal, Credits and Quit go down to make
+   room, 78 points apart, their lines halfway between */
 .classic .main-menu--continue .main-menu__buttons {
-    padding-top: 682px;
+    padding-top: 649px;
 }
 
 .classic .main-menu--continue .separator {
-    margin-bottom: 85.3px;
+    margin-bottom: 78px;
 }
 
 .classic .main-menu--continue .main-menu__buttons > #Continue {
-    top: 599.5px;
+    top: 571.5px;
     font-size: 64px;
 }
 
 .classic .main-menu--continue .main-menu__buttons > #Play {
-    top: 687.5px;
+    top: 649.5px;
     font-size: 38px;
 }
 
 .classic .main-menu--continue .main-menu__buttons > #OpenOptions {
-    top: 772.5px;
+    top: 727.5px;
+}
+
+.classic .main-menu--continue .main-menu__buttons > #OpenJournal {
+    top: 805.5px;
 }
 
 .classic .main-menu--continue .main-menu__buttons > #OpenCredits {
-    top: 857.5px;
+    top: 883.5px;
 }
 
 .classic .main-menu--continue .main-menu__buttons > #Quit {
-    top: 954.5px;
+    top: 973.5px;
 }

@@ -8,8 +8,7 @@ using UnityEngine.UIElements;
 /// <summary>
 /// The main menu (Assets/UI/Menus/MainMenu.uxml): home, options, the journal (<see cref="JournalView"/>: the last runs, the
 /// compendium of the enemies and artifacts discovered, the statistics), credits and the welcome shown on the first launch.
-/// Back to the home, the focus goes to the button that opened the screen left; a screen the edition chosen doesn't have (the
-/// journal in the Classic) goes back to the home.
+/// Back to the home, the focus goes to the button that opened the screen left.
 /// A badge in a corner of the home gives the version and the edition played, and opens the options where it is chosen
 /// With a suspended run (<see cref="RunSave"/>), Continue goes on with it and Play
 /// asks for a second click before dropping it. A seed typed in the bottom left field starts Play's run on it, unranked
@@ -160,8 +159,6 @@ public class MainMenu : MonoBehaviour
     {
         RefreshContinue();
         RefreshBest();
-        // The Classic has no journal: its sheet hides the button, and the screen goes with it
-        if (edition == GameEdition.Classic && journalScreen.ClassListContains("open")) ShowHome();
     }
 
     // Continue shows with a suspended run, in an edition that has them

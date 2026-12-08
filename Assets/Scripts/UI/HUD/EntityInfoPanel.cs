@@ -22,7 +22,6 @@ public class EntityInfoPanel : System.IDisposable
     private readonly Label movement;
     private readonly Label armor;
     private readonly Label effects;
-    private readonly Label description;
     private EnemyStats hovered;
     // The enemy last hit, shown over the hovered one until the hover changes away from it (EditionProfile.infoOnHit)
     private EnemyStats pinned;
@@ -37,7 +36,6 @@ public class EntityInfoPanel : System.IDisposable
         movement = root.Q<Label>("EntityMovement");
         armor = root.Q<Label>("EntityArmor");
         effects = root.Q<Label>("EntityEffects");
-        description = root.Q<Label>("EntityDescription");
         BoardPointer.EntityHovered += OnEntityHovered;
         GameEvents.DamageTaken += OnDamageTaken;
         GameEvents.EntityDied += OnEntityDied;
@@ -124,9 +122,6 @@ public class EntityInfoPanel : System.IDisposable
         armor.EnableInClassList("hidden", enemy.Armor <= 0);
         effects.text = HudTooltip.StatusLine(enemy);
         effects.EnableInClassList("hidden", effects.text.Length == 0);
-        // What it does, the key <ID>Description of the entities' table; the original showed none
-        description.text = profile.detailedTooltips ? Localization.Entity(enemy.ID + "Description") : "";
-        description.EnableInClassList("hidden", description.text.Length == 0);
         root.AddToClassList("shown");
     }
 

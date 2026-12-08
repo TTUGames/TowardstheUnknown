@@ -40,7 +40,6 @@ public class UIPause : MonoBehaviour
 
         screen.Q<Button>("OpenOptions").clicked += OpenOptions;
         screen.Q<Button>("OpenJournal").clicked += OpenJournal;
-        Edition.Changed += OnEditionChanged;
         screen.Q<Button>("Resume").clicked += () => ToggleOptions(false);
         SecondClick.Guard(screen.Q<MenuButton>("NewRun"), () => GameFlow.StartRun(), "MenuConfirmAbandon");
         SecondClick.Guard(screen.Q<MenuButton>("MainMenu"), GameFlow.LoadMainMenu);
@@ -50,7 +49,6 @@ public class UIPause : MonoBehaviour
     private void OnDestroy()
     {
         if (IsPaused) GameTime.Paused = false;
-        Edition.Changed -= OnEditionChanged;
         // Their page keys stop with the scene
         options?.Show(false);
         journal?.Show(false);
@@ -81,13 +79,16 @@ public class UIPause : MonoBehaviour
         else
         {
             MenuScreen.FocusFirst(main);
-            screen.Query<SeedTag>().ForEach(seed => seed.Refresh());
+            // The run's seeds (summary, the Classic's), not those of the journal's past runs
+            screen.Query<SeedTag>().ForEach(seed => { if (!journalView.Contains(seed)) seed.Refresh(); });
             RefreshSummary();
         }
         changeUI.NotifyMenuChanged();
     }
 
     private const string WidePanelClassName = "side-panel--wide";
+    // The journal's panel: the Classic's sheet gives it the main menu's panel, not the original pause's narrow picture
+    private const string JournalPanelClassName = "side-panel--journal";
 
     private void OpenOptions()
     {
@@ -101,17 +102,12 @@ public class UIPause : MonoBehaviour
         MenuScreen.FocusFirst(screen.Q("Options"));
     }
 
-    // The Classic has no journal: its sheet hides the button, and the journal goes with it
-    private void OnEditionChanged(GameEdition edition)
-    {
-        if (edition == GameEdition.Classic && journal.IsShown) BackOptions();
-    }
-
     // The journal in the options' place: the panel widens, the summary hides
     private void OpenJournal()
     {
         main.AddToClassList("hidden");
         panel.AddToClassList(WidePanelClassName);
+        panel.AddToClassList(JournalPanelClassName);
         summary.AddToClassList("hidden");
         screen.AddToClassList(OptionsOpenClassName);
         journalView.RemoveFromClassList("hidden");
@@ -129,6 +125,7 @@ public class UIPause : MonoBehaviour
         // In the language the options may have just changed
         if (IsPaused) RefreshSummary();
         panel.RemoveFromClassList(WidePanelClassName);
+        panel.RemoveFromClassList(JournalPanelClassName);
         main.RemoveFromClassList("hidden");
         if (wasShown && IsPaused) MenuScreen.FocusFirst(main);
     }

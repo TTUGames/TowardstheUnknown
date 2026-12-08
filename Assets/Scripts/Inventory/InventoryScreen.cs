@@ -123,12 +123,12 @@ public class InventoryScreen : MonoBehaviour
     }
 
     // On the press, or on the right button's release where the edition says so (EditionProfile.rotateOnRightPress); Shift held
-    // turns it the other way, where the edition has both ways (EditionProfile.rotateBothWays)
+    // turns it the other way, in both editions
     private void OnRotate(InputAction.CallbackContext context)
     {
         if (!IsOpen) return;
         bool onRelease = context.control.device is Mouse && !Edition.Profile.rotateOnRightPress;
-        bool clockwise = Edition.Profile.rotateBothWays && Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+        bool clockwise = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
         if (onRelease ? context.canceled : context.performed) drag.Rotate(clockwise);
     }
 
