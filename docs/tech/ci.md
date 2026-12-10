@@ -1,6 +1,6 @@
 # CI: Steam builds of the Anniversary
 
-Every push on `anniversary-edition` builds the Windows and macOS players and puts them live on the Steam branch `anniversary-edition` of the app 2232100: public, without a password, any owner of the game picks it in Properties > Betas. `default` is never touched (Valve wants a mobile confirmation to set a build live there). A push touching only `docs/`, `.claude/` or Markdown files builds nothing; the workflow can also be run by hand (Actions > Steam (anniversary-edition) > Run workflow).
+Every push on `anniversary-edition` builds the Windows and macOS players and puts them live on the Steam branch `anniversary-edition` of the app 2232100: public, without a password, any owner of the game picks it in Properties > Betas. `default` is never touched (Valve wants a mobile confirmation to set a build live there). A push touching only `docs/`, `.claude/` or Markdown files builds nothing; the workflow can also be run by hand (Actions > Steam (anniversary-edition) > Run workflow), on any branch: with `deploy` off (`gh workflow run steam-anniversary.yml --ref <branch> -f deploy=false`) it builds both players without sending anything to Steam, to try a branch before merging it. The concurrency group is per ref: a new push cancels the build of the same branch only.
 
 | Piece | Where | Role |
 |---|---|---|
