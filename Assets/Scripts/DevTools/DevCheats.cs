@@ -1,88 +1,101 @@
 using System.Linq;
+using Laconiq.Debugging;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 /// <summary>
 /// The shortcuts of the editor and development builds (the Debug controls are never enabled in release builds): F12 saves a
 /// screenshot in the Pictures folder of the persistent data path and, in a run, F5 starts a new one,
-/// F4 gives the player a random artifact it doesn't have, at the first free place of its grid, F6 makes the player invincible (never under 1 health), F7 reveals the whole minimap, F8 goes to Drareg's room out of
-/// combat, F9 shows the frame rate, the version, the edition and the map's seed in a corner. Made at the first scene and kept
+/// F4 gives the player a random artifact it doesn't have, at the first free place of its grid, F6 makes the player invincible
+/// (never under 1 health), F7 reveals the whole minimap, F8 goes to Drareg's room out of combat. The same cheats are listed
+/// in the debug menu of com.laconiq.debug (F1, <see cref="DebugMenu"/>), and its overlay (F9, <see cref="DebugOverlay"/>)
+/// shows the frame rate and the worst frame, the errors logged, the version, the edition and the map's seed. Made at the
+/// first scene and kept
 /// </summary>
 public class DevCheats : MonoBehaviour
 {
-    // Over the game's documents
-    private const int SortingOrder = 900;
-    private const float OverlayInterval = 0.5f;
-
-    private UIDocument document;
-    private Label overlay;
-    private float overlayTime;
-    private int overlayFrames;
+    // F2 switches the edition
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Configure()
+    {
+        DebugTools.MenuKey = Key.F1;
+        DebugTools.OverlayKey = Key.F9;
+        DebugOverlay.Corner = OverlayCorner.TopLeft;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
     {
         if (!Debug.isDebugBuild) return;
-        // Inactive until configured: the UIDocument joins its panel in OnEnable
         var go = new GameObject(nameof(DevCheats));
-        go.SetActive(false);
         DontDestroyOnLoad(go);
-        var cheats = go.AddComponent<DevCheats>();
-        cheats.document = go.AddComponent<UIDocument>();
-        cheats.document.panelSettings = GameAssets.Instance.panelSettings;
-        cheats.document.sortingOrder = SortingOrder;
-        go.SetActive(true);
+        go.AddComponent<DevCheats>();
     }
 
-    private void Start()
-    {
-        VisualElement root = document.rootVisualElement;
-        root.pickingMode = PickingMode.Ignore;
-        overlay = new Label { pickingMode = PickingMode.Ignore };
-        overlay.AddToClassList("dev-overlay");
-        overlay.AddToClassList("hidden");
-        root.Add(overlay);
-        Letterbox.Fit(root);
-    }
+    private DebugWatch version, edition, seed;
+    private DebugEntry[] entries;
 
     private void OnEnable()
     {
-        var debug = GameInput.Controls.Debug;
+        Controls.DebugActions debug = GameInput.Controls.Debug;
         debug.GiveArtifact.performed += OnGiveArtifact;
         debug.Invincible.performed += OnInvincible;
         debug.RevealMap.performed += OnRevealMap;
         debug.GoToBoss.performed += OnGoToBoss;
-        debug.DevOverlay.performed += OnDevOverlay;
         debug.RestartGame.performed += OnRestart;
         debug.Screenshot.performed += OnScreenshot;
+
+        version = DebugOverlay.Watch("Version", () => Application.version);
+        edition = DebugOverlay.Watch("Edition", () => Edition.Current);
+        seed = DebugOverlay.Watch("Seed", () => GameScene.Map != null && GameScene.Map.Seed != 0 ? GameScene.Map.Seed.ToString() : "-");
+        // Their keys are the Debug map's, rebindable in the input asset: the menu only lists them
+        entries = new[]
+        {
+            DebugMenu.Add("Run/New run (F5)", Restart),
+            DebugMenu.Add("Run/Give an artifact (F4)", GiveArtifact),
+            DebugMenu.AddToggle("Run/Invincible (F6)", () => GameScene.Player != null && GameScene.Player.Stats.Immortal, _ => ToggleInvincible()),
+            DebugMenu.Add("Map/Reveal the map (F7)", RevealMap),
+            DebugMenu.Add("Map/Go to Drareg (F8)", GoToBoss),
+            DebugMenu.Add("Tools/Screenshot (F12)", Screenshot),
+        };
     }
 
     private void OnDisable()
     {
-        var debug = GameInput.Controls.Debug;
+        Controls.DebugActions debug = GameInput.Controls.Debug;
         debug.GiveArtifact.performed -= OnGiveArtifact;
         debug.Invincible.performed -= OnInvincible;
         debug.RevealMap.performed -= OnRevealMap;
         debug.GoToBoss.performed -= OnGoToBoss;
-        debug.DevOverlay.performed -= OnDevOverlay;
         debug.RestartGame.performed -= OnRestart;
         debug.Screenshot.performed -= OnScreenshot;
+
+        version.Dispose();
+        edition.Dispose();
+        seed.Dispose();
+        foreach (DebugEntry entry in entries) entry.Dispose();
     }
 
-    private void OnRestart(InputAction.CallbackContext context)
+    private void OnRestart(InputAction.CallbackContext context) => Restart();
+    private void OnScreenshot(InputAction.CallbackContext context) => Screenshot();
+    private void OnGiveArtifact(InputAction.CallbackContext context) => GiveArtifact();
+    private void OnInvincible(InputAction.CallbackContext context) => ToggleInvincible();
+    private void OnRevealMap(InputAction.CallbackContext context) => RevealMap();
+    private void OnGoToBoss(InputAction.CallbackContext context) => GoToBoss();
+
+    private static void Restart()
     {
         if (GameScene.Map != null) GameFlow.StartRun();
     }
 
-    private void OnScreenshot(InputAction.CallbackContext context)
+    private static void Screenshot()
     {
         string folder = System.IO.Path.Combine(Application.persistentDataPath, "Pictures");
         System.IO.Directory.CreateDirectory(folder);
         ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, $"screenshot_{System.DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png"));
     }
 
-    private void OnGiveArtifact(InputAction.CallbackContext context)
+    private static void GiveArtifact()
     {
         if (GameScene.Map == null || GameScene.Player == null) return;
         InventoryManager inventory = GameScene.Player.Inventory;
@@ -102,7 +115,7 @@ public class DevCheats : MonoBehaviour
         Debug.Log("Dev - No artifact fits in the grid");
     }
 
-    private void OnInvincible(InputAction.CallbackContext context)
+    private static void ToggleInvincible()
     {
         if (GameScene.Map == null) return;
         EntityStats stats = GameScene.Player.Stats;
@@ -110,39 +123,19 @@ public class DevCheats : MonoBehaviour
         Debug.Log("Dev - Invincible: " + stats.Immortal);
     }
 
-    private void OnRevealMap(InputAction.CallbackContext context)
+    private static void RevealMap()
     {
         if (GameScene.Map == null) return;
         GameScene.UI.Minimap.RevealAll();
         Debug.Log("Dev - Map revealed");
     }
 
-    private void OnGoToBoss(InputAction.CallbackContext context)
+    private static void GoToBoss()
     {
         Map map = GameScene.Map;
         if (map == null || map.CurrentRoom == null || TurnSystem.Instance.IsCombat) return;
         if (!map.TryFindRoom(RoomType.BOSS, out Vector2Int boss)) return;
         Debug.Log($"Dev - Going to the boss room {boss}");
         map.JumpTo(boss);
-    }
-
-    private void OnDevOverlay(InputAction.CallbackContext context)
-    {
-        if (overlay == null) return;
-        overlay.ToggleInClassList("hidden");
-        overlayTime = 0;
-        overlayFrames = 0;
-    }
-
-    private void Update()
-    {
-        if (overlay == null || overlay.ClassListContains("hidden")) return;
-        overlayTime += Time.unscaledDeltaTime;
-        overlayFrames++;
-        if (overlayTime < OverlayInterval) return;
-        string seed = GameScene.Map != null && GameScene.Map.Seed != 0 ? $" · seed {GameScene.Map.Seed}" : "";
-        overlay.text = $"{overlayFrames / overlayTime:0} FPS · v{Application.version} · {Edition.Current}{seed}";
-        overlayTime = 0;
-        overlayFrames = 0;
     }
 }

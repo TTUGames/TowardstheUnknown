@@ -900,16 +900,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""DevOverlay"",
-                    ""type"": ""Button"",
-                    ""id"": ""11ebdd99-ce61-4c52-abae-c9fad2a7b85d"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""GiveArtifact"",
                     ""type"": ""Button"",
                     ""id"": ""851f30d4-b1e9-4195-9a68-b0b0649c623f"",
@@ -1006,17 +996,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""GoToBoss"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""4ddfb038-64a6-4246-bc73-d9fa1a448da1"",
-                    ""path"": ""<Keyboard>/f9"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": ""Keyboard&Mouse"",
-                    ""action"": ""DevOverlay"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1323,7 +1302,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         m_Debug_Invincible = m_Debug.FindAction("Invincible", throwIfNotFound: true);
         m_Debug_RevealMap = m_Debug.FindAction("RevealMap", throwIfNotFound: true);
         m_Debug_GoToBoss = m_Debug.FindAction("GoToBoss", throwIfNotFound: true);
-        m_Debug_DevOverlay = m_Debug.FindAction("DevOverlay", throwIfNotFound: true);
         m_Debug_GiveArtifact = m_Debug.FindAction("GiveArtifact", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
@@ -1935,7 +1913,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Debug_Invincible;
     private readonly InputAction m_Debug_RevealMap;
     private readonly InputAction m_Debug_GoToBoss;
-    private readonly InputAction m_Debug_DevOverlay;
     private readonly InputAction m_Debug_GiveArtifact;
     /// <summary>
     /// Provides access to input actions defined in input action map "Debug".
@@ -1980,10 +1957,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Debug/GoToBoss".
         /// </summary>
         public InputAction @GoToBoss => m_Wrapper.m_Debug_GoToBoss;
-        /// <summary>
-        /// Provides access to the underlying input action "Debug/DevOverlay".
-        /// </summary>
-        public InputAction @DevOverlay => m_Wrapper.m_Debug_DevOverlay;
         /// <summary>
         /// Provides access to the underlying input action "Debug/GiveArtifact".
         /// </summary>
@@ -2038,9 +2011,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @GoToBoss.started += instance.OnGoToBoss;
             @GoToBoss.performed += instance.OnGoToBoss;
             @GoToBoss.canceled += instance.OnGoToBoss;
-            @DevOverlay.started += instance.OnDevOverlay;
-            @DevOverlay.performed += instance.OnDevOverlay;
-            @DevOverlay.canceled += instance.OnDevOverlay;
             @GiveArtifact.started += instance.OnGiveArtifact;
             @GiveArtifact.performed += instance.OnGiveArtifact;
             @GiveArtifact.canceled += instance.OnGiveArtifact;
@@ -2079,9 +2049,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @GoToBoss.started -= instance.OnGoToBoss;
             @GoToBoss.performed -= instance.OnGoToBoss;
             @GoToBoss.canceled -= instance.OnGoToBoss;
-            @DevOverlay.started -= instance.OnDevOverlay;
-            @DevOverlay.performed -= instance.OnDevOverlay;
-            @DevOverlay.canceled -= instance.OnDevOverlay;
             @GiveArtifact.started -= instance.OnGiveArtifact;
             @GiveArtifact.performed -= instance.OnGiveArtifact;
             @GiveArtifact.canceled -= instance.OnGiveArtifact;
@@ -2552,13 +2519,6 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnGoToBoss(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "DevOverlay" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnDevOverlay(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "GiveArtifact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
