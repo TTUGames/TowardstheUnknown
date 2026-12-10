@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// The display's part of the settings: the display mode, which Alt+Enter also changes, the resolutions offered and the

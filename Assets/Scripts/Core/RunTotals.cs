@@ -1,4 +1,5 @@
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// The totals of every random run recorded on this computer, for the journal's statistics: runs, victories, defeats and runs

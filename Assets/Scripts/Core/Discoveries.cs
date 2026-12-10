@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// What the player has met over the runs, for the main menu's compendium: the enemies met (by <c>EntityData</c> ID), how many

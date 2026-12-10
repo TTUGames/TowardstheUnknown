@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using Laconiq.Core;
 
 /// <summary>
 /// The pause menu (Assets/UI/Menus/PauseMenu.uxml), its options and the journal (<see cref="JournalView"/>), which the
@@ -48,7 +49,7 @@ public class UIPause : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (IsPaused) GameTime.Paused = false;
+        if (IsPaused) GameTime.SetPaused(false);
         // Their page keys stop with the scene
         options?.Show(false);
         journal?.Show(false);
@@ -71,7 +72,7 @@ public class UIPause : MonoBehaviour
         if (state != IsPaused && Edition.Profile.extraUISounds) (state ? sounds.pauseOpen : sounds.pauseClose).Post(gameObject);
         IsPaused = state;
         //Freezes the actions, the enemy turns and the animations behind the menu
-        GameTime.Paused = state;
+        GameTime.SetPaused(state);
         screen.EnableInClassList("open", state);
         BackOptions();
         if (!state)

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// Moves between the build scenes: 0 is the pre-menu, 1 the main menu and 2 the game.
@@ -58,7 +59,7 @@ public static class GameFlow
         if (IsLoading) return;
         IsLoading = true;
         //Leaving from the pause menu, or during a slow motion
-        GameTime.Paused = false;
+        GameTime.SetPaused(false);
         GameTime.Clear();
         SceneTransition.Play(sceneIndex, () => IsLoading = false);
     }

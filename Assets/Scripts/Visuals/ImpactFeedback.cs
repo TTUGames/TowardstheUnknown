@@ -2,6 +2,7 @@ using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Laconiq.Core;
 
 /// <summary>
 /// The weight of the hits: shakes the camera and freezes the time for an instant, both scaled by the health a hit takes,

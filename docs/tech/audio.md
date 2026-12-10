@@ -98,7 +98,7 @@ Wwise also writes an auto-defined bank per aux bus (`GeneratedSoundBanks/<platfo
 | Game parameter | Set | Effect |
 |---|---|---|
 | `Pause` (0 to 100, slew 400 a second: about 0.25 s) | 100 while the pause menu stops the game (`GameTime.PausedChanged`), in an edition with `EditionProfile.pauseMuffle`; refreshed on `Edition.Changed` (a switch from the pause's options) | On the `Music` and `Ambience` busses: low-pass 0 to 40 and bus volume 0 to -4 dB, the game muffled behind the menu. The Classic's music played on whole |
-| `TimeScale` (100 the normal speed, slew 600 a second) | The slow motion's time scale times 100, 100 once over (`GameTime.SlowMotionChanged`, raised only when the slow motion starts or ends: the hit stops, an instant, and the pause leave it alone) | On the `SFX` bus: pitch -300 cents at 50, -700 at 20, and a low-pass of 8 at 50, 20 at 20, as the image slows (the finisher's and the defeat's slow motion). The Classic has no slow motion (`finisherSlowMotion` off, `defeatBeat` 0) |
+| `TimeScale` (100 the normal speed, slew 600 a second) | The slow motion's time scale times 100, 100 once over (`GameTime.SlowMotionChanged`, raised only when the slow motion starts or ends: the hit stops, an instant, and the pause leave it alone; the package's held slow motion, which the game doesn't use, raises it at each frame of its ramp) | On the `SFX` bus: pitch -300 cents at 50, -700 at 20, and a low-pass of 8 at 50, 20 at 20, as the image slows (the finisher's and the defeat's slow motion). The Classic has no slow motion (`finisherSlowMotion` off, `defeatBeat` 0) |
 
 Both are global and outlive the scene: `TimeAudio` sets them back to 0 and 100 when it is disabled.
 

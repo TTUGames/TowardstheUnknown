@@ -6,7 +6,7 @@ Game code lives in `Assets/Scripts` and compiles into `Assembly-CSharp` (no asmd
 
 | Folder | Content |
 |---|---|
-| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameTime`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `Progress` (erasing them, the hints seen, the bug report's line), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `Prefs` and `SafeFile` (the saved files), `ErrorLog` (the errors counted, the crash noticed), `BuildInfo` (the version and the CI's build), `Commands` (the player's commands, their journal and the state snapshots) |
+| `Core` | Turns, action queue, game events, input, `GameRig`, `GameScene`, `GameAssets`, `GameRandom` (the run's seeded randomness), `RunStats`, `RunSave`, `RunHistory`, `RunTotals`, `Discoveries` and `DiscoveryTracker` (the journal's), `Progress` (erasing them, the hints seen, the bug report's line), `CompendiumData` (the bestiary baked by `CompendiumBaker`), `GamePrefs` (the settings files' setup, see [packages](#packages)), `BuildInfo` (the version and the CI's build), `Commands` (the player's commands, their journal and the state snapshots) |
 | `Entities` | Stats, entity data, player and enemies |
 | `Combat` | Abilities, artifacts, effects, status effects, VFX |
 | `Inventory` | Tetris grids, player inventory, chests |
@@ -22,6 +22,12 @@ Game code lives in `Assets/Scripts` and compiles into `Assembly-CSharp` (no asmd
 | `Editor` | Editor only: the room layout inspector and baker, attribute drawers, the grass mesh and artifact icon generators (see [editor tooling](editor-tooling.md)) |
 
 Data assets live in `Assets/Data` (`Artifacts`, `EnemyPatterns`, `StatusEffects`, `Entities`, `ArtifactPools`, `Rooms`, `Audio`, `Editions`). The prefabs live in `Assets/Prefabs` (`Entities`, `VFX`, `LevelDesign`, `Rooms`, `Managers`, `Environment`, `UI`, `Volume`, `Wwise`), the source art in `Assets/Art`: `Models/Characters` (a folder per entity: model, textures, materials), `Animations` (see [animation](../features/entities.md)), `VFX` (textures, meshes, materials and shaders of the effects), `Classic` (the original release's assets restored for the Classic [edition](../features/editions.md), at their path on main). Assets are named in English PascalCase, after the ability or the entity they serve, without spaces or copy suffixes. `Assets/Plugins`, `Assets/ThirdParty` and `Assets/Wwise` are vendored: don't refactor them. There are no automated tests.
+
+### Packages
+
+Two shared UPM packages are dependencies of the game rather than vendored code: `com.laconiq.core` (namespace `Laconiq.Core`: `Prefs`, `SafeFile`, `ErrorLog`, `GameTime`) and `com.laconiq.input` (`Laconiq.Input`: `GameInput`, `InputBindings`, `Rebinder`, `RebindView`). They come from the scoped registry `https://upm.laconiq.net` (scope `com.laconiq`, in `Packages/manifest.json` and `PackageManagerSettings`); their sources, tests and docs are in the `Laconiq/unity-packages` repo. While a package changes with the game, the manifest points at a local checkout (`file:` paths of one machine, which neither the CI nor another computer has): put back the published version numbers before merging. Don't copy a package class into the game nor work around a missing feature there: it goes into the package, through the `unity-dev:laconiq-packages` skill, then a new version.
+
+The game configures them rather than wrapping them: `GamePrefs` (`Core`, static, at `SubsystemRegistration`) names the settings files, picks the machine's keys and imports the PlayerPrefs of the earlier versions (see [saved settings](../features/run-and-platforms.md#saved-settings)); `GameInput` (`Core/Input`) hands the generated `Controls` asset to `Laconiq.Input.GameInput` (see [input](conventions.md#input)). Two classes are named `GameInput`: in the game's code the bare name is the game's.
 
 Build scenes, in order: `Assets/Scenes/Game/0-PreMenu`, `1-Menu`, `2-Game`, loaded by `GameFlow`. `Scenes/Tests` holds the debug scenes, outside the build: `RoomTestScene`, `CombatSandbox`, `EnemyShowcase`, `FixGeneration`, `RoomGallery` (see [editor tooling](editor-tooling.md)).
 

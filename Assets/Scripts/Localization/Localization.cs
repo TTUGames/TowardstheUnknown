@@ -1,5 +1,6 @@
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using Laconiq.Core;
 
 /// <summary>
 /// Reads the texts of the Unity Localization string tables in the selected locale

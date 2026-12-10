@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// Muffles the music when the player is hit, the more the harder the hit, and beats a heart while their health is low.

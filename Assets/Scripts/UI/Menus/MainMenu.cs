@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
+using Laconiq.Core;
 
 /// <summary>
 /// The main menu (Assets/UI/Menus/MainMenu.uxml): home, options, the journal (<see cref="JournalView"/>: the last runs, the

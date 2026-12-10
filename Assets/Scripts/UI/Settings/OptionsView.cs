@@ -4,6 +4,7 @@ using System.Globalization;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
+using Laconiq.Core;
 
 /// <summary>
 /// Binds the settings view (Assets/UI/Menus/Options.uxml) shared by the main menu and the pause menu

@@ -4,6 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
 using UnityEditor;
+using Laconiq.Core;
 #endif
 
 public enum GameEdition { Anniversary, Classic }
@@ -78,11 +79,11 @@ public static class Edition
         if (switching || edition == Current || SceneTransition.IsPlaying) return;
         switching = true;
         // Nothing plays unseen behind the wipe: an enemy's turn, the actions queued
-        GameTime.Held = true;
+        GameTime.SetFrozen(true);
         Prefs.SetInt(SwitchedKey, 1);
         SceneTransition.Play(Switching(edition), () => {
             switching = false;
-            GameTime.Held = false;
+            GameTime.SetFrozen(false);
             onDone?.Invoke();
         }, announce ? () => string.Format(Localization.UI("EditionToast"), Localization.UI("Edition" + Current)) : null);
     }

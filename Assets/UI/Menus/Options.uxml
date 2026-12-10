@@ -188,8 +188,11 @@
             </ui:VisualElement>
         </ui:ScrollView>
 
-        <!-- A line per rebindable key, added by ControlsPage -->
-        <ui:ScrollView name="Controls" class="options__page hidden" />
+        <!-- What to do or what is awaited, then a line per rebindable action with its two keys, added by ControlsPage (RebindView) -->
+        <ui:ScrollView name="Controls" class="options__page hidden">
+            <ui:Label name="rebind-status" class="rebind-status" />
+            <ui:VisualElement name="rebind-list" class="rebind-list" />
+        </ui:ScrollView>
 
         <ui:VisualElement class="options__footer">
             <!-- Resets the settings of the shown page -->

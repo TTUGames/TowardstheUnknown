@@ -1,8 +1,10 @@
+using Laconiq.Input;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
-/// Owns the game's <c>Controls</c>, enabled for the whole application
+/// Owns the game's <c>Controls</c>, enabled for the whole application, and hands its asset to com.laconiq.input
+/// (<see cref="Laconiq.Input.GameInput"/>), which loads the keys the player rebound in the options (<see cref="ControlsPage"/>)
+/// and saves them in the settings file under <c>Bindings</c>
 /// </summary>
 public static class GameInput
 {
@@ -11,11 +13,10 @@ public static class GameInput
     /// <summary>
     /// A key was rebound or the default keys given back: the texts naming keys write them again (<see cref="KeyText"/>)
     /// </summary>
-    public static event System.Action BindingsChanged;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() {
-        BindingsChanged = null;
+    public static event System.Action BindingsChanged
+    {
+        add => InputBindings.Changed += value;
+        remove => InputBindings.Changed -= value;
     }
 
     // Created before the first scene loads, or again after a script reload in Play Mode, which resets the static fields
@@ -27,38 +28,17 @@ public static class GameInput
         controls = Create();
     }
 
-    private const string BindingsKey = "Bindings";
-
     private static Controls Create() {
+        // The key the overrides were saved under before the package, already in the players' settings
+        InputBindings.PrefsKey = "Bindings";
         var created = new Controls();
-        //The keys the player rebound in the options (ControlsPage)
-        string bindings = Prefs.GetString(BindingsKey, "");
-        if (bindings.Length > 0) created.asset.LoadBindingOverridesFromJson(bindings);
+        Laconiq.Input.GameInput.Use(created.asset);
         created.Gameplay.Enable();
         created.Inventory.Enable();
         created.Menus.Enable();
         //Debug shortcuts are never available in release builds
         if (Debug.isDebugBuild) created.Debug.Enable();
         return created;
-    }
-
-    /// <summary>
-    /// Saves the keys rebound in the options
-    /// </summary>
-    public static void SaveBindings() {
-        Prefs.SetString(BindingsKey, Controls.asset.SaveBindingOverridesAsJson());
-        Prefs.Save();
-        BindingsChanged?.Invoke();
-    }
-
-    /// <summary>
-    /// Gives back the default keys
-    /// </summary>
-    public static void ResetBindings() {
-        Controls.asset.RemoveAllBindingOverrides();
-        Prefs.DeleteKey(BindingsKey);
-        Prefs.Save();
-        BindingsChanged?.Invoke();
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// What the game keeps over the runs, erased at once from the options: the history, the totals, the discoveries and defeats,
@@ -32,7 +33,7 @@ public static class Progress
     /// </summary>
     public static void ShowHintsAgain()
     {
-        Prefs.DeleteKeys(Prefs.HintPrefix);
+        Prefs.DeleteKeys(GamePrefs.HintPrefix);
         Prefs.Save();
     }
 

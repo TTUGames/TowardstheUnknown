@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Laconiq.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -235,8 +236,8 @@ public static class Settings
     {
         string[] ids = { "Deploy", "Turn", "EndTurn", "Chest" };
         foreach (string id in ids)
-            if (seen) Prefs.SetInt(Prefs.HintPrefix + id, 1);
-            else Prefs.DeleteKey(Prefs.HintPrefix + id);
+            if (seen) Prefs.SetInt(GamePrefs.HintPrefix + id, 1);
+            else Prefs.DeleteKey(GamePrefs.HintPrefix + id);
         return string.Join(" ", ids.Select(id => id + "=" + (HintCard.IsSeen(id) ? "seen" : "new")));
     }
 }
@@ -836,7 +837,7 @@ public static class Feel
     /// The time scale, the camera against its rest and the hit flashes shown
     /// </summary>
     public static string Show() =>
-        $"timeScale {Time.timeScale:0.00} paused {GameTime.Paused} {Camera(out _)} {Flashes()}";
+        $"timeScale {Time.timeScale:0.00} paused {GameTime.IsPaused} {Camera(out _)} {Flashes()}";
 
     /// <summary>
     /// Watches for real seconds and logs, as "[feel] ...", each hit (health lost, weight) and death, each hit stop (frozen real time),
@@ -873,7 +874,7 @@ public static class Feel
             float frozenSince = -1;
             while (Time.unscaledTime - start < seconds)
             {
-                bool frozen = Time.timeScale == 0 && !GameTime.Paused;
+                bool frozen = Time.timeScale == 0 && !GameTime.IsPaused;
                 if (frozen && frozenSince < 0) frozenSince = Time.unscaledTime;
                 else if (!frozen && frozenSince >= 0)
                 {

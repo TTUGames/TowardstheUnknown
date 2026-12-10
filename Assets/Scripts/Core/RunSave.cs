@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// A suspended run, written as the player goes from a room to the next (<see cref="Map"/>): the run's seed and where its random streams were (<see cref="GameRandom"/>), the rooms visited, the room entered and the side it was entered

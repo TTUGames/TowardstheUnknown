@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// The run's progress shown on the character sheet, the pause and the results: the player's name, kills, visited rooms,

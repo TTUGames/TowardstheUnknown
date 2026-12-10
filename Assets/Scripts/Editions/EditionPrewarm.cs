@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// Gets the other edition ready while the main menu waits, so that the first switch is nearly at once: its shader variants

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// Fills the <see cref="Discoveries"/> of the compendium from a random run (not the test maps): each enemy of a room entered

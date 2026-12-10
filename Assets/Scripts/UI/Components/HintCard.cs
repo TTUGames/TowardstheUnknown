@@ -1,5 +1,6 @@
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using Laconiq.Core;
 
 /// <summary>
 /// A hint for a first-time player: each one is shown once ever (remembered in the settings file, <see cref="Prefs"/>, key <c>HintSeen.&lt;id&gt;</c>),
@@ -50,12 +51,12 @@ public partial class HintCard : SlantedLabel
         RemoveFromClassList(ShownClassName);
     }
 
-    public static bool IsSeen(string id) => Prefs.GetInt(Prefs.HintPrefix + id, 0) == 1;
+    public static bool IsSeen(string id) => Prefs.GetInt(GamePrefs.HintPrefix + id, 0) == 1;
 
     /// <summary>
     /// The player did what the hint teaches without it: it won't be shown
     /// </summary>
-    public static void MarkSeen(string id) => Prefs.SetInt(Prefs.HintPrefix + id, 1);
+    public static void MarkSeen(string id) => Prefs.SetInt(GamePrefs.HintPrefix + id, 1);
 
     /// <summary>
     /// The key of an action as the player reads it, in bold: its first keyboard binding, or its first binding

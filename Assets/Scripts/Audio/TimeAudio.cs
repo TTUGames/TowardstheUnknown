@@ -1,4 +1,5 @@
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// Gives Wwise the game's time through global game parameters: Pause (0 to 100) while the pause menu stops the game, which
@@ -31,7 +32,7 @@ public class TimeAudio : MonoBehaviour
     private void OnPausedChanged(bool paused) => Set(pause, paused && Edition.Profile.pauseMuffle ? 100 : 0);
 
     // The edition switched from the pause's options
-    private void OnEditionChanged(GameEdition edition) => OnPausedChanged(GameTime.Paused);
+    private void OnEditionChanged(GameEdition edition) => OnPausedChanged(GameTime.IsPaused);
 
     private void OnSlowMotionChanged(float scale) => Set(timeScale, scale * 100);
 

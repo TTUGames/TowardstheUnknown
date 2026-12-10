@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Laconiq.Core;
 
 /// <summary>
 /// Plays a run's journal again (<see cref="CommandJournal"/>, <see cref="CommandLog"/>): a new run on its seed and in its

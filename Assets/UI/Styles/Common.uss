@@ -729,6 +729,97 @@
     -unity-text-align: middle-center;
 }
 
+/* The controls page (ControlsPage, RebindView of com.laconiq.input): a line per action as a setting's, its name on the
+   left, its primary and secondary keys on the right, as wide together as a setting's button */
+.rebind-status {
+    align-self: stretch;
+    flex-shrink: 0;
+    margin: 8px 0 4px 0;
+    padding: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+    -unity-text-align: middle-left;
+}
+
+.rebind-list {
+    align-self: stretch;
+    flex-shrink: 0;
+}
+
+.rebind-row {
+    align-self: stretch;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    height: 64px;
+    border-bottom-width: var(--border-width);
+    border-color: var(--color-line-subtle);
+}
+
+.rebind-row__label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    -unity-text-align: middle-left;
+    margin: 0 16px 0 0;
+    padding: 0;
+    transition-property: color;
+    transition-duration: var(--duration-fast);
+}
+
+.rebind-row:hover > .rebind-row__label {
+    color: var(--color-text);
+}
+
+.rebind-row__keys {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.rebind-row__keys > .rebind-key {
+    min-width: 0;
+    width: 182px;
+    height: 38px;
+    margin: 0 0 0 16px;
+    padding: 0;
+    font-size: var(--font-size-sm);
+    -unity-text-align: middle-center;
+}
+
+/* No secondary key yet: the slot is there, quieter */
+.rebind-row__keys > .rebind-key.rebind-key--empty {
+    color: var(--color-muted);
+}
+
+.rebind-row__keys > .rebind-key.outline-button.rebind-key--listening {
+    color: var(--color-accent);
+    --line-color: var(--color-accent);
+}
+
+/* A key another action also uses: shown, not refused */
+.rebind-row__keys > .rebind-key.outline-button.rebind-key--conflict {
+    color: var(--color-warning);
+    --line-color: var(--color-warning);
+}
+
+/* The page's reset (the footer's) gives back every key: no reset per line */
+.rebind-row__reset {
+    display: none;
+}
+
+/* The actions sharing the key, small, at the bottom of the line as a setting's hint */
+.rebind-row__conflict {
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-warning);
+}
+
 /* The views of a panel keep their size: a panel too short scrolls rather than squeezing them */
 .view > * {
     flex-shrink: 0;
