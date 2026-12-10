@@ -69,7 +69,8 @@ jobs:
           git clean -ffd
 
       # Une fonction pour les deux cibles : un lancement de Unity par plateforme
-      # (-buildTarget), qui construit ses Addressables puis son player
+      # (-buildTarget) ; BuildCommand de com.laconiq.build construit ses Addressables
+      # (BuildSteps) puis son player, et met le numero du run dans la version
       - name: Define the Unity build
         run: |
           @'
@@ -78,13 +79,14 @@ jobs:
             $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
             if (-not (Test-Path $unity)) { throw "Unity $version absent du Corsair : l'installer (unity install $version, modules Windows et Mac)" }
             $log = Join-Path $env:RUNNER_TEMP "unity-$Target.log"
-            if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
+            $folder = Split-Path $Out
+            if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
             Write-Host "Unity $version, $Target -> $Out"
             # Unity.exe est une appli fenetree : sans -Wait, PowerShell n'attend pas sa fin
             $p = Start-Process $unity -Wait -PassThru -NoNewWindow -ArgumentList @(
-              '-batchmode', '-quit', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
-              '-executeMethod', $Method, '-ciOutput', "`"$Out`"", '-logFile', "`"$log`"")
-            Select-String $log -Pattern '\[CiBuild\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
+              '-batchmode', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
+              '-executeMethod', "Laconiq.Build.BuildCommand.$Method", '-buildOutput', "`"$Out`"", '-logFile', "`"$log`"")
+            Select-String $log -Pattern '\[Build\]|\[BuildSteps\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
             if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "Unity ($Target) a quitte avec le code $($p.ExitCode)" }
           }
           '@ | Set-Content (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
@@ -93,14 +95,14 @@ jobs:
         run: |
           . (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
           $out = Join-Path $env:RUNNER_TEMP 'steam-content\windows'
-          Invoke-CiBuild Win64 CiBuild.Windows $out
+          Invoke-CiBuild Win64 Windows (Join-Path $out 'Towards the Unknown.exe')
           if (-not (Test-Path (Join-Path $out 'Towards the Unknown.exe'))) { throw "exe absent de $out" }
 
       - name: Build macOS
         run: |
           . (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
           $out = Join-Path $env:RUNNER_TEMP 'steam-content\macos'
-          Invoke-CiBuild OSXUniversal CiBuild.Mac $out
+          Invoke-CiBuild OSXUniversal Mac (Join-Path $out 'Towards the Unknown.app')
           if (-not (Test-Path (Join-Path $out 'Towards the Unknown.app\Contents\Info.plist'))) { throw "app absente de $out" }
 
       # Rien n'est garde sur GitHub (les builds partent chez Steam), sauf les

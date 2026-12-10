@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Which build is running: the CI (<c>CiBuild</c>) writes the run number and the commit after the version, as semantic
+/// Which build is running: the CI (com.laconiq.build's <c>BuildCommand</c>) writes the run number and the commit after the version, as semantic
 /// versioning's build metadata (<c>2.0.0+412.abc1234</c>), so that a log, a bug report or a hover tells the commit; the editor
 /// and a local build have the version alone
 /// </summary>
