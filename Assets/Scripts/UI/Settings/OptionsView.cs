@@ -5,6 +5,7 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 using Laconiq.Core;
+using Laconiq.Input;
 
 /// <summary>
 /// Binds the settings view (Assets/UI/Menus/Options.uxml) shared by the main menu and the pause menu
@@ -271,7 +272,7 @@ public class OptionsView
     private void AddPageKey(Label label, UnityEngine.InputSystem.InputAction action, string format, int step)
     {
         // Written again when the controls page rebinds the key
-        void Write() => label.text = string.Format(format, UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(action, 0));
+        void Write() => label.text = string.Format(format, KeyNames.ForBinding(action, 0));
         Write();
         GameInput.BindingsChanged += Write;
         label.RegisterCallback<AttachToPanelEvent>(_ => {

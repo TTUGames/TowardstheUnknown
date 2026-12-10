@@ -1,6 +1,7 @@
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Laconiq.Core;
+using Laconiq.Input;
 
 /// <summary>
 /// A hint for a first-time player: each one is shown once ever (remembered in the settings file, <see cref="Prefs"/>, key <c>HintSeen.&lt;id&gt;</c>),
@@ -67,10 +68,9 @@ public partial class HintCard : SlantedLabel
         {
             InputBinding binding = action.bindings[i];
             if (binding.isComposite || binding.isPartOfComposite || !binding.effectivePath.StartsWith(KeyboardPrefix)) continue;
-            // A digit key is written as its digit, printed on it in every layout (the layout's own character on an AZERTY: &)
-            string key = binding.effectivePath.Substring(KeyboardPrefix.Length);
-            return $"<b>{(key.Length == 1 && char.IsDigit(key[0]) ? key : action.GetBindingDisplayString(i))}</b>";
+            // Named in the player's language, a digit as printed on the key in every layout (KeyNames, KeyLabels)
+            return $"<b>{KeyNames.ForBinding(action, i)}</b>";
         }
-        return $"<b>{action.GetBindingDisplayString()}</b>";
+        return $"<b>{KeyNames.ForBinding(action, 0)}</b>";
     }
 }

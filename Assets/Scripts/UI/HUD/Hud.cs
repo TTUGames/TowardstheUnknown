@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
+using Laconiq.Input;
 
 /// <summary>
 /// The in game HUD (Assets/UI/Hud/Hud.uxml): player status and status effects, action button, timeline, skills bar,
@@ -165,7 +166,7 @@ public class Hud : MonoBehaviour
 
     private static void WriteKey(Label chip, InputAction action)
     {
-        chip.text = action.GetBindingDisplayString(0);
+        chip.text = KeyNames.ForBinding(action, 0);
         chip.EnableInClassList("hidden", string.IsNullOrEmpty(chip.text));
     }
 

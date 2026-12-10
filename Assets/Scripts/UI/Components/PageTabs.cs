@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using Laconiq.Input;
 
 /// <summary>
 /// Tabs over pages, as the options' and the journal's: a click on a tab, a page key (Menus.PreviousPage, NextPage, written on
@@ -57,8 +58,8 @@ public class PageTabs
     // The page keys as bound now: the controls page rebinds them
     private void WriteKeys()
     {
-        if (previousKey != null) previousKey.text = $"‹ {GameInput.Controls.Menus.PreviousPage.GetBindingDisplayString(0)}";
-        if (nextKey != null) nextKey.text = $"{GameInput.Controls.Menus.NextPage.GetBindingDisplayString(0)} ›";
+        if (previousKey != null) previousKey.text = $"‹ {KeyNames.ForBinding(GameInput.Controls.Menus.PreviousPage, 0)}";
+        if (nextKey != null) nextKey.text = $"{KeyNames.ForBinding(GameInput.Controls.Menus.NextPage, 0)} ›";
     }
 
     /// <summary>
