@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Laconiq.Core;
 
 public class RandomMapGeneration : MonoBehaviour, MapGeneration
 {

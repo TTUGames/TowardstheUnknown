@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Laconiq.Core;
 using UnityEngine;
 
 /// <summary>
@@ -111,56 +112,5 @@ public static class GameRandom
         var streams = new List<RandomStream>(Streams);
         if (states == null || states.Count != streams.Count) return;
         for (int i = 0; i < streams.Count; i++) streams[i].State = (ulong)states[i];
-    }
-}
-
-/// <summary>
-/// A seeded random sequence whose state is one number, saved and restored at will (SplitMix64)
-/// </summary>
-public class RandomStream
-{
-    public ulong State { get; set; }
-
-    public RandomStream(int seed) => State = (ulong)(uint)seed * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B4E019UL;
-
-    public static ulong Mix(ulong z) {
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
-        return z ^ (z >> 31);
-    }
-
-    private ulong Next() {
-        State += 0x9E3779B97F4A7C15UL;
-        return Mix(State);
-    }
-
-    /// <summary>
-    /// A float in [0, 1)
-    /// </summary>
-    public float Value => (Next() >> 40) * (1f / (1 << 24));
-
-    /// <summary>
-    /// An int in [min, max), min if the range is empty
-    /// </summary>
-    public int Range(int min, int max) => max <= min ? min : min + (int)(Next() % (ulong)(max - min));
-
-    /// <summary>
-    /// A float in [min, max)
-    /// </summary>
-    public float Range(float min, float max) => min + (max - min) * Value;
-
-    /// <summary>
-    /// An element of the list
-    /// </summary>
-    public T Pick<T>(IReadOnlyList<T> list) => list[Range(0, list.Count)];
-
-    /// <summary>
-    /// Shuffles the list in place (Fisher-Yates)
-    /// </summary>
-    public void Shuffle<T>(IList<T> list) {
-        for (int i = list.Count - 1; i > 0; --i) {
-            int j = Range(0, i + 1);
-            (list[i], list[j]) = (list[j], list[i]);
-        }
     }
 }
