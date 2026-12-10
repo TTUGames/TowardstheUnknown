@@ -1,6 +1,6 @@
 # Localization
 
-Texts use the Unity Localization package: string tables `Artifacts`, `UI` and `Entities` in `Assets/Localization/Tables`, read through the static `Localization` class (`Artifact(id, field, arguments)`, `UI(key)`, `Entity(id)`, `EntityTitle(id)`).
+Texts use the Unity Localization package: string tables `Artifacts`, `UI` and `Entities` in `Assets/Localization/Tables`, read through the static `Localization` class (`Artifact(id, field, arguments)`, `UI(key)`, `Entity(id)`, `EntityTitle(id)`, `Number`, `Clock`), a façade over `Loc` of [`com.laconiq.localization`](architecture.md#packages), which loads the tables before the first scene. A missing key reads as the key in a development build and as nothing in a release (`Loc.HideMissingInRelease`).
 
 ## Keys
 
@@ -21,7 +21,7 @@ Renaming an artifact, an entity or an enemy pattern asset requires renaming its 
 
 ## Language
 
-The startup language is the one chosen in the options (`SavedLocaleSelector`, saved by `Localization.SelectLanguage`), otherwise the system language, otherwise English. The options list a button per available locale. The UXML texts and `LocalizedLabel` keys follow by themselves; the HUD rewrites its timeline, and `InventoryScreen` its character sheet, grid count and shown artifact, on `LocalizationSettings.SelectedLocaleChanged`. An `Artifact` reads its texts (`Title`, `Description`, `EffectDescription`, `RangeDescription`, `CooldownDescription`) at each call, so a tooltip or the inventory shows them in the current language.
+The startup language is the one chosen in the options (saved by `Localization.SelectLanguage` under `Language`, `Loc.LanguageKey`), otherwise the computer's (`Application.systemLanguage`), otherwise English: the package's `StartupLanguageSelector`, first of the Localization Settings' selectors, then `SystemLocaleSelector` and `SpecificLocaleSelector` (en). The options list a button per available locale. The UXML texts and `LocalizedLabel` keys follow by themselves; the HUD rewrites its timeline, and `InventoryScreen` its character sheet, grid count and shown artifact, on `LocalizationSettings.SelectedLocaleChanged`. An `Artifact` reads its texts (`Title`, `Description`, `EffectDescription`, `RangeDescription`, `CooldownDescription`) at each call, so a tooltip or the inventory shows them in the current language.
 
 ## Style
 

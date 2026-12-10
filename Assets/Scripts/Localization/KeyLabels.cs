@@ -1,7 +1,6 @@
 using Laconiq.Input;
+using Laconiq.Localization;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
-using UnityEngine.Localization.Tables;
 
 /// <summary>
 /// Names the keys in the player's language for com.laconiq.input (<see cref="KeyNames"/>): the entries <c>key.space</c>,
@@ -14,10 +13,5 @@ public sealed class KeyLabels : IKeyLabelProvider
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Register() => KeyNames.LabelProvider = new KeyLabels();
 
-    public bool TryGetLabel(string key, out string label)
-    {
-        StringTable table = LocalizationSettings.StringDatabase.GetTable(Localization.UITable);
-        label = table != null ? table.GetEntry(key)?.GetLocalizedString() : null;
-        return !string.IsNullOrEmpty(label);
-    }
+    public bool TryGetLabel(string key, out string label) => Loc.TryGet(Localization.UITable, key, out label);
 }
