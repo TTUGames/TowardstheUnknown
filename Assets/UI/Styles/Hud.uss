@@ -511,9 +511,11 @@
     --line-color: var(--color-debuff);
 }
 
-/* Next to the hovered stat or timeline item, placed by HudTooltip (left and top) */
+/* Next to the hovered stat or timeline item, placed by the tooltip (SharedTooltip: left and top; the bottom of .tooltip
+   left out, which would stretch it) */
 .tooltip--anchored {
     left: 0;
+    bottom: auto;
     translate: 0 6px;
     /* The stats of the timeline's tooltip, in the colors of their bars (HudTooltip.Tint, read by the tooltip itself) */
     --tooltip-health-color: var(--color-health);
