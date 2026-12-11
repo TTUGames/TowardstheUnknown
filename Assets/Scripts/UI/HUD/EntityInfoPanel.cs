@@ -1,3 +1,4 @@
+using Laconiq.UITK;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -105,9 +106,14 @@ public class EntityInfoPanel : System.IDisposable
     {
         EditionProfile profile = Edition.Profile;
         float above = profile.entityInfoOriginalAbove ? enemy.Data.classicInfoOffset - OriginalCenterOffset : OffsetAbove;
-        Vector3 screenPosition = Camera.main.WorldToScreenPoint(enemy.transform.position);
-        screenPosition.y += Screen.height * (screenPosition.y > Screen.height / 2f ? -profile.entityInfoBelow : above);
-        Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+        if (!WorldProjection.TryWorldToPanel(Camera.main, root.panel, enemy.transform.position, out Vector2 panelPosition))
+        {
+            Hide();
+            return;
+        }
+        // The panel spans the screen: its height stands for the screen's, and its top half is the screen's
+        float panelHeight = root.panel.visualTree.layout.height;
+        panelPosition.y += panelHeight * (panelPosition.y < panelHeight / 2f ? profile.entityInfoBelow : -above);
         Vector2 position = root.parent.WorldToLocal(panelPosition);
         if (profile.entityInfoOriginalAbove) position.x += OriginalShiftX;
         root.style.left = position.x;
