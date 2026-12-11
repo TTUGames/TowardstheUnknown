@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using Laconiq.Core;
+using Laconiq.UITK;
 
 /// <summary>
 /// The weight of the hits: shakes the camera and freezes the time for an instant, both scaled by the health a hit takes,
@@ -134,7 +135,7 @@ public class ImpactFeedback : MonoBehaviour
         kickStart = float.NegativeInfinity;
         if (shakenCamera == null) return;
         shakenCamera.SetLocalPositionAndRotation(startPosition, startRotation);
-        if (zoomedCamera != null) zoomedCamera.orthographicSize = restSize * Letterbox.CameraSizeScale;
+        if (zoomedCamera != null) zoomedCamera.orthographicSize = restSize * Letterbox.CameraSizeScale(Screen.width, Screen.height);
     }
 
     /// <summary>
@@ -339,14 +340,14 @@ public class ImpactFeedback : MonoBehaviour
         float shake = trauma * trauma * GameSettings.ScreenShake;
         Vector3 rest = turnFocus != null ? startPosition + turnFocus.Offset : startPosition;
         //The board framed higher (EditionProfile.cameraLift): the view moves down its own up axis, by a share of its height
-        if (zoomedCamera != null) rest += startRotation * Vector3.down * (Edition.Profile.cameraLift * 2 * restSize * Letterbox.CameraSizeScale);
+        if (zoomedCamera != null) rest += startRotation * Vector3.down * (Edition.Profile.cameraLift * 2 * restSize * Letterbox.CameraSizeScale(Screen.width, Screen.height));
         float kick = KickAmount();
         rest += kickDirection * (kickDistance * kick);
         if (zoomedCamera != null)
         {
             float zoom = ZoomAmount();
             // As wide a view as in 16:9 on a narrower area (CameraResolution)
-            zoomedCamera.orthographicSize = restSize * Letterbox.CameraSizeScale * (1 - zoomSize * zoom - kickZoom * kick - Edition.Profile.arrivalZoom * ArrivalAmount());
+            zoomedCamera.orthographicSize = restSize * Letterbox.CameraSizeScale(Screen.width, Screen.height) * (1 - zoomSize * zoom - kickZoom * kick - Edition.Profile.arrivalZoom * ArrivalAmount());
             rest += zoomShift * zoom;
         }
         // The original's shake: its clip moved the camera's parent along its X (diagonal on the screen), crossfaded in over

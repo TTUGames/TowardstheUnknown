@@ -88,8 +88,6 @@
        the logo as the 3D's exposure and contrast would) */
     --color-calibration-box: #000000;
     --color-calibration: rgb(10, 10, 10);
-    /* The bands around the game's area (LetterboxBands) */
-    --color-letterbox: #000000;
 
     /* Ultra sharp shadows, under the opaque shapes and the display texts */
     --sharp-shadow: rgba(0, 0, 0, 0.55);
@@ -284,43 +282,6 @@
 
 .hint--inventory {
     top: 16px;
-}
-
-/* The bands around the game's area on a screen wider than 16:9 or taller than 16:10 (LetterboxBands): outside their fitted
-   document, flat black in both editions */
-.letterbox-band {
-    position: absolute;
-    background-color: var(--color-letterbox);
-}
-
-.letterbox-band--left,
-.letterbox-band--right {
-    top: 0;
-    bottom: 0;
-    width: 100%;
-}
-
-.letterbox-band--left {
-    right: 100%;
-}
-
-.letterbox-band--right {
-    left: 100%;
-}
-
-.letterbox-band--top,
-.letterbox-band--bottom {
-    left: 0;
-    right: 0;
-    height: 100%;
-}
-
-.letterbox-band--top {
-    bottom: 100%;
-}
-
-.letterbox-band--bottom {
-    top: 100%;
 }
 
 .edition-toast {
