@@ -346,7 +346,7 @@ public class ImpactFeedback : MonoBehaviour
         if (zoomedCamera != null)
         {
             float zoom = ZoomAmount();
-            // As wide a view as in 16:9 on a narrower area (CameraResolution)
+            // As wide a view as in 16:9 on a narrower area (the Letterbox Camera)
             zoomedCamera.orthographicSize = restSize * Letterbox.CameraSizeScale(Screen.width, Screen.height) * (1 - zoomSize * zoom - kickZoom * kick - Edition.Profile.arrivalZoom * ArrivalAmount());
             rest += zoomShift * zoom;
         }
