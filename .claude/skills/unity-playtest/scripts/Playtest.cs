@@ -257,6 +257,16 @@ public static class Editions
     }
 
     /// <summary>
+    /// Switches the edition behind the wipe and names it once revealed, as the SwitchEdition key does (Edition.Toggle): the
+    /// wipe, its loading diamond and percentage, then the toast. Ignored while a transition plays
+    /// </summary>
+    public static string Switch()
+    {
+        Edition.Toggle();
+        return $"switching from {Edition.Current} (transition playing={Laconiq.UITK.ScreenTransition.IsPlaying})";
+    }
+
+    /// <summary>
     /// The edition, its render pipeline and the classic class of the HUD
     /// </summary>
     public static string Show()
@@ -901,27 +911,22 @@ public static class Feel
 }
 
 /// <summary>
-/// The room transition: the HUD's SlantedWipe (Hud.Fade)
+/// The room transition: the HUD's SlantedWipe (Hud.Fade, com.laconiq.uitk's)
 /// </summary>
 public static class Transition
 {
-    const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    static Laconiq.UITK.SlantedWipe Wipe => GameScene.UI.Fade;
 
-    static SlantedWipe Wipe => GameScene.UI.Fade;
-
-    static string State(SlantedWipe wipe)
+    static string State(Laconiq.UITK.SlantedWipe wipe)
     {
         if (wipe == null) return "no wipe";
-        object phase = typeof(SlantedWipe).GetField("phase", Private).GetValue(wipe);
-        float progress = (float)typeof(SlantedWipe).GetField("progress", Private).GetValue(wipe);
-        Color fill = (Color)typeof(SlantedWipe).GetField("fillColor", Private).GetValue(wipe);
         Rect rect = wipe.worldBound;
-        return $"wipe {phase} {progress:0.00} display {wipe.resolvedStyle.display} picking {wipe.pickingMode} duration {wipe.Duration:0.00}s " +
-            $"fill #{ColorUtility.ToHtmlStringRGBA(fill)} rect {rect.width:0}x{rect.height:0}";
+        return $"wipe {wipe.Current} {wipe.Progress:0.00} plain {wipe.Plain} display {wipe.resolvedStyle.display} picking {wipe.pickingMode} " +
+            $"duration {wipe.Duration:0.00}s fill #{ColorUtility.ToHtmlStringRGBA(wipe.FillColor)} rect {rect.width:0}x{rect.height:0}";
     }
 
     // The element the pointer would pick at the middle of the HUD
-    static string PickedAtCenter(SlantedWipe wipe)
+    static string PickedAtCenter(Laconiq.UITK.SlantedWipe wipe)
     {
         if (wipe?.panel == null) return "no panel";
         VisualElement root = wipe.parent;

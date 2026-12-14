@@ -1,9 +1,11 @@
 using UnityEngine;
 using Laconiq.Core;
+using Laconiq.UITK;
 
 /// <summary>
 /// Moves between the build scenes: 0 is the pre-menu, 1 the main menu and 2 the game.
-/// The scenes load in the background behind a wipe (<see cref="SceneTransition"/>)
+/// The scenes load in the background behind com.laconiq.uitk's wipe (<see cref="ScreenTransition"/>, <see cref="TransitionSetup"/>);
+/// a scene load is a cut when the edition's profile has no sceneWipe
 /// </summary>
 public static class GameFlow
 {
@@ -15,9 +17,16 @@ public static class GameFlow
     /// </summary>
     public static bool IsLoading { get; private set; }
 
+    /// <summary>
+    /// The wipe of a scene load starts covering the screen, with the real seconds it takes: the scene left fades its sounds out
+    /// over it (<see cref="FadeOnSceneLeave"/>). Not raised by a cut
+    /// </summary>
+    public static event System.Action<float> SceneLeaving;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() {
         IsLoading = false;
+        SceneLeaving = null;
     }
 
     // The version heads the Player.log, for the bug reports
@@ -61,6 +70,12 @@ public static class GameFlow
         //Leaving from the pause menu, or during a slow motion
         GameTime.SetPaused(false);
         GameTime.Clear();
-        SceneTransition.Play(sceneIndex, () => IsLoading = false);
+        ScreenTransition.LoadScene(sceneIndex, () => IsLoading = false, new ScreenTransition.Options {
+            // The original release cut to the loaded scene
+            Instant = !Edition.Profile.sceneWipe,
+            OnCovering = seconds => { if (seconds > 0) SceneLeaving?.Invoke(seconds); },
+            // The wipe of an edition without the extra interface sounds (the Classic) is silent
+            Sounds = () => Edition.Profile.extraUISounds,
+        });
     }
 }

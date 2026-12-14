@@ -12,7 +12,7 @@ Every push on `anniversary-edition` builds the Windows and macOS players and put
 | WSL distribution `ttu-steam` | Corsair | Ubuntu 24.04 with steamcmd (`/opt/steamcmd`) and `rcodesign` (`/usr/local/bin`), run as root; the build account's cached session is in `/root/Steam/config/config.vdf`: no Steam secret in the repo |
 | Repo variable | GitHub | `STEAM_USERNAME`: the account logged in steamcmd |
 
-The players' bundle identifier is `com.TTUGames.TowardsTheUnknown` (Player Settings, Standalone). Steamworks side: depot 2232101 « Towards the Unknown Content » is Windows only, depot 2232102 « Towards the Unknown macOS » macOS only, both in the packages 800138 to 800141; launch option 0 starts `Towards the Unknown.exe` on Windows (the name `CiBuild.Windows` gives it; the option still read `Towards The Unknown.exe`, which Windows matches regardless of case but a script or Proton may not: to align in Steamworks > Installation > General, then publish), launch option 1 `Towards the Unknown.app` on macOS.
+The players' bundle identifier is `com.TTUGames.TowardsTheUnknown` (Player Settings, Standalone). Steamworks side: depot 2232101 « Towards the Unknown Content » is Windows only, depot 2232102 « Towards the Unknown macOS » macOS only, both in the packages 800138 to 800141; launch option 0 starts `Towards the Unknown.exe` on Windows (the `-buildOutput` the workflow gives `BuildCommand.Windows`; the option still read `Towards The Unknown.exe`, which Windows matches regardless of case but a script or Proton may not: to align in Steamworks > Installation > General, then publish), launch option 1 `Towards the Unknown.app` on macOS.
 
 ## How a run goes
 

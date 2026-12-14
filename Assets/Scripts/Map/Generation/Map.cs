@@ -220,7 +220,7 @@ public class Map : MonoBehaviour
         yield return deploy.DeployPlayer(player.transform, fromDirection);
         // The player's step in from the exit plays as the room is revealed, and ends before the player can act
         Coroutine step = deploy.EntryStep != null ? StartCoroutine(deploy.EntryStep) : null;
-        if (fromDirection != Direction.NULL) yield return GameScene.UI.Fade.Reveal();
+        if (fromDirection != Direction.NULL) yield return GameScene.UI.Fade.Reveal(unscaledTime: false);
         if (step != null) yield return step;
 
         player.IsMapTransitioning = false;
@@ -280,7 +280,7 @@ public class Map : MonoBehaviour
         currentRoom.enabled = false;
         GameEvents.LeaveRoom();
 
-        yield return GameScene.UI.Fade.Cover();
+        yield return GameScene.UI.Fade.Cover(unscaledTime: false);
 
         currentRoom.gameObject.SetActive(false);
 

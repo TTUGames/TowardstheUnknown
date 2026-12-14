@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
 using UnityEditor;
+using Laconiq.UITK;
 #endif
 
 public enum GameEdition { Anniversary, Classic }
@@ -76,34 +77,36 @@ public static class Edition
     /// <param name="announce">Names the edition at the top of the screen once revealed (the key: the options show it already)</param>
     public static void SwitchTo(GameEdition edition, System.Action onDone = null, bool announce = false)
     {
-        if (switching || edition == Current || SceneTransition.IsPlaying) return;
+        if (switching || edition == Current || ScreenTransition.IsPlaying) return;
         switching = true;
         // Nothing plays unseen behind the wipe: an enemy's turn, the actions queued
         GameTime.SetFrozen(true);
         Prefs.SetInt(SwitchedKey, 1);
-        SceneTransition.Play(Switching(edition), () => {
+        EditionProfile next = GameAssets.Instance.EditionProfile(edition);
+        EditionSkin skin = edition == GameEdition.Classic ? GameAssets.Instance.classicSkin : null;
+        ScreenTransition.Play(Switching(edition, next, skin), () => {
             switching = false;
             GameTime.SetFrozen(false);
             onDone?.Invoke();
-        }, announce ? () => string.Format(Localization.UI("EditionToast"), Localization.UI("Edition" + Current)) : null);
+            if (announce) EditionToast.Show(string.Format(Localization.UI("EditionToast"), Localization.UI("Edition" + Current)));
+        }, new ScreenTransition.Options {
+            // A switch to the Anniversary covers silently (the Classic has no extra interface sounds) and reveals with its sound
+            Sounds = () => Profile.extraUISounds,
+            // The Classic's assets then the shaders, half each, written beside the loading diamond
+            Progress = () => skin != null ? (skin.PreloadProgress + ShaderWarmup.Progress(next)) / 2 : ShaderWarmup.Progress(next),
+        });
     }
 
     // The slow part of a switch (the Classic's assets, the new edition's shader variants) loads and compiles a little each
     // frame, so that the wipe's loading diamond shows and turns; then the edition is set at once
-    private static IEnumerator Switching(GameEdition edition)
+    private static IEnumerator Switching(GameEdition edition, EditionProfile next, EditionSkin skin)
     {
-        EditionProfile next = GameAssets.Instance.EditionProfile(edition);
-        EditionSkin skin = edition == GameEdition.Classic ? GameAssets.Instance.classicSkin : null;
-        // The Classic's assets then the shaders, half each, written beside the loading diamond
-        SceneTransition.SetProgress(() => skin != null
-            ? (skin.PreloadProgress + ShaderWarmup.Progress(next)) / 2
-            : ShaderWarmup.Progress(next));
         if (skin != null) yield return skin.Preload();
         while (!ShaderWarmup.Step(next, WarmupBudget)) yield return null;
         // Its first frame blocks a while (several seconds on a Mac): the loading diamond is drawn before it
         if (shown.Add(edition))
         {
-            SceneTransition.ShowLoading();
+            TransitionSetup.ShowLoading();
             yield return null;
         }
         Set(edition, rewarmEffects: false);
