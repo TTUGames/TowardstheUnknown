@@ -221,8 +221,7 @@ half4 GlowFrag(GlowVaryings input) : SV_Target
     surface.normalTS = half3(0, 0, 1);
     surface.emission = glow * max(_GlowMultiplier, 0);
 
-    half4 color = UniversalFragmentPBR(inputData, surface);
-    color.rgb = MixFog(color.rgb, inputData.fogCoord);
+    half4 color = LitFragment(inputData, surface);
     return color;
 }
 

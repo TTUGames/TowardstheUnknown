@@ -80,9 +80,10 @@ MonoBehaviour:
       - rid: 7884414457679446024
       - rid: 7884414457679446025
       - rid: 7884414457679446026
+      - rid: 7649116915310788608
     m_RuntimeSettings:
       m_List: []
-  m_AssetVersion: 17
+  m_AssetVersion: 18
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
   - Default
@@ -138,6 +139,15 @@ MonoBehaviour:
     - rid: 1732586481041014785
       type: {class: SoftShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data: 
+    - rid: 7649116915310788608
+      type: {class: DynamicAmbientProbeResources, ns: UnityEngine.Rendering, asm: Unity.DynamicAmbientProbe.Runtime}
+      data:
+        m_Version: 1
+        m_ConvolutionShader: {fileID: 4800000, guid: d1ca76367e244b52973b2ff3dd72004e, type: 3}
+        m_PackedProbeCopyShader: {fileID: 7200000, guid: b145bdc644d145209f83058ac9d8c385, type: 3}
+        m_SkyBoxMesh: {fileID: 4300000, guid: 0529e6c5f6dea8c4a8c2835ed7de57cb, type: 2}
+        m_SixFaceSkyBoxMesh: {fileID: 4300000, guid: a80925ceebd011741b42509226cefc74, type: 2}
+        m_SolidColorShader: {fileID: 4800000, guid: 3765a7ac691541038de4d587b94ae768, type: 3}
     - rid: 7814080857268813894
       type: {class: RayTracingRenderPipelineResources, ns: UnityEngine.Rendering.UnifiedRayTracing, asm: Unity.UnifiedRayTracing.Runtime}
       data:
@@ -523,7 +533,7 @@ MonoBehaviour:
       type: {class: URPExposureSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
         version: 1
-        m_UseExposure: 0
+        m_UseExposure: 1
     - rid: 7884414457679446023
       type: {class: URPShadowBiasSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:

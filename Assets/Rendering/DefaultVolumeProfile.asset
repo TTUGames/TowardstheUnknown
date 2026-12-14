@@ -90,6 +90,26 @@ MonoBehaviour:
   bladeRotation:
     m_OverrideState: 1
     m_Value: 0
+--- !u!114 &-7087219439101673614
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f276daaa6a4bdbd48a00b0d6aad77bce, type: 3}
+  m_Name: ExposureVolume
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ExposureVolume
+  active: 1
+  mode:
+    m_OverrideState: 1
+    m_Value: 0
+  fixedExposure:
+    m_OverrideState: 1
+    m_Value: -1.6514962
+  m_Version: 1
 --- !u!114 &-6427968122518797730
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -510,6 +530,7 @@ MonoBehaviour:
   - {fileID: -5835611445583303985}
   - {fileID: 6227489173914536526}
   - {fileID: 8805082649735679703}
+  - {fileID: -7087219439101673614}
 --- !u!114 &251839700656685625
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -911,6 +932,15 @@ MonoBehaviour:
   cascadeSplit2:
     m_OverrideState: 1
     m_Value: 0.467
+  cascadeBorder0:
+    m_OverrideState: 0
+    m_Value: 0.06905067
+  cascadeBorder1:
+    m_OverrideState: 0
+    m_Value: 0.05086228
+  cascadeBorder2:
+    m_OverrideState: 0
+    m_Value: 0
   lastCascadeBorder:
     m_OverrideState: 1
     m_Value: 0.2

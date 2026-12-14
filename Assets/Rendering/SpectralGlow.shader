@@ -39,6 +39,7 @@ Shader "Towards the Unknown/Spectral Glow"
             #pragma fragment GlowFrag
             #include_with_pragmas "LitKeywords.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "LitFragment.hlsl"
             #include "Glow.hlsl"
             ENDHLSL
         }

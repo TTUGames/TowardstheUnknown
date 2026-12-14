@@ -374,7 +374,8 @@ Shader "Towards the Unknown/Water"
                 #if defined(_ADDITIONAL_LIGHTS)
                 FOR_EACH_ADDITIONAL_LIGHT(positionWS, screenUV, Light light = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1)); specular += DirectBRDFSpecular(brdf, normalWS, light.direction, viewWS) * brdf.specular * light.color * light.distanceAttenuation * light.shadowAttenuation * saturate(dot(normalWS, light.direction)))
                 #endif
-                return min(specular, _SpecularClamp);
+                // DirectBRDFSpecular divides by PI since Unity 7 b1 (URP's off-by-pi fix): the glints keep their brightness
+                return min(specular * PI, _SpecularClamp);
             }
 
             half4 Frag(Varyings input) : SV_Target

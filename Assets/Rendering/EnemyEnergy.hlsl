@@ -191,8 +191,7 @@ half4 EnergyFrag(EnergyVaryings input) : SV_Target
     surface.normalTS = normalTS;
     surface.emission = energy;
 
-    half4 color = UniversalFragmentPBR(inputData, surface);
-    color.rgb = MixFog(color.rgb, inputData.fogCoord);
+    half4 color = LitFragment(inputData, surface);
     return color;
 }
 

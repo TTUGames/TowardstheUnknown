@@ -76,6 +76,7 @@ Shader "Towards the Unknown/Enemy Energy"
             #pragma fragment EnergyFrag
             #include_with_pragmas "LitKeywords.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "LitFragment.hlsl"
             #include "EnemyEnergy.hlsl"
             ENDHLSL
         }
