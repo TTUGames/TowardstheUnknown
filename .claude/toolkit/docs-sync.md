@@ -4,8 +4,8 @@ Read by `workflow:docs-sync` after the `docs` section of `.claude/toolkit.json`;
 
 - The docs are in English (`docs.lang`); tickets and issue comments are in French.
 - A new rule that applies everywhere (a pitfall, a convention) goes in `docs/tech/conventions.md`, and in the Rules of
-  `CLAUDE.md` if breaking it breaks the game.
-- A new feature or subsystem gets its section or doc, listed in `docs/README.md`, in the table of `CLAUDE.md` and in
+  `AGENTS.md` if breaking it breaks the game.
+- A new feature or subsystem gets its section or doc, listed in `docs/README.md`, in the table of `AGENTS.md` and in
   `docs.map` of `.claude/toolkit.json` (a new folder too, so that its changes point to its doc).
 - An external name `stale` reports by mistake (a Unity or package API, a name of `main`) goes in
   `.claude/toolkit/known-names.txt`.

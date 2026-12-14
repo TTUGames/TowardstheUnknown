@@ -29,7 +29,7 @@ SUFFIX = '_Classic'
 SHADER_EXT = {'.shader', '.shadergraph', '.shadersubgraph', '.hlsl', '.cginc'}
 # The text files whose paths follow the moves
 REWRITE_EXT = {'.uss', '.uxml', '.tss', '.cs', '.py', '.md', '.json', '.sh'}
-REWRITE_DIRS = ('Assets/UI', 'Assets/Scripts', 'docs', '.claude', 'CLAUDE.md')
+REWRITE_DIRS = ('Assets/UI', 'Assets/Scripts', 'docs', '.claude', 'AGENTS.md')
 FOLDER_META = 'fileFormatVersion: 2\nguid: {}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n'
 
 

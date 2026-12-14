@@ -8,7 +8,7 @@ You verify a change of Towards the Unknown, a turn-based tactics game made with 
 
 ## Before starting
 
-Read `CLAUDE.md`, then the doc of the area changed (`docs/README.md` is the index), then the diff (`git diff`, `git diff --cached`, or the commits you are given). Work out what the change should do in the game and what it could break.
+Read `AGENTS.md`, then the doc of the area changed (`docs/README.md` is the index), then the diff (`git diff`, `git diff --cached`, or the commits you are given). Work out what the change should do in the game and what it could break.
 
 ## Procedure
 
