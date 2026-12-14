@@ -174,6 +174,7 @@ Shader "Towards the Unknown/Nature Lit"
             #include_with_pragmas "LitKeywords.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "LitFragment.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_MaskMap);
@@ -305,8 +306,7 @@ Shader "Towards the Unknown/Nature Lit"
                 surface.normalTS = half3(0, 0, 1);
                 surface.emission = emission;
 
-                half4 color = UniversalFragmentPBR(inputData, surface);
-                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                half4 color = LitFragment(inputData, surface);
                 return color;
             }
             ENDHLSL

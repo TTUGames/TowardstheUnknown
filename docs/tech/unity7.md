@@ -1,6 +1,6 @@
 # Unity 7
 
-The project runs on the Unity 7.0 alpha (`7000.0.0a22`) since 08/11/2026: a CoreCLR editor (.NET 10, C# 14, no domain reload), the player still built with IL2CPP. The alphas ship every week; each one goes through the `unity-upgrade` skill on its own branch. The last Unity 6.6 commit is tagged `last-unity-6.6`.
+The project runs on Unity 7.0 since 08/11/2026, the beta (`7000.0.0b1`) since 14/12/2026: a CoreCLR editor (.NET 10, C# 14, no domain reload), the player still built with IL2CPP. Each new release goes through the `unity-upgrade` skill on its own branch. The last Unity 6.6 commit is tagged `last-unity-6.6`.
 
 ## Patches marked `TTU:`
 
@@ -15,6 +15,8 @@ Vendored code that broke under Unity 7 carries a patch marked `TTU:`, neutral in
 | `Assets/Plugins/vInspector/VInspector.cs`, `VInspectorComponentHeader.cs` | Alpha 22: every inspector header threw (`s_EditorHeaderItemsMethods` not found): the header buttons are now a list per target type (`EditorGUIUtility.GetEditorHeaderItems`), built when a header is first drawn, whose delegate takes the target type, Unity's own `[EditorHeaderItem]` buttons wrapped in a closure | `UpdateHeaderButtonsUnity7` puts the copy and play mode save buttons in each list as it appears (adapters taking the type), finds the help and presets buttons inside the closures; the component header counts the buttons of its type's list |
 | `Assets/Wwise/MonoBehaviour/Editor/AkGameObjectInspector.cs` | Alpha 22 compiles with C# 14 strictly: `field` is a keyword in a property accessor (`DefaultHandles.Hidden`) | The local is renamed `hiddenField` |
 | `Assets/Rendering/Mist.shader`, `RiftVolumetrics.shader`, `Water.shader` (game code) | Magenta: URP 17.7's `Lighting.hlsl` no longer includes `Core.hlsl` (`VertexPositionInputs` unknown) | They include `Core.hlsl` first |
+
+Since beta 1 URP divides the lighting by PI (its "off-by-pi" fix: the Lambert and specular terms of `BRDF.hlsl`, `DirectBRDFSpecular` included) and gives it back through the pre-exposure: the upgrade turns on `URPExposureSettings.UseExposure` and adds to `Rendering/DefaultVolumeProfile` an Exposure override of -log2(PI) EV (-1.65), which only the shaders compiled with `_EXPOSURE` apply. The game's lit shaders get it from `LitKeywords.hlsl` and end their forward pass with `LitFragment` (`LitFragment.hlsl`): the PBR lighting multiplied by the exposure, the emission divided by it first so that the glows keep their brightness, then the fog; without it they came out PI times darker. `Water.shader` multiplies its glints by PI. URP's own Lit and Shader Graph Lit targets multiply their emission by PI since beta 1 (no converter brings it back). The Render Pipeline Converter also offers "Off-by-Pi" converters of the scenes' ambient, fog and skyboxes: they were not run, the game's scenes have no fog nor skybox, and the ambient measured the same in `LitFragment` and URP's Lit.
 
 Since alpha 22 the built-in pipeline's surface shaders no longer parse (`#pragma surface`, `Parse error: syntax error, unexpected '}'`). The project has none left: delete those a new pack brings (they were magenta under URP anyway).
 

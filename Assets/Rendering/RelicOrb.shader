@@ -159,6 +159,7 @@ Shader "Towards the Unknown/Relic Orb"
             #include_with_pragmas "LitKeywords.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "LitFragment.hlsl"
 
             struct Attributes
             {
@@ -279,8 +280,7 @@ Shader "Towards the Unknown/Relic Orb"
                 half band = step(0.6, Hash1(floor(inputData.normalizedScreenSpaceUV.y * 60) + floor(time * _GlitchRate) + seed)) * glitch;
                 surface.emission = (emission * (1 + band * 0.8) + fringe) * _Glow;
 
-                half4 color = UniversalFragmentPBR(inputData, surface);
-                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                half4 color = LitFragment(inputData, surface);
                 return color;
             }
             ENDHLSL

@@ -116,6 +116,7 @@ Shader "Towards the Unknown/Snow Lit"
             #include_with_pragmas "LitKeywords.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "LitFragment.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -194,8 +195,7 @@ Shader "Towards the Unknown/Snow Lit"
                 half rim = pow(1 - saturate(dot(normalWS, viewWS)), 4) * _RimStrength * 0.4;
                 surface.emission = scatter + (sparkle * _SparkleStrength + rim) * snow * _SnowColor.rgb;
 
-                half4 color = UniversalFragmentPBR(inputData, surface);
-                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                half4 color = LitFragment(inputData, surface);
                 return color;
             }
             ENDHLSL
