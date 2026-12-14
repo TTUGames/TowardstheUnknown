@@ -79,7 +79,7 @@ public class PlayerDeploy : MonoBehaviour
         BoardPointer.TileClicked += Choose;
         GameEvents.StartDeploy();
 
-        yield return GameScene.UI.Fade.Reveal();
+        yield return GameScene.UI.Fade.Reveal(unscaledTime: false);
         GameEvents.ShowDeployChoice(this);
 
         yield return new WaitUntil(() => isDone);

@@ -201,8 +201,9 @@
     visibility: visible;
 }
 
-/* The edition switched by its key, named at the top of the screen once revealed (SceneTransition.Announce) */
-/* A long cover of a scene transition shows it is working: a diamond turning in a corner (SceneTransition) */
+/* The edition switched by its key, named at the top of the screen once revealed (EditionToast) */
+/* A long cover of a scene transition shows it is working: a diamond turning in a corner (TransitionSetup, the indicator of
+   com.laconiq.uitk's ScreenTransition, which adds transition-loading--shown once --loading-delay has passed) */
 .loading-diamond {
     --loading-delay: 0.5s;
     position: absolute;
@@ -217,12 +218,13 @@
     transition-duration: var(--duration-fade);
 }
 
-.loading-diamond--shown {
+.loading-diamond.transition-loading--shown {
     opacity: 1;
 }
 
-/* Beside the diamond: how far the work behind the cover is (SceneTransition.SetProgress, an edition switch) */
-.loading-percent {
+/* Beside the diamond: how far the work behind the cover is (ScreenTransition's Progress: a scene's load, an edition
+   switch) */
+.transition-loading-progress {
     position: absolute;
     right: 92px;
     bottom: var(--space-edge);
@@ -237,11 +239,11 @@
     transition-duration: var(--duration-fade);
 }
 
-.loading-percent.loading-diamond--shown {
+.transition-loading-progress.transition-loading--shown {
     opacity: 1;
 }
 
-/* Shown at once, ahead of a long frame (SceneTransition.ShowLoading) */
+/* Shown at once, ahead of a long frame (TransitionSetup.ShowLoading) */
 .loading-diamond--now {
     transition-duration: 0s;
 }
@@ -345,7 +347,7 @@
     background-color: var(--color-overlay-dark);
 }
 
-/* Slanted bands covering the screen during the room changes and the scene loads (SlantedWipe: Hud.Fade, SceneTransition) */
+/* Slanted bands covering the screen during the room changes and the scene loads (com.laconiq.uitk's SlantedWipe: Hud.Fade, ScreenTransition) */
 .slanted-wipe {
     --fill-color: var(--color-fade);
     --wipe-duration: var(--duration-wipe);
