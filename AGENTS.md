@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-Guidance for Claude Code in this repository. The full documentation is in [`docs/`](docs/README.md): read the doc of the area you work on before changing it.
+Guidance for the coding agents working in this repository: Claude Code reads it through `CLAUDE.md`, ChatGPT (Codex) directly. The full documentation is in [`docs/`](docs/README.md): read the doc of the area you work on before changing it.
 
 ## Project
 
