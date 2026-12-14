@@ -1,11 +1,11 @@
 using System.Collections;
 using Laconiq.Core;
+using Laconiq.UITK;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
 using UnityEditor;
-using Laconiq.UITK;
 #endif
 
 public enum GameEdition { Anniversary, Classic }
