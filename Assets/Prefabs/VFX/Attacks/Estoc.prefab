@@ -28,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 7802667616740614172}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: -0.8}
+  m_LocalPosition: {x: 0, y: 0.55, z: -0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -70,7 +70,7 @@ ParticleSystem:
   startDelay:
     serializedVersion: 3
     minMaxState: 0
-    scalar: 0.19
+    scalar: 0.05
     minScalar: 0
     maxCurve:
       serializedVersion: 2
@@ -2380,7 +2380,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfc57a7ef01e6494e9765a18eadd1d44, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VFXPlayRate
-  playRate: 1.35
+  playRate: 2
 --- !u!1001 &4334010827331965126
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2389,9 +2389,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2915666387310110025}
     m_Modifications:
+    - target: {fileID: 1593919626330559682, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1593919626333096788, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
+      propertyPath: scalingMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1593919626333096788, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: InitialModule.maxNumParticles
       value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 1593919626810614923, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
+      propertyPath: scalingMode
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626810614923, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: InitialModule.maxNumParticles
@@ -2403,15 +2415,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 0.35
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 0.35
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 0.35
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2419,11 +2431,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.9
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418073, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2454,6 +2466,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1593919626879418074, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
+      propertyPath: scalingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1593919626879418074, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: startDelay.scalar
       value: 0
       objectReference: {fileID: 0}
@@ -2464,6 +2480,10 @@ PrefabInstance:
     - target: {fileID: 1593919626879418076, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: m_Name
       value: EstocVFX
+      objectReference: {fileID: 0}
+    - target: {fileID: 1593919627941952630, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
+      propertyPath: scalingMode
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1593919627941952630, guid: a981f65b71455074b8ec4b643a62140f, type: 3}
       propertyPath: InitialModule.maxNumParticles
