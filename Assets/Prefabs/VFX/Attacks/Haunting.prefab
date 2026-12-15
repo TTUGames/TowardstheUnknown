@@ -58,6 +58,10 @@ PrefabInstance:
       propertyPath: InitialModule.maxNumParticles
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4780454471275583514, guid: d44066d59954108468c8ccf331afcd36, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 0.95
+      objectReference: {fileID: 0}
     - target: {fileID: 4780454471436077829, guid: d44066d59954108468c8ccf331afcd36, type: 3}
       propertyPath: m_RootOrder
       value: 0
@@ -80,7 +84,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4780454471436077829, guid: d44066d59954108468c8ccf331afcd36, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 4780454471436077829, guid: d44066d59954108468c8ccf331afcd36, type: 3}
       propertyPath: m_LocalPosition.z
@@ -122,6 +126,10 @@ PrefabInstance:
       propertyPath: InitialModule.maxNumParticles
       value: 11
       objectReference: {fileID: 0}
+    - target: {fileID: 4780454471436077834, guid: d44066d59954108468c8ccf331afcd36, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].time
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 4780454471579128896, guid: d44066d59954108468c8ccf331afcd36, type: 3}
       propertyPath: InitialModule.maxNumParticles
       value: 25
@@ -130,9 +138,17 @@ PrefabInstance:
       propertyPath: InitialModule.maxNumParticles
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4780454471580343390, guid: d44066d59954108468c8ccf331afcd36, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].time
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4780454472666193567, guid: d44066d59954108468c8ccf331afcd36, type: 3}
       propertyPath: InitialModule.maxNumParticles
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4780454472666193567, guid: d44066d59954108468c8ccf331afcd36, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].time
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
