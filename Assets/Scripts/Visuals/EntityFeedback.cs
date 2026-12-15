@@ -103,7 +103,7 @@ public class EntityFeedback : MonoBehaviour
         // Above the entity, wherever it stands, and facing away from the attacker as the recoil
         Vector3 away = AwayFromAttacker();
         Quaternion rotation = away != Vector3.zero ? Quaternion.LookRotation(away) : Quaternion.identity;
-        VFXPool.Release(VFXPool.Get(hitVFX, transform.position + Vector3.up * HitHeight(), rotation), 0.5f);
+        VFXPool.Release(VFXPool.Get(hitVFX, transform.position + Vector3.up * HitHeight, rotation), 0.5f);
         //A hit taken by the armor does not flash
         if (Edition.Profile.hitReactions)
         {
@@ -120,7 +120,7 @@ public class EntityFeedback : MonoBehaviour
     /// Where the blow lands above the feet: the entity's own height (<see cref="EntityData.hitHeight"/>, a Great one larger than
     /// the prefab it shares) with <see cref="EditionProfile.sizedHitHeight"/>, the prefab's otherwise
     /// </summary>
-    private float HitHeight() => Edition.Profile.sizedHitHeight && stats.Data != null && stats.Data.hitHeight > 0 ? stats.Data.hitHeight : hitVFXHeight;
+    public float HitHeight => Edition.Profile.sizedHitHeight && stats.Data != null && stats.Data.hitHeight > 0 ? stats.Data.hitHeight : hitVFXHeight;
 
     // Posted from the entity, silent in an edition without voices
     private void PlayVoice(AK.Wwise.Event voice)

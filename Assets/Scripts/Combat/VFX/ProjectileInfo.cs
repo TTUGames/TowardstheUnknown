@@ -16,6 +16,9 @@ public class ProjectileInfo
     [SerializeField, Min(0.1f), Tooltip("Units per second, a tile being 1 unit")]
     private float speed = 30;
 
+    //A shot comes in this much above the middle of the body, where the hit VFX plays
+    private const float ChestAboveHit = 0.15f;
+
     public GameObject Prefab => prefab;
 
     /// <summary>
@@ -39,6 +42,23 @@ public class ProjectileInfo
             travelled = Mathf.Min(distance, travelled + speed * Time.deltaTime);
             projectile.transform.position = start + path * (travelled / distance);
         }
+        Land(projectile);
+    }
+
+    // It has hit: its head goes at once, its trail and what it left along its flight fade. The instance itself goes with the attack's VFX
+    private static void Land(GameObject projectile)
+    {
+        var particles = new ParticleSystem.Particle[16];
+        foreach (ParticleSystem system in projectile.GetComponentsInChildren<ParticleSystem>())
+        {
+            system.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            if (system.main.simulationSpace == ParticleSystemSimulationSpace.World) continue;
+            ParticleSystem.TrailModule trails = system.trails;
+            if (trails.enabled) trails.dieWithParticles = false;
+            int count = system.GetParticles(particles);
+            for (int i = 0; i < count; i++) particles[i].remainingLifetime = 0.01f;
+            system.SetParticles(particles, count);
+        }
     }
 
     /// <summary>
@@ -53,7 +73,8 @@ public class ProjectileInfo
     }
 
     /// <summary>
-    /// The bounds of the body of the entity standing on the tile: what a shot at the tile hits (<see cref="WeaponHold"/> aims at it)
+    /// The bounds of the body of the entity standing on the tile: what a shot at the tile hits (<see cref="WeaponHold"/> aims at it).
+    /// Its solid colliders, raised to its chest: those of the beasts only cover their legs
     /// </summary>
     public static Bounds? Body(Tile targetTile)
     {
@@ -70,6 +91,11 @@ public class ProjectileInfo
                 body = bounds;
             }
             else body = collider.bounds;
+        }
+        if (body is Bounds colliders && entity.TryGetComponent(out EntityFeedback feedback))
+        {
+            colliders.Encapsulate(entity.transform.position + Vector3.up * (feedback.HitHeight + ChestAboveHit));
+            body = colliders;
         }
         return body;
     }
