@@ -54,6 +54,7 @@ public class DevCheats : MonoBehaviour
             DebugMenu.Add("Run/New run (F5)", Restart),
             DebugMenu.Add("Run/Give an artifact (F4)", GiveArtifact),
             DebugMenu.AddToggle("Run/Invincible (F6)", () => GameScene.Player != null && GameScene.Player.Stats.Immortal, _ => ToggleInvincible()),
+            DebugMenu.Add("Combat/Hit the enemies for 999", HitEnemies),
             DebugMenu.Add("Map/Reveal the map (F7)", RevealMap),
             DebugMenu.Add("Map/Go to Drareg (F8)", GoToBoss),
             DebugMenu.Add("Tools/Screenshot (F12)", Screenshot),
@@ -121,6 +122,22 @@ public class DevCheats : MonoBehaviour
         EntityStats stats = GameScene.Player.Stats;
         stats.Immortal = !stats.Immortal;
         Debug.Log("Dev - Invincible: " + stats.Immortal);
+    }
+
+    /// <summary>
+    /// Ends a combat at once; Drareg's first phase stops at its threshold, so a first hit shows his second form
+    /// </summary>
+    private static void HitEnemies()
+    {
+        Map map = GameScene.Map;
+        if (map == null || map.CurrentRoom == null || !TurnSystem.Instance.IsCombat) return;
+        foreach (EnemyStats enemy in map.CurrentRoom.Enemies)
+        {
+            if (enemy == null) continue;
+            EnemyStats target = enemy;
+            ActionManager.AddToBottom(() => target.TakeDamage(GameScene.Player.Stats.DamageTo(target, 999)));
+        }
+        Debug.Log("Dev - Enemies hit for 999");
     }
 
     private static void RevealMap()
