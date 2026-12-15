@@ -5,7 +5,8 @@ using UnityEngine;
 /// While the player aims an artifact that pushes, pulls or dashes, marks the tile each moved entity would stop on
 /// (<see cref="Tile.IsMovePreview"/>, the hovered tile's overlay with a dashed edge), as <see cref="MoveTowardsAction.Path"/>
 /// moves them: a wall or an entity in the way shows where it stops. A line runs from the entity to that tile, along its path,
-/// as <see cref="PathLine"/> draws the player's walk, in its own color: a band where chevrons flow towards the landing. The
+/// as <see cref="PathLine"/> draws the player's walk, in its own color: a band where chevrons flow towards the landing,
+/// fading at both ends, then one still chevron as the arrow's head. The
 /// effects in order: a dash moves the player first, so that the push after it starts from where it lands.
 /// One for the game, on <c>Gameplay</c> (<see cref="EditionProfile.movePreview"/>)
 /// </summary>
@@ -18,11 +19,14 @@ public class MovePreview : MonoBehaviour
     [SerializeField, Min(0.1f), Tooltip("Chevrons per meter: one every two widths keeps their shape")] private float chevronsPerMeter = 1.8f;
     [SerializeField, Tooltip("Chevrons per second flowing towards the landing tile")] private float flowSpeed = 1.2f;
     [SerializeField, Tooltip("The line starts this far from the entity's tile, out of its ring, in meters")] private float startGap = 0.3f;
-    [SerializeField, Tooltip("The line stops this far from the landing tile's middle, inside its edge, in meters")] private float endGap = 0.3f;
+    [SerializeField, Tooltip("The head's point stops this far from the landing tile's middle, inside its edge, in meters")] private float endGap = 0.18f;
+    [SerializeField, Tooltip("The band fades in and out over this length at its ends, where a flowing chevron would be cut, in meters")] private float fade = 0.3f;
     [SerializeField, Tooltip("Over the tiles' surface, in meters")] private float height = 0.03f;
 
     private readonly List<Tile> marked = new();
     private readonly List<LineRenderer> lines = new();
+    // Which of the lines are heads: one still chevron, out of the flow
+    private readonly List<bool> heads = new();
     private int linesShown;
     private MaterialPropertyBlock block;
     private float offset;
@@ -69,21 +73,38 @@ public class MovePreview : MonoBehaviour
         return true;
     }
 
-    // From out of the entity's ring to inside the landing tile's edge, through each tile it crosses: nothing when the
-    // entity stays where it is
+    // A head, one chevron pointing at the landing tile from inside its edge, and before it the flowing band, from out of
+    // the entity's ring: nothing when the entity stays where it is, the head alone for a move of one tile
     private void Arrow(List<Tile> path)
     {
         if (arrowMaterial == null || path.Count < 2) return;
         var points = new List<Vector3>();
         foreach (Tile tile in path) points.Add(tile.SurfacePoint + Vector3.up * height);
-        // A move of one tile keeps a stretch of line between its two gaps
-        float room = Vector3.Distance(points[0], points[1]);
-        points[0] = Vector3.MoveTowards(points[0], points[1], Mathf.Min(startGap, room * 0.3f));
-        points[^1] = Vector3.MoveTowards(points[^1], points[^2], Mathf.Min(endGap, room * 0.3f));
+        Vector3 direction = (points[^1] - points[^2]).normalized;
+        Vector3 tip = points[^1] - direction * endGap;
+        // The chevron's texture is twice as long as wide
+        Vector3 headStart = tip - direction * (width * 2);
 
-        LineRenderer line = NextLine();
+        LineRenderer head = NextLine(true);
+        head.positionCount = 2;
+        head.SetPositions(new[] { headStart, tip });
+
+        // The band ends under the head's tail, its bar going on into the head's
+        points[0] = Vector3.MoveTowards(points[0], points[1], startGap);
+        points[^1] = headStart + direction * (fade * 0.5f);
+        float length = 0;
+        for (int i = 1; i < points.Count; i++) length += Vector3.Distance(points[i - 1], points[i]);
+        if (Vector3.Dot(points[^1] - points[^2], direction) <= 0 || length < fade) return;
+
+        LineRenderer line = NextLine(false);
         line.positionCount = points.Count;
         line.SetPositions(points.ToArray());
+        float share = Mathf.Min(0.45f, fade / length);
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+            new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, share), new GradientAlphaKey(1, 1 - share), new GradientAlphaKey(0, 1) });
+        line.colorGradient = gradient;
     }
 
     // The chevrons flow towards the landing tiles, as PathLine's
@@ -95,10 +116,10 @@ public class MovePreview : MonoBehaviour
         block ??= new MaterialPropertyBlock();
         block.SetVector(BaseMapST, new Vector4(chevronsPerMeter, 1, offset, 0));
         for (int i = 0; i < linesShown; i++)
-            if (lines[i] != null) lines[i].SetPropertyBlock(block);
+            if (lines[i] != null && !heads[i]) lines[i].SetPropertyBlock(block);
     }
 
-    private LineRenderer NextLine()
+    private LineRenderer NextLine(bool head)
     {
         if (linesShown == lines.Count)
         {
@@ -108,16 +129,25 @@ public class MovePreview : MonoBehaviour
             line.widthMultiplier = width;
             line.alignment = LineAlignment.TransformZ;
             line.transform.rotation = Quaternion.Euler(90, 0, 0);
-            line.textureMode = LineTextureMode.Tile;
             line.numCornerVertices = 4;
-            line.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-            line.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.receiveShadows = false;
+            line.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            line.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             line.useWorldSpace = true;
             lines.Add(line);
+            heads.Add(false);
         }
+        heads[linesShown] = head;
         LineRenderer shown = lines[linesShown++];
+        // A head is its texture once over its length, in front of the bands
+        shown.textureMode = head ? LineTextureMode.Stretch : LineTextureMode.Tile;
+        shown.sortingOrder = head ? 1 : 0;
+        if (head)
+        {
+            shown.SetPropertyBlock(null);
+            shown.startColor = shown.endColor = Color.white;
+        }
         shown.enabled = true;
         return shown;
     }
