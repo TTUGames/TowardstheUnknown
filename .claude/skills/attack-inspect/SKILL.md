@@ -36,6 +36,12 @@ The whole loop of a player attack's rework in one call: `$A/rework.sh SlashAttac
 
 A mark on the ground (Anniversary only), for an effect meeting the ground (dome, explosion, crater): `$A/ground_try.sh WithoutFear "WithoutFear,crack,1.3,1,0.42,0.12,0.48,4.5,12,4,0.9" 2.4 8` runs `AttackGroundBuild` (name, style `crack` | `glyph` | `sigil` | `stain`, radius in meters, the element's color, the real seconds from the VFX's play to the impact: `times.sh <Name> <vfx delay>` gives both, the mark's life 3 to 6 s, dust puffs, light intensity, darkness) and films the Anniversary; the `Ground` child is rebuilt each time, and `AttackVFXBuild` leaves it alone. Its dust gets a `PlaceDustTint`: the color comes from the room's place (`Data/PlaceDust`), so film it in a cliff room and in the boss room too (`room.sh go` of `room-inspect`, then `film.sh`) when tuning those colors. Then `EVERY=6 films_both.sh <Name> ground 5.5` to see it fade in both editions (nothing in the Classic).
 
+## Placing and timing the VFX
+
+`place.txt` holds, per attack, where its Anniversary VFX play and when: the words starting with `@` are the ability's (`@place.target=SOURCETILE`, `@place.delay=0.36`, `@timing.impact=0.55`, written by `timing.py`: the `VFXPlacement` of its first VFX), the others the objects of its prefab (`AttackPlace.cs`, its header lists the keys). `$A/place.sh SlashAttack` (or `all`), out of Play mode, applies the lines. Check `git status` after it: the editor may rewrite `Data/Compendium.asset` while an ability reloads, restore it.
+
+`$A/review.sh <folder> [Ability...]`, in a deployed CombatSandbox, stages the attack of `review.txt` (enemy, distance, seconds, height of the frame) and films it with two cameras of its own: `game` (the game's angle, without the HUD nor the shake) and `side` (the profile, where a wrong height shows), as JPGs, `frames.txt` (index, real second, time scale) and MP4s. Film before and after a change to compare. The white dotted blob on the target is the damage number seen by those cameras.
+
 ## Tuning guide
 
 - Blows: `swingStart` at `cocked`, `impactDelay` just after `strike`, `windupHold` 0.06 to 0.12 s, `swingSpeed` 1.4 to 1.8, `strikeHold` 0.08 (light) to 0.16 s (heavy), `recoverySpeed` 1.1 to 1.3. A long anticipation takes `windupSpeed` 1.5 to 2.

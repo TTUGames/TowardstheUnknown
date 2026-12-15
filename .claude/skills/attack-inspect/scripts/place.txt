@@ -1,0 +1,32 @@
+# The place and the timing of the attacks' Anniversary VFX, applied by place.sh
+BasicDamage @place.target=SOURCETILE @place.delay=0.24 .:wrap=Assets/Prefabs/VFX/BasicDamage.prefab BasicDamage:pos=0/0.65/-0.45,rot=0/180/0,scale=0.5 ImpactSparks:pos=0/0.55/-0.8,start=0.1
+SlashAttack @place.target=SOURCETILE @place.delay=0.36 SlashAttackVFX:pos=0/0.7/-0.35,rot=0/180/0,scale=0.4 ImpactSparks:pos=0/0.55/-0.8,start=0.04
+WaterBlade @place.target=SOURCETILE @place.delay=0.34 WaterBladeVFX:pos=0/0.7/-0.35,rot=0/180/0,scale=0.5 ImpactSparks:pos=0/0.55/-0.8,start=0.04
+Strike @place.target=SOURCETILE @place.delay=0.32 StrikeVFX:pos=0/0.6/0.4,rot=0/180/0,scale=0.7 ImpactSparks:pos=0/0.55/-0.8,start=0.04
+Impale @place.target=SOURCETILE @place.delay=1.1 .:wrap=self,rate=2.2 ImpaleVFX:pos=0/0.6/-1,scale=0.3,hier=1 ImpactSparks:pos=0/0.55/-0.8,start=0.05 ImpaleVFX/BeamCenter/BeamCenter_(2):off=1 ImpaleVFX/Distort:off=1
+Estoc @place.target=SOURCETILE @place.delay=1.1 .:rate=2 EstocVFX:pos=0/0.6/-0.9,scale=0.35,hier=1 ImpactSparks:pos=0/0.55/-0.8,start=0.05 EstocVFX/BeamCenter/BeamCenter_(2):off=1
+LightningExecution @place.target=TARGETTILE @place.delay=1.12 LightningExecutionVFX:pos=0/0.55/0,scale=0.05/0.05/0.04,start=0 ImpactSparks:pos=0/0.55/0,start=0.05
+GunShot @place.target=GUN @place.offset=0/0/0 @place.delay=0.48 @place.detached=1 SW:start=0,size=2.6~3.2 Beam:start=0,size=1~2 Particles:start=0.02,life=0.3~0.5,size=0.04~0.14
+CriticalShot @timing.impact=2.05
+PrecisionShotMark .:wrap=self PrecisionShotMarkVFX:pos=0/0.54/0,rot=90/0/0,size=1.5
+Haunting HauntingVFX:pos=0/0.75/0,burst=0.5 HauntingVFX/DemonForm:life=0.95 HauntingVFX/Flash:burst=2 HauntingVFX/DemonFormFlash:burst=2
+NanukoHauntingPattern @place.offset=0/0/0 @place.delay=0.45
+Push @place.target=SOURCETILE PushVFX:pos=0/0.7/-0.45,scale=0.3 PushVFX/Point_Light:light=0.5,range=2.5
+ExplosiveSacrifice @place.target=SOURCETILE @place.delay=0.1 ExplosiveSacrificeVFX:pos=0/0/0 Ground:pos=0/0.03/0
+WithoutFear @place.offset=0/0/0 @place.delay=0.55 @timing.impact=0.75
+EchoBomb EchoBombVFX:pos=0/0.04/0
+Puddle @place.offset=0/0/0 @place.delay=0.34
+RockFall @place.offset=0/0/0 @place.delay=0.6 Ground/Stain:start=0.12 Ground/Mark:start=0.12 Ground/MarkGlow:start=0.12 Ground/ContactRing:start=0.12 Ground/Dust:start=0.12 Ground/Flash:start=0.12
+GolemRockFallPattern @place.offset=0/0/0 @place.delay=1.25
+ShockWave @place.offset=0/0/0 @place.delay=0.48 @timing.impact=0.55 Ground/Stain:start=0.04 Ground/Mark:start=0.04 Ground/MarkGlow:start=0.04 Ground/ContactRing:start=0.04 Ground/Dust:start=0.04 Ground/Flash:start=0.04
+GolemShockWavePattern @place.offset=0/0/0 @place.delay=0.56
+DraregShockWavePattern @timing.impact=0.62
+DefensiveFluid @place.target=SOURCETILE @place.offset=0/0.2/0
+OffensiveFluid @place.target=SOURCETILE @place.offset=0/0.2/0
+GreatKameikoOffensiveFluidPattern @place.prefab=Assets/Prefabs/VFX/Attacks/OffensiveFluid.prefab @place.target=SOURCETILE @place.offset=0/0.2/0 @place.delay=0.2
+GreatNanukoDefensiveFluidPattern @place.prefab=Assets/Prefabs/VFX/Attacks/DefensiveFluid.prefab @place.target=SOURCETILE @place.offset=0/0.35/0 @place.delay=0.55
+OrbitalShot .:rate=1.3
+FightingSpirit @place.offset=0/0/0 @place.delay=0.25
+NanukoStrikePattern @place.target=SOURCETILE @place.offset=0/0/0.2 @place.detached=0 @place.delay=0.46
+DraregDragonStrikePattern @place.offset=0/0.5/0 @place.delay=0.2
+DraregBlastPattern @timing.impact=0.75
