@@ -42,11 +42,17 @@ MonoBehaviour:
     recoverySpeed: 1.5
     recovery: 0.4
   vfx:
-  - prefab: {fileID: 212327546912825967, guid: e1795cedef3116d4e9b2c0c33c09309a, type: 3}
+  - prefab: {fileID: 212327546912825967, guid: 3e909289b97dca2478089541c0c0e0c9, type: 3}
     target: 4
     delay: 0
     offset: {x: 0, y: 0, z: 0}
     rotationOffset: 0
+    placement:
+      enabled: 1
+      target: 4
+      offset: {x: 0, y: 0.2, z: 0}
+      delay: 0.2
+      detached: 0
   sound:
     idInternal: 0
     valueGuidInternal: 
