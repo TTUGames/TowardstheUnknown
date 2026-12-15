@@ -42,12 +42,19 @@ MonoBehaviour:
     impact: 1.69
   duration: 1.5
   vfxDuration: 2
+  impactDelay: 0.5
   vfx:
-  - prefab: {fileID: 1549823185033923306, guid: b963fa354e0d5dc49aea9414f096bbdf, type: 3}
+  - prefab: {fileID: 1549823185033923306, guid: 9c88e6dc417b4c049857b81b80b26340, type: 3}
     target: 4
     delay: 0
     offset: {x: 0, y: 0, z: 0}
     rotationOffset: 0
+    placement:
+      enabled: 1
+      target: 4
+      offset: {x: 0, y: 0.35, z: 0}
+      delay: 0.55
+      detached: 0
   sound:
     idInternal: 0
     valueGuidInternal: 
