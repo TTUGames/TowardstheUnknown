@@ -38,6 +38,13 @@ public class StatusAuras : MonoBehaviour
         shown.Clear();
     }
 
+    // The auras keep their heading while the entity turns: a turn on the spot would spin them at once
+    private void LateUpdate()
+    {
+        foreach (GameObject aura in shown.Values)
+            if (aura != null) aura.transform.rotation = Quaternion.identity;
+    }
+
     private void Refresh()
     {
         wanted.Clear();

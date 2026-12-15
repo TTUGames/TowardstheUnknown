@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Laconiq.Debugging;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,18 +14,25 @@ public class CombatSandbox : MonoBehaviour
 
     private readonly List<List<ArtifactData>> sets = new List<List<ArtifactData>>();
     private int currentSet;
+    private DebugEntry[] entries;
 
     //The Debug controls are only enabled in the editor and development builds
     private void OnEnable()
     {
         GameInput.Controls.Debug.NextArtifacts.performed += OnNextArtifacts;
         GameInput.Controls.Debug.PreviousArtifacts.performed += OnPreviousArtifacts;
+        entries = new[]
+        {
+            DebugMenu.Add("Combat/Next artifacts (Page Down)", () => ShowSet(currentSet + 1)),
+            DebugMenu.Add("Combat/Previous artifacts (Page Up)", () => ShowSet(currentSet - 1)),
+        };
     }
 
     private void OnDisable()
     {
         GameInput.Controls.Debug.NextArtifacts.performed -= OnNextArtifacts;
         GameInput.Controls.Debug.PreviousArtifacts.performed -= OnPreviousArtifacts;
+        foreach (DebugEntry entry in entries) entry.Dispose();
     }
 
     private void Start()

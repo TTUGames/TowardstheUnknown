@@ -3,23 +3,29 @@ using UnityEngine;
 
 /// <summary>
 /// While the player aims an artifact that pushes, pulls or dashes, marks the tile each moved entity would stop on
-/// (<see cref="Tile.IsMovePreview"/>, a dashed square), as <see cref="MoveTowardsAction.Path"/> moves them: a wall or an entity
-/// in the way shows where it stops. A dashed arrow runs from where the entity stands to that square, along its path. The
+/// (<see cref="Tile.IsMovePreview"/>, the hovered tile's overlay with a dashed edge), as <see cref="MoveTowardsAction.Path"/>
+/// moves them: a wall or an entity in the way shows where it stops. A line runs from the entity to that tile, along its path,
+/// as <see cref="PathLine"/> draws the player's walk, in its own color: a band where chevrons flow towards the landing. The
 /// effects in order: a dash moves the player first, so that the push after it starts from where it lands.
 /// One for the game, on <c>Gameplay</c> (<see cref="EditionProfile.movePreview"/>)
 /// </summary>
 public class MovePreview : MonoBehaviour
 {
-    [SerializeField, Tooltip("The arrow's line and head: a dash tiled along the line (glowtile_move_arrow)")] private Material arrowMaterial;
-    [SerializeField, Tooltip("The arrow's width, in meters")] private float arrowWidth = 0.13f;
-    [SerializeField, Tooltip("The dashes per meter of line")] private float dashesPerMeter = 3.5f;
-    [SerializeField, Tooltip("Where the arrow stops short of the landing tile's middle: the square's edge, in meters")] private float squareInset = 0.42f;
-    [SerializeField, Tooltip("The arrow's head, each side's length, in meters")] private float headLength = 0.24f;
+    private static readonly int BaseMapST = Shader.PropertyToID("_BaseMap_ST");
+
+    [SerializeField, Tooltip("The line: PathLine's chevron band in the move preview's color (glowtile_move_arrow)")] private Material arrowMaterial;
+    [SerializeField, Tooltip("The line's width, in meters: PathLine's")] private float width = 0.28f;
+    [SerializeField, Min(0.1f), Tooltip("Chevrons per meter: one every two widths keeps their shape")] private float chevronsPerMeter = 1.8f;
+    [SerializeField, Tooltip("Chevrons per second flowing towards the landing tile")] private float flowSpeed = 1.2f;
+    [SerializeField, Tooltip("The line starts this far from the entity's tile, out of its ring, in meters")] private float startGap = 0.3f;
+    [SerializeField, Tooltip("The line stops this far from the landing tile's middle, inside its edge, in meters")] private float endGap = 0.3f;
     [SerializeField, Tooltip("Over the tiles' surface, in meters")] private float height = 0.03f;
 
     private readonly List<Tile> marked = new();
     private readonly List<LineRenderer> lines = new();
     private int linesShown;
+    private MaterialPropertyBlock block;
+    private float offset;
     private PlayerAttack attack;
 
     // The player's own Awake may come later: its component is read from the object
@@ -63,30 +69,33 @@ public class MovePreview : MonoBehaviour
         return true;
     }
 
-    // From the first tile of the path (where the entity stands) to the landing square's edge, through each tile it crosses,
-    // then a head: nothing when the entity stays where it is
+    // From out of the entity's ring to inside the landing tile's edge, through each tile it crosses: nothing when the
+    // entity stays where it is
     private void Arrow(List<Tile> path)
     {
         if (arrowMaterial == null || path.Count < 2) return;
         var points = new List<Vector3>();
         foreach (Tile tile in path) points.Add(tile.SurfacePoint + Vector3.up * height);
-        Vector3 end = points[^1], before = points[^2];
-        Vector3 direction = (end - before).normalized;
-        points[^1] = end - direction * squareInset;
+        // A move of one tile keeps a stretch of line between its two gaps
+        float room = Vector3.Distance(points[0], points[1]);
+        points[0] = Vector3.MoveTowards(points[0], points[1], Mathf.Min(startGap, room * 0.3f));
+        points[^1] = Vector3.MoveTowards(points[^1], points[^2], Mathf.Min(endGap, room * 0.3f));
 
         LineRenderer line = NextLine();
-        line.textureMode = LineTextureMode.Tile;
-        line.textureScale = new Vector2(dashesPerMeter, 1);
         line.positionCount = points.Count;
         line.SetPositions(points.ToArray());
+    }
 
-        // The head, its point on the square's edge: one stroke, its texture held on a dash
-        Vector3 tip = points[^1], side = Vector3.Cross(Vector3.up, direction);
-        LineRenderer head = NextLine();
-        head.textureMode = LineTextureMode.Tile;
-        head.textureScale = new Vector2(0.01f, 1);
-        head.positionCount = 3;
-        head.SetPositions(new[] { tip - direction * headLength + side * headLength, tip, tip - direction * headLength - side * headLength });
+    // The chevrons flow towards the landing tiles, as PathLine's
+    private void Update()
+    {
+        if (linesShown == 0) return;
+        offset -= flowSpeed * Time.unscaledDeltaTime;
+        offset -= Mathf.Floor(offset);
+        block ??= new MaterialPropertyBlock();
+        block.SetVector(BaseMapST, new Vector4(chevronsPerMeter, 1, offset, 0));
+        for (int i = 0; i < linesShown; i++)
+            if (lines[i] != null) lines[i].SetPropertyBlock(block);
     }
 
     private LineRenderer NextLine()
@@ -96,10 +105,13 @@ public class MovePreview : MonoBehaviour
             var line = new GameObject("MoveArrow").AddComponent<LineRenderer>();
             line.transform.SetParent(transform, false);
             line.sharedMaterial = arrowMaterial;
-            line.widthMultiplier = arrowWidth;
+            line.widthMultiplier = width;
             line.alignment = LineAlignment.TransformZ;
             line.transform.rotation = Quaternion.Euler(90, 0, 0);
-            line.numCornerVertices = 2;
+            line.textureMode = LineTextureMode.Tile;
+            line.numCornerVertices = 4;
+            line.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            line.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.receiveShadows = false;
             line.useWorldSpace = true;
