@@ -83,12 +83,17 @@ jobs:
           @'
           function Invoke-CiBuild([string]$Target, [string]$Method, [string]$Out) {
             $version = (Select-String ProjectSettings/ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
-            $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
-            if (-not (Test-Path $unity)) { throw "Unity $version absent du Corsair : l'installer (unity install $version, modules Windows et Mac)" }
+            # Le premier editeur de cette version qui a le module de la cible : celui du Hub, sinon
+            # une copie hors de Program Files (S:\UnityEditors), ou un module s'ajoute sans droits admin
+            $module = @{ Win64 = 'windowsstandalonesupport'; OSXUniversal = 'MacStandaloneSupport' }[$Target]
+            $unity = @("C:\Program Files\Unity\Hub\Editor\$version", "S:\UnityEditors\$version") |
+              Where-Object { Test-Path "$_\Editor\Data\PlaybackEngines\$module" } |
+              ForEach-Object { "$_\Editor\Unity.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if (-not $unity) { throw "Unity $version avec le module $module absent du Corsair : voir docs/tech/ci.md" }
             $log = Join-Path $env:RUNNER_TEMP "unity-$Target.log"
             $folder = Split-Path $Out
             if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
-            Write-Host "Unity $version, $Target -> $Out"
+            Write-Host "Unity $version ($unity), $Target -> $Out"
             # Unity.exe est une appli fenetree : sans -Wait, PowerShell n'attend pas sa fin
             $p = Start-Process $unity -Wait -PassThru -NoNewWindow -ArgumentList @(
               '-batchmode', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
