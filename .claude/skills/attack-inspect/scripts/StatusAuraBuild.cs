@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Builds the auras of Prefabs/VFX/Status again (StatusAuras), each played once when it comes: the armor's glass plates
+/// Builds the auras of Prefabs/VFX/Status again (StatusAuras), each played once when it comes: the armor's glass shields (the shape of the Defense icons)
 /// turning around the body, and a status's ring of chevrons, rising for a bonus and sinking for a penalty, in the colors of
 /// the status icons' plus and minus (Art/UI/Buff), with a few motes.
 /// unity --json command script run --file .claude/skills/attack-inspect/scripts/StatusAuraBuild.cs --entry StatusAuraBuild.Run
@@ -123,7 +123,8 @@ public static class StatusAuraBuild
         velocity.orbitalY = turn;
         velocity.x = velocity.y = velocity.z = 0;
         system.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.VerticalBillboard;
-        Fade(system, new Color(0.4f, 0.95f, 1f, 0.9f), 0.25f, 0.35f);
+        // The HUD's armor blue (--color-shield), lifted for the glow
+        Fade(system, new Color(0.25f, 0.78f, 1f, 0.95f), 0.25f, 0.35f);
     }
 
     private static void Status(string name, Material chevrons, Material mote, Color color, bool up)
