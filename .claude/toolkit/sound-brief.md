@@ -9,12 +9,11 @@ Read by `gamedev:sound-brief`; follow these steps to the letter. The scripts and
 length, when, intention, bus, `loop`, `impact`, `voices`; `CLIPS`: name, title, what it shows; `BY_KEY`,
 `key_of(voice)` mapping a Wwise voice to an item).
 
-- The brief may leave out placeholders not meant for the sound designer: on 2026-10-02 the user left out the three
-  artifacts HitBuff, OrbitalShot and CriticalShot (no attack sounds for the sound designer for now). The full list
-  stays in [audio](../../docs/tech/audio.md#placeholders).
-- A delivered sound leaves the brief: its item goes, and so do the clips showing only delivered sounds and their shots
-  (on 2026-12-02 the sound designer's first UI batch: the orbs, the deploy, the turns' banners, the refusals, the pause
-  and the finisher).
+- The December 2026 batch is complete. `SOUNDS` and `CLIPS` are empty. `DELIVERED_SOUNDS` and `DELIVERED_CLIPS`
+  retain the original design notes and clip list for reference. The three abilities were handled separately.
+  See [audio](../../docs/tech/audio.md#sound-sources-and-levels) for the current assets.
+- With no pending batch, skip filming and delivery. A new batch lists only outstanding sounds and clips.
+  Run the relevant shot functions by name. An empty delivery leaves the destination folder alone.
 - Tickets: the brief has been handed over as a folder so far, without an issue per sound. Open them only when the user
   asks: GitHub issues in French with the `audio` label, each id recorded in `.claude/toolkit/sound-brief/tickets.json`
   (sound key → `#n`, to create once).
@@ -23,7 +22,7 @@ length, when, intention, bus, `loop`, `impact`, `voices`; `CLIPS`: name, title, 
 
 1. Open the project in Unity and in Wwise (WAAPI on, port 8090). The CLI drives the editor unfocused: `Rec.Focus` lets the input reach the game anyway and
    `Rec.Start` wakes Wwise (it suspends while the editor is unfocused); `END` restores both.
-2. Film: `.claude/toolkit/sound-brief/shots.sh [test_room|gallery|game]` (all by default; `SOUND_BRIEF_WORK` sets the
+2. Film: `.claude/toolkit/sound-brief/shots.sh [test_room|gallery|game]` (`SOUND_BRIEF_WORK` sets the
    work folder, the temp folder by default). Each `STOP` prints the voices that started during the clip, read from the
    profiler's history: check that the item is there. A shot is a `REC <name> ... STOP` in `shots.sh` and a line of
    `CLIPS`.

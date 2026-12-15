@@ -1,9 +1,14 @@
 #!/bin/bash
 # The shots of the sound brief, as filmed on 2026-10-02 (the delivered sounds' shots dropped on 2026-12-02): run from the repo root with the editor and Wwise open.
-#   .claude/toolkit/sound-brief/shots.sh [shot ...]   (all of them by default; a shot is a function name below)
+#   .claude/toolkit/sound-brief/shots.sh [shot ...]   (a shot is a function name below)
 # Each REC ... STOP pair writes <work>/clips/<name>.mp4, .wav (the Wwise capture) and .json (the voices that started, from
 # the profiler). Check each STOP's list: the placeholder must be in it. Then compose.py and make_site.py.
 cd "$(git rev-parse --show-toplevel)" || exit 2
+# December 2026 completed the last batch. Keep the shot recipes below for explicit re-recordings.
+if [ "$#" -eq 0 ]; then
+    echo "No pending shots."
+    exit 0
+fi
 source .claude/toolkit/sound-brief/lib.sh
 
 test_room() {
@@ -46,5 +51,5 @@ game() {
     REC 19_victoire_et_portails; sleep 1.5; PT Combat.HitAll '[999]' >/dev/null; sleep 9; M "exit ANY 1.5" 3; sleep 1; STOP
 }
 
-for shot in ${@:-test_room gallery game}; do $shot; done
+for shot in "$@"; do $shot; done
 END

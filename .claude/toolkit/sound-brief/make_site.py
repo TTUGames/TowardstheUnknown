@@ -17,6 +17,10 @@ _brief = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_brief)
 SOUNDS, CLIPS, BY_KEY, key_of = _brief.SOUNDS, _brief.CLIPS, _brief.BY_KEY, _brief.key_of
 
+if not SOUNDS and not CLIPS:
+    print("No pending sounds or clips. The destination is unchanged.")
+    sys.exit(0)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '../../..'))
 WORK, DEST = sys.argv[1], sys.argv[2]

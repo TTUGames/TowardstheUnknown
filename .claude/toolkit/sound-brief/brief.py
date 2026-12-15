@@ -2,7 +2,11 @@
 
 # Each placeholder: Wwise event, French name, the file(s) to overwrite (Originals/SFX/...), target length, intention, bus,
 # voices = the Wwise sound names that play it (to find it in the clips)
-SOUNDS = [
+SOUNDS = []
+CLIPS = []
+
+# Completed in December 2026. Preserve the design brief as a reference for future batches.
+DELIVERED_SOUNDS = [
     # ---- Orbe
     dict(key='Relic_Hover', group='Orbe de coffre', name="Survol d'une orbe", files=['Loot/Relic_Hover.wav'], length='~0,3 à 0,6 s', bus='SFX',
          when="La souris arrive sur une orbe posée au sol (ou sur sa case) : elle cesse de glitcher et s'illumine, ses failles s'allument, une onde fine part autour d'elle et elle lâche quelques fragments. Le même son pour toutes les raretés. Pas filmé.",
@@ -122,7 +126,7 @@ SOUNDS = [
 ]
 
 # The clips, in order: file name, title, what it shows
-CLIPS = [
+DELIVERED_CLIPS = [
     ('03_finisher_victoire', 'Finisher et victoire', "Le dernier ennemi meurt : arrêt sur image, ralenti et zoom, puis la bannière « Victoire »."),
     ('13_ambiance_grotte', 'Ambiance grotte', "La salle de départ, une grotte au fond de la faille."),
     ('14_sortie_et_transition', 'Sortie et transition vers le jardin de Drareg', "Survol et clic d'une sortie, le joueur y marche, volet de transition, arrivée dans l'antichambre : fondu vers l'ambiance onirique et sa couche d'eau, ouverture des sorties."),
