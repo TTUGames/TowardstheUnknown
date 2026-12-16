@@ -38,7 +38,8 @@ public class WeaponHold : MonoBehaviour
     [BoxGroup("Aim"), SerializeField, Tooltip("The bones turned to aim, from the pelvis up: each takes its share of the turn")] private Transform[] spine = System.Array.Empty<Transform>();
     [BoxGroup("Aim"), SerializeField, Min(0), SuffixLabel("s"), Tooltip("The barrel is on the target this long before the shot")] private float aimLead = 0.2f;
     [BoxGroup("Aim"), SerializeField, Min(0.01f), SuffixLabel("s"), Tooltip("Time taken to bring it there")] private float aimBlend = 0.12f;
-    [BoxGroup("Aim"), SerializeField, Min(0.01f), SuffixLabel("s"), Tooltip("Time taken to let go at the shot")] private float release = 0.06f;
+    [BoxGroup("Aim"), SerializeField, Min(0.01f), SuffixLabel("s"), Tooltip("The turn to the target is kept this long after the shot, under the clip's recoil: the shot leaves from the barrel")] private float follow = 0.12f;
+    [BoxGroup("Aim"), SerializeField, Min(0.01f), SuffixLabel("s"), Tooltip("Time taken to let go after it")] private float release = 0.2f;
     [BoxGroup("Aim"), SerializeField, Range(0, 180), SuffixLabel("°"), Tooltip("The barrel is brought onto the target when the clip points it this close to it")]
     private float aimAngle = 80;
     [BoxGroup("Aim"), SerializeField, Range(0, 180), SuffixLabel("°"), Tooltip("The clip pointing the barrel this far from the target, the pose is left as animated")]
@@ -51,6 +52,8 @@ public class WeaponHold : MonoBehaviour
     // The body aimed at, found once per shot
     private Bounds? aimedBody;
     private float shotTime;
+    // The turn each bone of the spine had at the shot, in its parent's space
+    private Quaternion[] shotTurns;
 
     private void Awake()
     {
@@ -76,6 +79,8 @@ public class WeaponHold : MonoBehaviour
         aimed = tile;
         aimedBody = ProjectileInfo.Body(tile);
         shotTime = Time.time + shotDelay;
+        shotTurns ??= new Quaternion[spine.Length];
+        System.Array.Fill(shotTurns, Quaternion.identity);
     }
 
     public void StopAim() => aimed = null;
@@ -94,8 +99,12 @@ public class WeaponHold : MonoBehaviour
     private void TurnToTarget(Grip grip)
     {
         float time = Time.time;
-        float pull = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(shotTime - aimLead - aimBlend, shotTime - aimLead, time))
-            * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(shotTime, shotTime + release, time));
+        if (time > shotTime)
+        {
+            FollowThrough(Mathf.SmoothStep(1, 0, Mathf.InverseLerp(shotTime + follow, shotTime + follow + release, time)));
+            return;
+        }
+        float pull = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(shotTime - aimLead - aimBlend, shotTime - aimLead, time));
         if (pull <= 0) return;
         grip.Hold(gun);
         Vector3 animated = gun.TransformDirection(barrel).normalized;
@@ -103,6 +112,7 @@ public class WeaponHold : MonoBehaviour
         if (toTarget.sqrMagnitude < 0.01f) return;
         pull *= Mathf.SmoothStep(1, 0, Mathf.InverseLerp(aimAngle, freeAngle, Vector3.Angle(animated, toTarget)));
         if (pull <= 0) return;
+        for (int i = 0; i < spine.Length; i++) shotTurns[i] = spine[i].localRotation;
         //Turning the spine moves the muzzle, and with it the line to the target: a second pass settles it
         for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < spine.Length; i++)
@@ -113,6 +123,15 @@ public class WeaponHold : MonoBehaviour
                 spine[i].rotation = Quaternion.Slerp(Quaternion.identity, turn, 1f / (spine.Length - i)) * spine[i].rotation;
                 grip.Hold(gun);
             }
+        for (int i = 0; i < spine.Length; i++) shotTurns[i] = spine[i].localRotation * Quaternion.Inverse(shotTurns[i]);
+    }
+
+    // The recoil is the clip's: it plays over the turn the shot was aimed with, instead of swinging the barrel aside as the shot leaves
+    private void FollowThrough(float share)
+    {
+        if (share <= 0) return;
+        for (int i = 0; i < spine.Length; i++)
+            spine[i].localRotation = Quaternion.Slerp(Quaternion.identity, shotTurns[i], share) * spine[i].localRotation;
     }
 
     // Where the projectile flies to: the target's body, or its tile at the muzzle's height
