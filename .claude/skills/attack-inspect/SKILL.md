@@ -42,6 +42,10 @@ A mark on the ground (Anniversary only), for an effect meeting the ground (dome,
 
 `$A/review.sh <folder> [Ability...]`, in a deployed CombatSandbox, stages the attack of `review.txt` (enemy, distance, seconds, height of the frame) and films it with two cameras of its own: `game` (the game's angle, without the HUD nor the shake) and `side` (the profile, where a wrong height shows), as JPGs, `frames.txt` (index, real second, time scale) and MP4s. Film before and after a change to compare. The white dotted blob on the target is the damage number seen by those cameras.
 
+## The thrusts
+
+`unity --json command script run --file $A/AttackPierceBuild.cs --entry AttackPierceBuild.Run` builds `Prefabs/VFX/Attacks/Estoc` and `Impale` from nothing (their meshes and materials in `Art/VFX/Pierce`, shader `Pierce`: a mesh particle drawn from its tail to its tip, then eaten by a noise), and GunShot's `Tracer` and `Burst`. Their times are real seconds from the play of the VFX, the blow at `Hit`: changing the placement's delay or the attack's timing means moving `Hit`.
+
 ## Tuning guide
 
 - Blows: `swingStart` at `cocked`, `impactDelay` just after `strike`, `windupHold` 0.06 to 0.12 s, `swingSpeed` 1.4 to 1.8, `strikeHold` 0.08 (light) to 0.16 s (heavy), `recoverySpeed` 1.1 to 1.3. A long anticipation takes `windupSpeed` 1.5 to 2.

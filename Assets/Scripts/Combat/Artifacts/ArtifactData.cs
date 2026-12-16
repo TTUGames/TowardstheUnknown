@@ -20,8 +20,9 @@ public class ArtifactData : AbilityData
     [BoxGroup("Animation"), Tooltip("Color of the player's neon lights while casting")] public Color playerColor = Color.white;
     [BoxGroup("Animation"), Tooltip("Weapon shown while casting")] public Weapon weapon = Weapon.None;
     [BoxGroup("Animation"), Tooltip("The clip shoots with the right hand: the gun is held in it (WeaponHold; the Classic's stays in the left)")] public bool gunInRightHand;
+    [BoxGroup("Animation"), Tooltip("The sword thrusts instead of cutting: no trail behind the blade, its VFX draws the blow")] public bool thrust;
 
-    public override bool SwingsBlade => weapon == Weapon.Sword || weapon == Weapon.Both;
+    public override bool SwingsBlade => !thrust && (weapon == Weapon.Sword || weapon == Weapon.Both);
     public override Color AttackColor => playerColor;
 
     [BoxGroup("Inventory"), ShapeGrid(5, nameof(skillBarIcon)), Tooltip("Cells occupied in the inventory")] public List<Vector2Int> shape = new List<Vector2Int>() { Vector2Int.zero };
