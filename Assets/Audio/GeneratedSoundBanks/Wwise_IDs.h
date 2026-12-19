@@ -148,7 +148,6 @@ namespace AK
         static const AkUniqueID SWITCHGAMEPLAY = 4136281889U;
         static const AkUniqueID TRANSITION_IN = 3919849458U;
         static const AkUniqueID TRANSITION_OUT = 2858725581U;
-        static const AkUniqueID WATER_DRIP = 2824303332U;
     } // namespace EVENTS
 
     namespace STATES

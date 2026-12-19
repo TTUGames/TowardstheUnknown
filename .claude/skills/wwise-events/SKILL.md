@@ -32,12 +32,14 @@ While the project is open in Wwise, `scripts/waapi.py` calls its authoring API (
 
 ```bash
 A=.claude/skills/wwise-events/scripts/waapi.py
-python3 $A get '$ from type Event where name : "RockFall" select children' id Target Delay     # a WAQL query and the fields to return
+python3 $A get '$ from type Event where name : "RockFall" select children' id Target @Delay    # a WAQL query and the fields to return
 python3 $A ak.wwise.core.object.setProperty '{"object": "{GUID}", "property": "TrimBegin", "value": 0.5}'
 python3 $A ak.wwise.core.project.save
 python3 $A ak.wwise.core.soundbank.generate '{"soundbanks": [{"name": "Main"}], "platforms": ["Windows", "Mac"], "writeToDisk": true}'
 ```
 
+- Read a property with `@` (`@Volume`, `@EnableLoudnessNormalization`, `@TrimEnd`): without it `get` returns a value that isn't the object's own (`EnableLoudnessNormalization` read `false` on sounds normalized in the `.wwu`); `setProperty` takes the bare name. References (`Target`, `OutputBus`) and built-in fields (`name`, `path`, `originalFilePath`) go without.
+- Import a file with `ak.wwise.core.audio.import` and `originalsSubFolder` set to its folder under `Originals/SFX` (`Ambience`): without it Wwise copies the file to the root of `SFX`. The paths are Wwise's own (`Y:\\Documents\\TowardstheUnknown\\...`, as `originalFilePath` returns them).
 - Objects: `ak.wwise.core.object.create` (`parent`, `type`, `name`), `copy`, `move`, `setName`, `setProperty`, `setReference` (an action's `Target`, a switch container's `SwitchGroupOrStateGroup` and `DefaultSwitchOrState`), `ak.wwise.core.switchContainer.addAssignment` (`child`, `stateOrSwitch`). From Python, import `call` and `get` and wrap a batch between `ak.wwise.core.undo.beginGroup` and `endGroup` (`displayName`): one undo in Wwise.
 - A source's trim and fades (`TrimBegin`, `TrimEnd`, `FadeInDuration`, seconds, -0.001 for none) are on its `AudioFileSource`, the child of the `Sound`: two sounds on the same file trim it differently.
 - Save, then generate the banks (the `Init` bank comes with any of them, it can't be named). **Always generate Windows and Mac**: the Windows banks are committed with the change, but the editor on a Mac reads `GeneratedSoundBanks/Mac` (not versioned, so it goes stale): without it a new event logs `Event ID not found` / `Could not post event` in Play mode. Restart the Play mode after generating.

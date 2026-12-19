@@ -1551,17 +1551,6 @@
 								</Action>
 							</ChildrenList>
 						</Event>
-						<Event Name="Water_Drip" ID="{2BEC6752-9071-447D-A674-C6339B5AB300}">
-							<ChildrenList>
-								<Action Name="" ID="{1673A328-2D7F-4B89-8EC2-9D77B58F3246}" ShortID="265259099">
-									<ReferenceList>
-										<Reference Name="Target">
-											<ObjectRef Name="Water_Drip" ID="{54C75D36-091D-4739-9FEF-2EF7C7F1124B}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
-										</Reference>
-									</ReferenceList>
-								</Action>
-							</ChildrenList>
-						</Event>
 						<Event Name="Fire_Loop" ID="{627A19D1-7D6A-4FE3-B80A-C9FB78A145B0}">
 							<ChildrenList>
 								<Action Name="" ID="{92C0AFE8-44F4-42B0-9D84-15ECEB64D107}" ShortID="337205086">
@@ -1854,6 +1843,16 @@
 										</Reference>
 									</ReferenceList>
 								</Action>
+								<Action Name="" ID="{0BB49088-2F81-404A-8AFE-404DBE2D172F}" ShortID="513942341">
+									<PropertyList>
+										<Property Name="FadeTime" Type="Real64" Value="2"/>
+									</PropertyList>
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="Water_Drip" ID="{AFE0F341-D14B-4860-8540-8DAFC93EB0A6}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
 							</ChildrenList>
 						</Event>
 						<Event Name="Ambience_WaterStop" ID="{9EB8E896-D7BF-40EF-9006-18ED6BB0B45C}">
@@ -1867,6 +1866,17 @@
 									<ReferenceList>
 										<Reference Name="Target">
 											<ObjectRef Name="Ambience_Water" ID="{122C5915-1B3B-4B40-8D5D-E71FC2CD0CC2}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+								<Action Name="" ID="{FCEF2ABD-CB4B-47C0-8B3C-324C3DE06FD3}" ShortID="725902945">
+									<PropertyList>
+										<Property Name="ActionType" Type="int16" Value="2"/>
+										<Property Name="FadeTime" Type="Real64" Value="2"/>
+									</PropertyList>
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="Water_Drip" ID="{AFE0F341-D14B-4860-8540-8DAFC93EB0A6}" WorkUnitID="{1E140EC8-7541-476B-9733-61BB9EEC780D}"/>
 										</Reference>
 									</ReferenceList>
 								</Action>

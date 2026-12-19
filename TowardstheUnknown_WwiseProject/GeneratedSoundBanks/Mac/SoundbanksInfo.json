@@ -497,7 +497,7 @@
     "Type": "User",
     "GUID": "{2A345B81-8059-498A-9726-ED0891518A61}",
     "Language": "SFX",
-    "Hash": "{61667B7C-C455-ECAE-CAC0-BFCB01ECE49D}",
+    "Hash": "{445B26D4-0E70-798F-657F-88284C11071D}",
     "ObjectPath": "\\SoundBanks\\Default Work Unit\\Main",
     "ShortName": "Main",
     "Path": "Main.bnk",
@@ -811,14 +811,6 @@
       "Location": "Memory",
       "ShortName": "Enemies\\Golem\\Golem_Hurt_2.wav",
       "CachePath": "E0/{E0672A90-5AC3-D8C0-2DEC-0CFCB02EEA56}.wem"
-     },
-     {
-      "Id": "232392924",
-      "Language": "SFX",
-      "Streaming": "false",
-      "Location": "Memory",
-      "ShortName": "Map\\Water_Drip_3.wav",
-      "CachePath": "76/{76F3873B-879C-4AF0-B125-2BD8B4A4F07B}.wem"
      },
      {
       "Id": "235337259",
@@ -1153,14 +1145,6 @@
       "Location": "Memory",
       "ShortName": "Abilities\\LightningExecution.wav",
       "CachePath": "F4/{F4FDC803-AEDA-8B73-3197-9382EB986583}.wem"
-     },
-     {
-      "Id": "474035099",
-      "Language": "SFX",
-      "Streaming": "false",
-      "Location": "Memory",
-      "ShortName": "Map\\Water_Drip_2.wav",
-      "CachePath": "61/{612FD6D7-DF19-4324-8BC2-6A9DB5C7095D}.wem"
      },
      {
       "Id": "475995182",
@@ -1708,6 +1692,15 @@
       "CachePath": "2F/{2F71208E-A35A-6EFE-5C63-372762E274D0}.wem"
      },
      {
+      "Id": "937388677",
+      "Language": "SFX",
+      "Streaming": "true",
+      "Location": "Loose",
+      "ShortName": "Ambience\\Water_Drip.wav",
+      "Path": "Media/937388677.wem",
+      "CachePath": "48/{481285CF-C1DD-CAF3-5A6B-138FE78646E0}.wem"
+     },
+     {
       "Id": "942360552",
       "Language": "SFX",
       "Streaming": "true",
@@ -1748,14 +1741,6 @@
       "Location": "Memory",
       "ShortName": "Abilities\\Rush.wav",
       "CachePath": "B6/{B674308D-5197-37C3-0804-C20F63BCD532}.wem"
-     },
-     {
-      "Id": "983577309",
-      "Language": "SFX",
-      "Streaming": "false",
-      "Location": "Memory",
-      "ShortName": "Map\\Water_Drip_1.wav",
-      "CachePath": "6D/{6D166B80-F51F-C85D-F9CA-EF37B00AFD07}.wem"
      },
      {
       "Id": "985052034",
@@ -1878,6 +1863,9 @@
       "MediaRefs": [
        {
         "Id": "422188264"
+       },
+       {
+        "Id": "937388677"
        }
       ]
      },
@@ -4630,26 +4618,6 @@
         "Id": "25045390"
        }
       ]
-     },
-     {
-      "Id": "2824303332",
-      "Name": "Water_Drip",
-      "ObjectPath": "\\Events\\Default Work Unit\\Map\\Water_Drip",
-      "GUID": "{2BEC6752-9071-447D-A674-C6339B5AB300}",
-      "DurationType": "OneShot",
-      "DurationMin": "0.47",
-      "DurationMax": "0.47",
-      "MediaRefs": [
-       {
-        "Id": "232392924"
-       },
-       {
-        "Id": "474035099"
-       },
-       {
-        "Id": "983577309"
-       }
-      ]
      }
     ],
     "GameParameters": [
@@ -4837,6 +4805,6 @@
     ]
    }
   ],
-  "FileHash": "{31D3AE3A-2699-1370-B364-244682859E25}"
+  "FileHash": "{0DBE8D5E-66BC-B255-4AB5-AF30DB9B3E34}"
  }
 }
