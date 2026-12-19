@@ -29,7 +29,8 @@ public class ExitPortal : MonoBehaviour
     [Header("Sounds")]
     [SerializeField, Tooltip("Once for all the exits opening together")] private AK.Wwise.Event openSound = new AK.Wwise.Event();
     [SerializeField, Tooltip("Once for all the exits closing together, and when the player takes the exit")] private AK.Wwise.Event closeSound = new AK.Wwise.Event();
-    [SerializeField, Tooltip("When the pointer comes on the exit")] private AK.Wwise.Event hoverSound = new AK.Wwise.Event();
+    [SerializeField, Tooltip("When the pointer comes on the exit, stopped as it leaves it")] private AK.Wwise.Event hoverSound = new AK.Wwise.Event();
+    [SerializeField, Min(0), Tooltip("Milliseconds the hover sound fades out over as the pointer leaves the exit")] private int hoverFadeOut = 250;
     [SerializeField, Tooltip("When the exit is clicked, the player setting off for it")] private AK.Wwise.Event clickSound = new AK.Wwise.Event();
     [Header("Reveal")]
     [SerializeField] private float revealDuration = 1.1f;
@@ -88,6 +89,7 @@ public class ExitPortal : MonoBehaviour
         // Left with its room: hidden until it opens again
         playing = null;
         SetReveal(0);
+        if (hovered) StopHoverSound();
         hovered = false;
         hover = 0;
         SetFloat(HoverID, 0);
@@ -98,14 +100,20 @@ public class ExitPortal : MonoBehaviour
     /// </summary>
     public void SetHovered(bool hovered) {
         if (hovered && !this.hovered && open) hoverSound.Post(SoundHolder);
+        else if (!hovered && this.hovered) StopHoverSound();
         this.hovered = hovered;
     }
+
+    // The hover sound lasts while the pointer stays: it fades out as the pointer leaves, the exit is taken or closes
+    private void StopHoverSound() => hoverSound.Stop(SoundHolder, hoverFadeOut);
 
     /// <summary>
     /// The player clicked the exit to take it
     /// </summary>
     public void Click() {
-        if (open) clickSound.Post(SoundHolder);
+        if (!open) return;
+        StopHoverSound();
+        clickSound.Post(SoundHolder);
     }
 
     /// <summary>
