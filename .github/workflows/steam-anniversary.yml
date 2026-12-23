@@ -94,10 +94,13 @@ jobs:
             $folder = Split-Path $Out
             if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
             Write-Host "Unity $version ($unity), $Target -> $Out"
-            # Unity.exe est une appli fenetree : sans -Wait, PowerShell n'attend pas sa fin
-            $p = Start-Process $unity -Wait -PassThru -NoNewWindow -ArgumentList @(
+            # Unity.exe est une appli fenetree : PowerShell n'attend pas sa fin tout seul. Pas de -Wait, qui attend aussi
+            # ses descendants : les noeuds MSBuild que Unity laisse derriere lui restent inactifs un quart d'heure
+            $p = Start-Process $unity -PassThru -NoNewWindow -ArgumentList @(
               '-batchmode', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
               '-executeMethod', "Laconiq.Build.BuildCommand.$Method", '-buildOutput', "`"$Out`"", '-logFile', "`"$log`"")
+            $null = $p.Handle   # garde le handle : sans lui, ExitCode reste vide apres la fin
+            $p.WaitForExit()
             Select-String $log -Pattern '\[Build\]|\[BuildSteps\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
             if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "Unity ($Target) a quitte avec le code $($p.ExitCode)" }
           }
