@@ -103,6 +103,9 @@ jobs:
             $p.WaitForExit()
             Select-String $log -Pattern '\[Build\]|\[BuildSteps\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
             if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "Unity ($Target) a quitte avec le code $($p.ExitCode)" }
+            # Unity dit "Succeeded" meme quand un shader n'a pas compile (memoire pleine) : le jeu partirait abime chez les joueurs
+            $broken = @(Select-String $log -Pattern "Shader error in '[^']+'.*" | ForEach-Object { $_.Matches[0].Value } | Sort-Object -Unique)
+            if ($broken) { $broken | Select-Object -First 20; throw "$($broken.Count) erreur(s) de shader dans le build $Target" }
           }
           '@ | Set-Content (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
 
