@@ -41,7 +41,10 @@ if __name__ == '__main__':
         sys.exit(1)
     failed = False
     r = unwrap(d)
-    if isinstance(r, dict) and r.get('success') is False:
+    # A script that doesn't compile answers a null result with its diagnostics, without success since com.unity.pipeline 1.0
+    broken = isinstance(r, dict) and r.get('result') is None and any(
+        x.get('severity') == 'error' for x in r.get('diagnostics') or [])
+    if isinstance(r, dict) and (r.get('success') is False or broken):
         failed = True
         print('ERROR:', r.get('error'), (r.get('errorDetails') or '')[:400],
               [x['message'] for x in r.get('diagnostics', []) if x.get('severity') == 'error'])
