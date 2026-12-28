@@ -37,7 +37,7 @@ public class TimelinePanel : IDisposable
         TurnSystem.Instance.TurnChanged += HighlightCurrentTurn;
         GameEvents.RoomEntered += OnRoomEntered;
         //The first room may be entered before the HUD is built
-        if (GameScene.Map != null && GameScene.Map.CurrentRoom != null) OnRoomEntered(GameScene.Map.CurrentRoom, true);
+        if (GameScene.CurrentRoom != null) OnRoomEntered(GameScene.CurrentRoom, true);
         Refresh();
     }
 

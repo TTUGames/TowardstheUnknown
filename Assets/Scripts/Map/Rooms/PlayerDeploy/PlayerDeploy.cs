@@ -37,8 +37,8 @@ public class PlayerDeploy : MonoBehaviour
     /// <summary>
     /// Whether the player chooses a deploy tile in the current room
     /// </summary>
-    public static bool InDeployPhase => GameScene.Map != null && GameScene.Map.CurrentRoom != null
-        && GameScene.Map.CurrentRoom.TryGetComponent(out PlayerDeploy deploy) && deploy.player != null && !deploy.isDone;
+    public static bool InDeployPhase => GameScene.CurrentRoom != null
+        && GameScene.CurrentRoom.TryGetComponent(out PlayerDeploy deploy) && deploy.player != null && !deploy.isDone;
 
     // The tiles of the layout's deploy cells
     private List<Tile> DeployTiles => room.Layout == null ? new List<Tile>() : room.Layout.deployCells.ConvertAll(cell =>

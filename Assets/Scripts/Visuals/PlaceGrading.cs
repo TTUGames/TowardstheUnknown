@@ -63,8 +63,7 @@ public class PlaceGrading : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.RoomEntered += OnRoomEntered;
-        Map map = GameScene.Map;
-        if (map != null && map.CurrentRoom != null) OnRoomEntered(map.CurrentRoom, false);
+        if (GameScene.CurrentRoom != null) OnRoomEntered(GameScene.CurrentRoom, false);
     }
 
     private void OnDisable()

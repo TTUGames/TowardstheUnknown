@@ -30,8 +30,7 @@ public class SnowCover : MonoBehaviour
     {
         GameEvents.RoomEntered += OnRoomEntered;
         // Turned back on in a room (the Classic turns it off): its map and heat sources were cleared, draw them again
-        Map map = GameScene.Map;
-        if (map != null && map.CurrentRoom != null) OnRoomEntered(map.CurrentRoom, false);
+        if (GameScene.CurrentRoom != null) OnRoomEntered(GameScene.CurrentRoom, false);
     }
 
     private void OnDisable()

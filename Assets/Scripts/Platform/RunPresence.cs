@@ -79,7 +79,7 @@ public static class RunPresence
     {
         // The run's end stays: the exploration starts again once Drareg's combat ends
         if (Shown is Display.Victory or Display.Defeat) return;
-        Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        Room room = GameScene.CurrentRoom;
         if (room == null || GameScene.Run == null) return;
         if (room.type == RoomType.BOSS)
         {

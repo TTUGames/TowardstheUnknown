@@ -37,7 +37,7 @@ public class ZoneIntro : IDisposable
         GameEvents.RoomEntered += OnRoomEntered;
         GameEvents.RoomLeft += Hide;
         // The run's first room may be entered before the HUD is built
-        Room current = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        Room current = GameScene.CurrentRoom;
         if (current != null && current.type == RoomType.SPAWN && GameScene.Run != null && GameScene.Run.VisitedRoomCount == 0)
             OnRoomEntered(current, true);
     }

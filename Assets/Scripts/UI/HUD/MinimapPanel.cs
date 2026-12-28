@@ -38,7 +38,7 @@ public class MinimapPanel
         GameEvents.RoomEntered += OnRoomEntered;
         GameEvents.ExitTargeted += SetTargetRoom;
         Build();
-        if (GameScene.Map != null && GameScene.Map.CurrentRoom != null) FollowMap();
+        if (GameScene.CurrentRoom != null) FollowMap();
     }
 
     /// <summary>

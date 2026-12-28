@@ -24,7 +24,7 @@ public class RiftLighting : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.RoomEntered += OnRoomEntered;
-        if (GameScene.Map != null && GameScene.Map.CurrentRoom != null) Apply(GameScene.Map.CurrentRoom.gameObject);
+        if (GameScene.CurrentRoom != null) Apply(GameScene.CurrentRoom.gameObject);
     }
 
     private void OnDisable()

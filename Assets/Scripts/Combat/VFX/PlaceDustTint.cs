@@ -22,7 +22,7 @@ public class PlaceDustTint : MonoBehaviour
 
     private void OnEnable()
     {
-        Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        Room room = GameScene.CurrentRoom;
         if (room == null || colors == null) return;
         Color color = colors.Of(room);
         color.a = alpha;

@@ -32,8 +32,7 @@ public class GardenWeather : MonoBehaviour
     {
         GameEvents.RoomEntered += OnRoomEntered;
         // Turned back on with the edition, whose EditionOnly played the snowfall again just before: stopped here in the garden
-        Map map = GameScene.Map;
-        if (map != null && map.CurrentRoom != null) OnRoomEntered(map.CurrentRoom, false);
+        if (GameScene.CurrentRoom != null) OnRoomEntered(GameScene.CurrentRoom, false);
     }
 
     private void OnDisable()

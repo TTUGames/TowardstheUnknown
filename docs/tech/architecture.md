@@ -104,4 +104,4 @@ Don't post music, Steam stats or run stats from gameplay code, nor call the UI: 
 
 ## Reaching the scene objects
 
-Objects of the same prefab or scene reference each other from serialized fields. Objects spawned at runtime (rooms, enemies, HUD items) and actions reach the unique objects through `GameScene`: `Player`, `UI` (`ChangeUI`: HUD, inventory, pause, fade, minimap), `Map` and `Run`. `GameScene` and `TurnSystem.Instance` look them up once with `FindAnyObjectByType` and cache them; they are the only lookups. See [Conventions](conventions.md#references-between-objects).
+Objects of the same prefab or scene reference each other from serialized fields. Objects spawned at runtime (rooms, enemies, HUD items) and actions reach the unique objects through `GameScene`: `Player`, `UI` (`ChangeUI`: HUD, inventory, pause, fade, minimap), `Map`, `Run` and `CurrentRoom` (the map's, null before the first). `GameScene` and `TurnSystem.Instance` look them up once with `FindAnyObjectByType` and cache them; they are the only lookups. See [Conventions](conventions.md#references-between-objects).

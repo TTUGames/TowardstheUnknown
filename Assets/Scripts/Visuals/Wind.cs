@@ -120,6 +120,8 @@ public class Wind : MonoBehaviour
         ImpactFeedback.HitWeighed += OnHitWeighed;
         GameEvents.EntityDied += OnEntityDied;
         waves.Clear();
+        // Turned back on in a room (the Classic turns it off): its place and its middle
+        if (GameScene.CurrentRoom != null) OnRoomEntered(GameScene.CurrentRoom, false);
     }
 
     private void OnDisable()

@@ -28,6 +28,11 @@ public static class GameScene
     public static Map Map => map != null ? map : map = Object.FindAnyObjectByType<Map>();
 
     /// <summary>
+    /// The room the player is in, null before the first
+    /// </summary>
+    public static Room CurrentRoom => Map != null ? Map.CurrentRoom : null;
+
+    /// <summary>
     /// The progress of the run: kills, visited rooms and score
     /// </summary>
     public static RunStats Run => run != null ? run : run = Object.FindAnyObjectByType<RunStats>();

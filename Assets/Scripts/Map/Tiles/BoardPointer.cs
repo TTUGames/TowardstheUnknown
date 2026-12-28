@@ -182,7 +182,7 @@ public class BoardPointer : MonoBehaviour
     /// the stick then navigates
     /// </summary>
     private Tile FindPadTile() {
-        Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        Room room = GameScene.CurrentRoom;
         PlayerTurn player = GameScene.Player;
         if (GameScene.IsGameplayBlocked || HeldByUI || room == null || player == null) return null;
         if (padTile == null || !padTile.gameObject.activeInHierarchy) padTile = player.playerMove.CurrentTile;
