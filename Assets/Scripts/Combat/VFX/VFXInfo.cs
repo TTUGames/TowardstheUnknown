@@ -4,7 +4,7 @@ using UnityEngine;
 [System.Serializable]
 public class VFXInfo
 {
-    public enum Target { GUN, SWORD, LEFTHAND, RIGHTHAND, SOURCETILE, TARGETTILE, BACK }
+    public enum Target { GUN, SWORD, LEFTHAND, RIGHTHAND, SOURCETILE, TARGETTILE, BACK, BODY }
 
     [SerializeField] private GameObject prefab;
     [SerializeField] private Target target;
@@ -58,6 +58,8 @@ public class VFXInfo
     {
         Target.SOURCETILE => source.CurrentTile.transform,
         Target.TARGETTILE => targetTile.transform,
+        //The caster itself, which it follows as it moves: an enemy has no other marker
+        Target.BODY => source.transform,
         //Only the player's body has markers: an enemy's VFX starts from its tile
         _ => source.TryGetComponent(out PlayerAttack player) ? player.Anchor(target) : source.CurrentTile.transform,
     };
