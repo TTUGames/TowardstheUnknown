@@ -2,50 +2,21 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// The combat rooms and their enemy layouts by difficulty, drawn without repeat from the Map stream. A room already drawn in
-/// the run, at another difficulty, is drawn again only when every room of the difficulty was
+/// The combat rooms and their enemy layouts, drawn by difficulty from the Map stream, a room once at most in the run
+/// (<see cref="RandomMapGeneration"/> checks that each difficulty has enough rooms)
 /// </summary>
-
 public class CombatRoomPool
 {
-	private Dictionary<int, List<(Room room, int layoutIndex)>> unusedRoomLayoutsByDifficulty; //Difficulty -> (room, layoutIndex)
-	private Dictionary<int, List<(Room room, int layoutIndex)>> usedRooms;
-	// The rooms drawn so far in the run, whatever their layout's difficulty
-	private readonly HashSet<Room> drawn = new();
-    public CombatRoomPool(IEnumerable<Room> rooms) {
-		usedRooms = new Dictionary<int, List<(Room room, int layoutIndex)>>();
-		unusedRoomLayoutsByDifficulty = new Dictionary<int, List<(Room room, int layoutIndex)>>();
-		foreach(Room room in rooms) {
-			List<RoomLayout.EnemyLayout> layouts = room.Layout.enemyLayouts;
-			for (int layoutIndex = 0; layoutIndex < layouts.Count; ++layoutIndex) {
-				int layoutDifficulty = layouts[layoutIndex].difficulty;
-				if (!unusedRoomLayoutsByDifficulty.ContainsKey(layoutDifficulty)) {
-					unusedRoomLayoutsByDifficulty.Add(layoutDifficulty, new List<(Room room, int layoutIndex)>());
-					usedRooms.Add(layoutDifficulty, new List<(Room room, int layoutIndex)>());
-				}
+	// The order is part of the generation: changing it changes the map of a seed
+	private readonly List<(Room room, int layoutIndex, int difficulty)> layouts;
 
-				unusedRoomLayoutsByDifficulty[layoutDifficulty].Add((room, layoutIndex));
-			}
-		}
+	public CombatRoomPool(IEnumerable<Room> rooms) {
+		layouts = rooms.SelectMany(room => room.Layout.enemyLayouts.Select((layout, index) => (room, index, layout.difficulty))).ToList();
 	}
 
 	public RoomInfo GetRoom(int difficulty) {
-		if (!unusedRoomLayoutsByDifficulty.TryGetValue(difficulty, out List<(Room room, int layoutIndex)> possibleRooms))
-			throw new System.Exception($"No combat room has an enemy layout of difficulty {difficulty}");
-		if (possibleRooms.Count == 0) {
-			unusedRoomLayoutsByDifficulty[difficulty] = usedRooms[difficulty];
-			usedRooms[difficulty] = new List<(Room room, int layoutIndex)>();
-			possibleRooms = unusedRoomLayoutsByDifficulty[difficulty];
-		}
-
-		// The rooms not seen yet in the run first
-		List<(Room room, int layoutIndex)> unseen = possibleRooms.Where(candidate => !drawn.Contains(candidate.room)).ToList();
-		(Room room, int layoutIndex) picked = GameRandom.Map.Pick(unseen.Count > 0 ? unseen : possibleRooms);
-		drawn.Add(picked.room);
-
-		possibleRooms.Remove(picked);
-		usedRooms[difficulty].Add(picked);
-
+		var picked = GameRandom.Map.Pick(layouts.Where(layout => layout.difficulty == difficulty).ToList());
+		layouts.RemoveAll(layout => layout.room == picked.room);
 		return new RoomInfo(picked.room, picked.layoutIndex);
 	}
 }

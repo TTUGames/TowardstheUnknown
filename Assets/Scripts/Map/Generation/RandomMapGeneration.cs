@@ -15,7 +15,6 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 
 	[SerializeField] private RoomSet rooms;
 
-	[SerializeField] private bool verbose = false;
 	[SerializeField, Tooltip("Plays the same run each time, to reproduce one; 0 draws a new seed each run")] private int seed;
 
 	/// <summary>
@@ -41,8 +40,8 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 		if (distanceToBossRoom > maxSize.x + maxSize.y - 4)
 			throw new System.Exception("Map not big enough for given distance to boss room");
 		for (int difficulty = minCombatRoomDifficulty; difficulty <= maxCombatRoomDifficulty; ++difficulty)
-			if (!rooms.combatRooms.Any(room => room.Layout.enemyLayouts.Any(layout => layout.difficulty == difficulty)))
-				throw new System.Exception($"No combat room has an enemy layout of difficulty {difficulty}");
+			if (rooms.combatRooms.Count(room => room.Layout.enemyLayouts.Any(layout => layout.difficulty == difficulty)) < combatRoomQuantity)
+				throw new System.Exception($"Fewer than {combatRoomQuantity} combat rooms have an enemy layout of difficulty {difficulty}");
 	}
 
 	private bool IsFilled(Vector2Int position) {
@@ -211,7 +210,6 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 
 		roomDifficultyList.Sort();
 
-		if (verbose) Debug.Log("Room difficulties: " + string.Join(" ", roomDifficultyList));
 		return roomDifficultyList;
 	}
 
@@ -256,16 +254,6 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 		return new RoomInfo(room, rng.Range(0, room.LayoutCount));
 	}
 
-	private void PrintMapLayout() {
-		const string roomTypeChars = "CSTAB-E"; //Indexed by RoomType
-		string displayAsString = "";
-		foreach (List<RoomType> row in mapLayout) {
-			foreach (RoomType type in row) displayAsString += roomTypeChars[(int)type];
-			displayAsString += "\n";
-		}
-		Debug.Log("Map layout:\n" + displayAsString);
-	}
-
 	public List<List<RoomInfo>> Generate() {
 		CheckValues();
 
@@ -281,8 +269,6 @@ public class RandomMapGeneration : MonoBehaviour, MapGeneration
 
 		if (!success)
 			Debug.LogError("Cannot place enough rooms after " + maxAttempts + " attempts, using the last incomplete layout.");
-
-		if (verbose) PrintMapLayout();
 
 		return ConvertToRoomInfos();
 	}

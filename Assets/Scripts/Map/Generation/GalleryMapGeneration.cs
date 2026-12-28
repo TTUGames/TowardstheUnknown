@@ -9,15 +9,13 @@ using UnityEngine;
 public class GalleryMapGeneration : MonoBehaviour, MapGeneration
 {
 	[SerializeField, Tooltip("The rooms shown, the game's set so that a new room shows up")] private RoomSet rooms;
-	[SerializeField, Tooltip("A dead end: the boss rooms have no exit")] private bool includeBossRooms = true;
 
 	// No layout: the rooms load without enemies, their exits open
 	private const int NoEnemies = -1;
 
 	public List<List<RoomInfo>> Generate()
 	{
-		IEnumerable<Room> row = rooms.spawnRooms.Concat(rooms.antechamberRooms).Concat(rooms.treasureRooms).Concat(rooms.combatRooms);
-		if (includeBossRooms) row = row.Concat(rooms.bossRooms);
+		IEnumerable<Room> row = rooms.spawnRooms.Concat(rooms.antechamberRooms).Concat(rooms.treasureRooms).Concat(rooms.combatRooms).Concat(rooms.bossRooms);
 		//One column per room, each holding a single room
 		return row.Where(room => room != null).Distinct()
 			.Select(room => new List<RoomInfo> { new RoomInfo(room, NoEnemies) }).ToList();
