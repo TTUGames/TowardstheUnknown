@@ -13,17 +13,6 @@ public static class ArtifactPieceLayout
     public const float Gap = 2;
     public const float Overlap = 1;
 
-    /// <summary>
-    /// The icon's whole sprite, turned by its rotation (degrees clockwise) around its pivot (in points from the sprite's top
-    /// left corner), so that its drawing lands on its place
-    /// </summary>
-    public struct IconPlacement
-    {
-        public Rect rect;
-        public Vector2 pivot;
-        public float rotation;
-    }
-
     public static Vector2Int Size(ICollection<Vector2Int> cells) => new(cells.Max(c => c.x) + 1, cells.Max(c => c.y) + 1);
 
     /// <summary>
@@ -111,33 +100,22 @@ public static class ArtifactPieceLayout
     }
 
     /// <summary>
-    /// Where the icon goes on the shape's largest rectangle: whole or covering it, never stretched, turned and moved as the
-    /// artifact says
+    /// The rect of the icon's whole sprite, so that its drawing lands on the shape's largest rectangle: whole or covering it,
+    /// never stretched
     /// </summary>
-    public static IconPlacement PlaceIcon(HashSet<Vector2Int> cells, Vector2Int size, float cellSize, Sprite icon, Rect bounds,
-        ArtifactIconFit fit, float scale, int rotation, Vector2 offset)
+    public static Rect PlaceIcon(HashSet<Vector2Int> cells, Vector2Int size, float cellSize, Sprite icon, Rect bounds, ArtifactIconFit fit, float scale)
     {
         Rect cellsArea = LargestRectangle(cells, size);
         var area = new Rect(cellsArea.x * cellSize, (size.y - cellsArea.yMax) * cellSize, cellsArea.width * cellSize, cellsArea.height * cellSize);
 
-        float drawingAspect = bounds.width * icon.rect.width / (bounds.height * icon.rect.height);
-        rotation = ((rotation % 360) + 360) % 360;
-        bool sideways = rotation == 90 || rotation == 270;
-
-        // The drawing's box as it shows once turned, in its own proportions: whole in the rectangle, or covering it
-        float shownAspect = sideways ? 1 / drawingAspect : drawingAspect;
-        float width = fit == ArtifactIconFit.Fill
-            ? Mathf.Max(area.width, area.height * shownAspect) * scale
-            : Mathf.Min(area.width, area.height * shownAspect) * scale;
-        var shown = new Vector2(width, width / shownAspect);
-        // The drawing's box before turning, around the same center
-        Vector2 drawing = sideways ? new Vector2(shown.y, shown.x) : shown;
-        Vector2 center = area.center + new Vector2(offset.x, -offset.y) * cellSize;
+        // The drawing's box, in its own proportions: whole in the rectangle, or covering it
+        float aspect = bounds.width * icon.rect.width / (bounds.height * icon.rect.height);
+        float width = (fit == ArtifactIconFit.Fill ? Mathf.Max(area.width, area.height * aspect) : Mathf.Min(area.width, area.height * aspect)) * scale;
+        var drawing = new Vector2(width, width / aspect);
 
         // The whole sprite, so that its drawing fills that box: the bounds go up from the bottom, the points down from the top
         var sprite = new Vector2(drawing.x / bounds.width, drawing.y / bounds.height);
-        var topLeft = new Vector2(center.x - drawing.x / 2 - bounds.x * sprite.x, center.y - drawing.y / 2 - (1 - bounds.yMax) * sprite.y);
-        return new IconPlacement { rect = new Rect(topLeft, sprite), pivot = center - topLeft, rotation = rotation };
+        return new Rect(area.center - drawing / 2 - new Vector2(bounds.x * sprite.x, (1 - bounds.yMax) * sprite.y), sprite);
     }
 
     /// <summary>

@@ -46,9 +46,8 @@ public class PiecePreviewAttributeDrawer : OdinAttributeDrawer<PiecePreviewAttri
 
         Sprite icon = artifact.skillBarIcon;
         Texture2D texture = icon != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(icon)) : null;
-        ArtifactPieceLayout.IconPlacement placement = texture != null
-            ? ArtifactPieceLayout.PlaceIcon(cells, size, cellSize, icon, artifact.inventoryIconBounds, artifact.inventoryIconFit,
-                artifact.inventoryIconScale, artifact.inventoryIconRotation, artifact.inventoryIconOffset)
+        Rect placement = texture != null
+            ? ArtifactPieceLayout.PlaceIcon(cells, size, cellSize, icon, artifact.inventoryIconBounds, artifact.inventoryIconFit, artifact.inventoryIconScale)
             : default;
 
         foreach (Vector2Int cell in cells)
@@ -57,13 +56,9 @@ public class PiecePreviewAttributeDrawer : OdinAttributeDrawer<PiecePreviewAttri
             rect.position += origin;
             EditorGUI.DrawRect(rect, surface);
             if (texture == null) continue;
-            // The part of the icon over this cell, turned around its pivot
+            // The part of the icon over this cell
             GUI.BeginClip(rect);
-            Matrix4x4 matrix = GUI.matrix;
-            Vector2 topLeft = placement.rect.position + origin - rect.position;
-            GUIUtility.RotateAroundPivot(placement.rotation, topLeft + placement.pivot);
-            GUI.DrawTexture(new Rect(topLeft, placement.rect.size), texture, ScaleMode.StretchToFill);
-            GUI.matrix = matrix;
+            GUI.DrawTexture(new Rect(placement.position + origin - rect.position, placement.size), texture, ScaleMode.StretchToFill);
             GUI.EndClip();
         }
 

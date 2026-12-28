@@ -14,7 +14,6 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public class LookAtIK : MonoBehaviour
 {
-    [SerializeField, Range(0, 1)] private float weight = 1;
     [SerializeField, Range(0, 90), SuffixLabel("°"), Tooltip("The most the head turns from the way the entity faces: an opponent further to the side is looked towards as far as this")]
     private float maxAngle = 70;
     [SerializeField, Range(0, 180), SuffixLabel("°"), Tooltip("An opponent further than this from the way the entity faces, behind it, is not watched")]
@@ -114,7 +113,7 @@ public class LookAtIK : MonoBehaviour
             //A new target after a pause is looked at directly; another one while looking, the head turns to it
             if (current <= 0) lookPoint = point;
             else lookPoint = Vector3.SmoothDamp(lookPoint, point, ref lookVelocity, followTime);
-            wanted = weight * Mathf.InverseLerp(awareAngle, awareAngle - edgeFade, Yaw(eyes));
+            wanted = Mathf.InverseLerp(awareAngle, awareAngle - edgeFade, Yaw(eyes));
         }
         float duration = wanted > current ? blendIn : blendOut;
         current = Mathf.MoveTowards(current, wanted, Time.deltaTime / Mathf.Max(duration, 0.001f));
@@ -246,7 +245,7 @@ public class LookAtIK : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         if (!Application.isPlaying || !enabled || current <= 0) return;
-        Gizmos.color = Color.Lerp(Color.red, Color.cyan, current / Mathf.Max(weight, 0.001f));
+        Gizmos.color = Color.Lerp(Color.red, Color.cyan, current);
         Gizmos.DrawLine(Eyes, lookPoint);
         Gizmos.DrawWireSphere(lookPoint, 0.05f);
     }

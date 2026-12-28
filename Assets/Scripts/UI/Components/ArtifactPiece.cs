@@ -76,9 +76,8 @@ public class ArtifactPiece : VisualElement
         Add(body);
 
         Sprite icon = artifact.Data.skillBarIcon;
-        ArtifactPieceLayout.IconPlacement placement = icon != null
-            ? ArtifactPieceLayout.PlaceIcon(cells, size, cellSize, icon, artifact.Data.inventoryIconBounds, artifact.Data.inventoryIconFit,
-                artifact.Data.inventoryIconScale, artifact.Data.inventoryIconRotation, artifact.Data.inventoryIconOffset)
+        Rect placement = icon != null
+            ? ArtifactPieceLayout.PlaceIcon(cells, size, cellSize, icon, artifact.Data.inventoryIconBounds, artifact.Data.inventoryIconFit, artifact.Data.inventoryIconScale)
             : default;
         foreach (Vector2Int cell in cells)
         {
@@ -95,12 +94,10 @@ public class ArtifactPiece : VisualElement
                 var part = new VisualElement { pickingMode = PickingMode.Ignore };
                 part.AddToClassList("artifact-piece__icon");
                 part.style.backgroundImage = new StyleBackground(icon);
-                part.style.left = placement.rect.x - rect.x;
-                part.style.top = placement.rect.y - rect.y;
-                part.style.width = placement.rect.width;
-                part.style.height = placement.rect.height;
-                part.style.transformOrigin = new TransformOrigin(placement.pivot.x, placement.pivot.y);
-                part.style.rotate = new Rotate(placement.rotation);
+                part.style.left = placement.x - rect.x;
+                part.style.top = placement.y - rect.y;
+                part.style.width = placement.width;
+                part.style.height = placement.height;
                 element.Add(part);
             }
             spin.Add(element);

@@ -34,10 +34,7 @@ public class Artifact : Ability<ArtifactData>
     public void Pay(PlayerStats source)
     {
         if (source.Unlimited) return;
-        //0 uses per turn is unlimited: each use is then the last before the cooldown
-        bool unlimitedUses = Data.maximumUsePerTurn == 0;
-        if (!unlimitedUses) --remainingUsesThisTurn;
-        if ((unlimitedUses || remainingUsesThisTurn == 0) && remainingCooldown == 0)
+        if (--remainingUsesThisTurn == 0 && remainingCooldown == 0)
         {
             //Blocked for the rest of this turn, then for its cooldown's turns (counted down at their start)
             remainingCooldown = Data.cooldown == 0 ? 0 : Data.cooldown + 1;
@@ -52,7 +49,7 @@ public class Artifact : Ability<ArtifactData>
     public void Refund(PlayerStats source)
     {
         if (source.Unlimited) return;
-        if (Data.maximumUsePerTurn != 0) ++remainingUsesThisTurn;
+        ++remainingUsesThisTurn;
         if (cooldownStarted)
         {
             remainingCooldown = 0;
@@ -67,7 +64,7 @@ public class Artifact : Ability<ArtifactData>
     public bool CanUse(PlayerStats source)
     {
         if (source.Unlimited) return true;
-        return source.CurrentEnergy >= Data.cost && remainingCooldown == 0 && (Data.maximumUsePerTurn == 0 || remainingUsesThisTurn > 0);
+        return source.CurrentEnergy >= Data.cost && remainingCooldown == 0 && remainingUsesThisTurn > 0;
     }
 
     /// <summary>
@@ -118,7 +115,7 @@ public class Artifact : Ability<ArtifactData>
     public string CooldownDescription => Localization.Artifact(ID, "Cooldown", new Dictionary<string, object> {
         ["value"] = Data.cooldown == 0 ? Data.maximumUsePerTurn : Data.cooldown });
     /// <summary>
-    /// Casts left this turn (Data.maximumUsePerTurn allowed, 0 for unlimited)
+    /// Casts left this turn (Data.maximumUsePerTurn allowed)
     /// </summary>
     public int RemainingUsesThisTurn => remainingUsesThisTurn;
     /// <summary>

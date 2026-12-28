@@ -10,15 +10,12 @@ using UnityEngine;
 public class FootIK : MonoBehaviour
 {
     [SerializeField, Tooltip("The colliders the feet stand on")] private LayerMask ground;
-    [SerializeField, Range(0, 1)] private float weight = 1;
     [SerializeField, SuffixLabel("m"), Tooltip("How far the soles go into the ground")] private float sink = 0.005f;
 
     [BoxGroup("Planted feet"), SerializeField, SuffixLabel("m"), Tooltip("Height of the animated sole above the character's feet up to which the foot is planted")]
     private float plantedHeight = 0.03f;
     [BoxGroup("Planted feet"), SerializeField, SuffixLabel("m"), Tooltip("Height of the animated sole from which the foot is free, as animated")]
     private float liftedHeight = 0.1f;
-    [BoxGroup("Planted feet"), SerializeField, Range(0, 1), Tooltip("How much of the ground's slope the soles follow")]
-    private float slopeFollow = 1;
 
     [BoxGroup("Pelvis"), SerializeField, SuffixLabel("m"), Tooltip("The most the pelvis moves to reach the ground")] private float maxPelvisOffset = 0.06f;
     [BoxGroup("Pelvis"), SerializeField, SuffixLabel("s"), Tooltip("Time the pelvis takes to follow")] private float pelvisSmoothing = 0.08f;
@@ -34,7 +31,7 @@ public class FootIK : MonoBehaviour
     private int pelvisFrame = -1;
 
     /// <summary>
-    /// A foot's state in the last IK pass, for the gizmos and the playtest probes
+    /// A foot's state in the last IK pass, for the gizmos
     /// </summary>
     public struct Foot
     {
@@ -45,7 +42,6 @@ public class FootIK : MonoBehaviour
 
     public Foot Left { get; private set; }
     public Foot Right { get; private set; }
-    public float PelvisOffset => pelvisOffset;
 
     private void Awake()
     {
@@ -68,7 +64,7 @@ public class FootIK : MonoBehaviour
 
     private void OnAnimatorIK(int layerIndex)
     {
-        if (!enabled || weight <= 0) return;
+        if (!enabled) return;
         float scale = transform.lossyScale.y;
         Foot left = Solve(AvatarIKGoal.LeftFoot, animator.leftFeetBottomHeight * scale);
         Foot right = Solve(AvatarIKGoal.RightFoot, animator.rightFeetBottomHeight * scale);
@@ -83,7 +79,7 @@ public class FootIK : MonoBehaviour
             wanted = Mathf.Max(wanted, -maxPelvisOffset);
             pelvisOffset = Mathf.SmoothDamp(pelvisOffset, wanted, ref pelvisVelocity, pelvisSmoothing);
         }
-        animator.bodyPosition += Vector3.up * ((pelvisOffset - crouch) * weight);
+        animator.bodyPosition += Vector3.up * (pelvisOffset - crouch);
 
         Apply(AvatarIKGoal.LeftFoot, left);
         Apply(AvatarIKGoal.RightFoot, right);
@@ -102,7 +98,7 @@ public class FootIK : MonoBehaviour
         {
             foot.grounded = true;
             foot.groundPoint = hit.point;
-            foot.groundNormal = Vector3.Slerp(Vector3.up, hit.normal, slopeFollow);
+            foot.groundNormal = hit.normal;
             foot.target = hit.point + foot.groundNormal * (bottomHeight - sink);
         }
         else foot.weight = 0;
@@ -111,10 +107,9 @@ public class FootIK : MonoBehaviour
 
     private void Apply(AvatarIKGoal goal, Foot foot)
     {
-        float w = foot.weight * weight;
-        animator.SetIKPositionWeight(goal, w);
-        animator.SetIKRotationWeight(goal, w);
-        if (w <= 0) return;
+        animator.SetIKPositionWeight(goal, foot.weight);
+        animator.SetIKRotationWeight(goal, foot.weight);
+        if (foot.weight <= 0) return;
         animator.SetIKPosition(goal, foot.target);
         //Flat on the ground, keeping the direction the animation gives the foot
         Vector3 forward = Vector3.ProjectOnPlane(animator.GetIKRotation(goal) * Vector3.forward, foot.groundNormal);

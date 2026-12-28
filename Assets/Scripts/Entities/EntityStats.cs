@@ -13,8 +13,6 @@ public abstract class EntityStats : MonoBehaviour
     [SerializeField] protected int maxHealth = 100;
     [SerializeField] protected int currentHealth;
     [SerializeField] protected int armor;
-    [SerializeField, Tooltip("Before the status effects")] protected float damageDealtMultiplier = 1f;
-    [SerializeField, Tooltip("Before the status effects")] protected float damageReceivedMultiplier = 1f;
     [SerializeField, Tooltip("Never falls under 1 health and heals back to full at the start of its turns: the training dummy")] private bool immortal;
 
     /// <summary>
@@ -267,8 +265,8 @@ public abstract class EntityStats : MonoBehaviour
     public string ID => data.ID;
 
     //Properties
-    public float DamageDealtMultiplier => damageDealtMultiplier + StatusModifier(StatusEffectData.Stat.DamageDealt);
-    public float DamageReceivedMultiplier => damageReceivedMultiplier + StatusModifier(StatusEffectData.Stat.DamageReceived);
+    public float DamageDealtMultiplier => 1 + StatusModifier(StatusEffectData.Stat.DamageDealt);
+    public float DamageReceivedMultiplier => 1 + StatusModifier(StatusEffectData.Stat.DamageReceived);
     /// <summary>
     /// The damage an amount dealt by this entity does to the target, before its armor
     /// </summary>
