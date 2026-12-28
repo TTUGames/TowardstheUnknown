@@ -33,24 +33,11 @@ public class AttackTelegraph : MonoBehaviour
         {
             TacticsMove entity = hit != null ? hit.GetEntity() : null;
             if (entity == null || entity.Stats == caster) continue;
-            Tile from = casterTile, targetTile = hit;
-            foreach (CombatEffect effect in ability.effects)
+            foreach ((List<Tile> path, bool casterMoves) in MoveTowardsAction.Moves(ability, casterTile, hit))
             {
-                if (effect is not MoveEffect move || move.distance == 0) continue;
-                bool casterMoves = move.moved == EffectTarget.Caster;
-                List<Tile> path = MoveTowardsAction.Path(casterMoves ? from : targetTile, casterMoves ? targetTile : from, move.distance);
-                Tile landing = path[path.Count - 1];
-                if (casterMoves)
-                {
-                    // The line the dash crosses, its own tile left out
-                    for (int i = 1; i < path.Count; i++) path[i].FlashThreat(seconds, impact);
-                    from = landing;
-                }
-                else
-                {
-                    if (landing != targetTile) landing.FlashLanding(seconds, impact);
-                    targetTile = landing;
-                }
+                // The line a dash crosses, its own tile left out; where a push leaves its target, if it moves
+                if (casterMoves) for (int i = 1; i < path.Count; i++) path[i].FlashThreat(seconds, impact);
+                else if (path.Count > 1) path[^1].FlashLanding(seconds, impact);
             }
         }
     }

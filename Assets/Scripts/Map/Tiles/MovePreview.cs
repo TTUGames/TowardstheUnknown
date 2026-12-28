@@ -50,19 +50,8 @@ public class MovePreview : MonoBehaviour
         if (artifact == null || !Edition.Profile.movePreview || targets.Count == 0) return;
         Tile casterTile = attack.Stats.Tile;
         foreach (EntityStats target in targets)
-        {
-            Tile from = casterTile, targetTile = target.Tile;
-            foreach (CombatEffect effect in artifact.Data.effects)
-            {
-                if (effect is not MoveEffect move || move.distance == 0) continue;
-                bool casterMoves = move.moved == EffectTarget.Caster;
-                List<Tile> path = MoveTowardsAction.Path(casterMoves ? from : targetTile, casterMoves ? targetTile : from, move.distance);
-                Tile landing = path[path.Count - 1];
-                if (casterMoves) from = landing;
-                else targetTile = landing;
-                if (Mark(landing)) Arrow(path);
-            }
-        }
+            foreach ((List<Tile> path, bool _) in MoveTowardsAction.Moves(artifact.Data, casterTile, target.Tile))
+                if (Mark(path[^1])) Arrow(path);
     }
 
     private bool Mark(Tile tile)
@@ -130,10 +119,7 @@ public class MovePreview : MonoBehaviour
             line.alignment = LineAlignment.TransformZ;
             line.transform.rotation = Quaternion.Euler(90, 0, 0);
             line.numCornerVertices = 4;
-            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            line.receiveShadows = false;
-            line.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-            line.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            PathLine.SetUpRenderer(line);
             line.useWorldSpace = true;
             lines.Add(line);
             heads.Add(false);

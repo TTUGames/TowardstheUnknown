@@ -52,10 +52,7 @@ public class EntityRing : MonoBehaviour
         ringObject.AddComponent<MeshFilter>().sharedMesh = Quad();
         ringRenderer = ringObject.AddComponent<MeshRenderer>();
         ringRenderer.sharedMaterial = material;
-        ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ringRenderer.receiveShadows = false;
-        ringRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-        ringRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        PathLine.SetUpRenderer(ringRenderer);
         ringRenderer.enabled = false;
     }
 

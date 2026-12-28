@@ -31,10 +31,7 @@ public class CombatGrid : MonoBehaviour
         meshFilter = grid.AddComponent<MeshFilter>();
         meshRenderer = grid.AddComponent<MeshRenderer>();
         meshRenderer.sharedMaterial = material;
-        meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        meshRenderer.receiveShadows = false;
-        meshRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-        meshRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        PathLine.SetUpRenderer(meshRenderer);
         meshRenderer.enabled = false;
         block = new MaterialPropertyBlock();
     }
@@ -86,7 +83,7 @@ public class CombatGrid : MonoBehaviour
     // Turned back on (the Classic left): the events of the current room have passed, so its grid shows if its board is in play
     private void Restore()
     {
-        Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        Room room = GameScene.CurrentRoom;
         if (room == null) return;
         UseMesh(room);
         shown = PlayerDeploy.BoardInPlay;

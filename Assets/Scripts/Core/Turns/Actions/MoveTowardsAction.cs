@@ -38,6 +38,21 @@ public class MoveTowardsAction : GameAction
 		return path;
 	}
 
+	/// <summary>
+	/// The paths an ability's pushes, pulls and dashes would make on a target, in their order: a dash moves the caster first,
+	/// so that the push after it starts from where it lands
+	/// </summary>
+	public static IEnumerable<(List<Tile> path, bool casterMoves)> Moves(AbilityData ability, Tile caster, Tile target) {
+		foreach (CombatEffect effect in ability.effects) {
+			if (effect is not MoveEffect move || move.distance == 0) continue;
+			bool casterMoves = move.moved == EffectTarget.Caster;
+			List<Tile> path = Path(casterMoves ? caster : target, casterMoves ? target : caster, move.distance);
+			if (casterMoves) caster = path[^1];
+			else target = path[^1];
+			yield return (path, casterMoves);
+		}
+	}
+
 	public override void Apply() {
 		isDone = true;
 		//An entity killed by the same attack is not moved: its corpse would take the tile it lands on

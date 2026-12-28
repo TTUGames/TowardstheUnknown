@@ -55,7 +55,10 @@ public class PathLine : MonoBehaviour
         block = new MaterialPropertyBlock();
     }
 
-    private static void SetUpRenderer(Renderer renderer)
+    /// <summary>
+    /// A renderer laid on the board, out of the lighting: no shadows, no probes
+    /// </summary>
+    public static void SetUpRenderer(Renderer renderer)
     {
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;

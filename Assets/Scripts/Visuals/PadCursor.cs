@@ -30,10 +30,7 @@ public class PadCursor : MonoBehaviour
         cursorObject.GetComponent<MeshFilter>().sharedMesh = Corners();
         var cursorRenderer = cursorObject.GetComponent<MeshRenderer>();
         cursorRenderer.sharedMaterial = material;
-        cursorRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        cursorRenderer.receiveShadows = false;
-        cursorRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-        cursorRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        PathLine.SetUpRenderer(cursorRenderer);
         cursorObject.SetActive(false);
     }
 
