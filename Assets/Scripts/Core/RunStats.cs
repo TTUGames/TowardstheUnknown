@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Laconiq.Core;
+using System.Linq;
 
 /// <summary>
 /// The run's progress shown on the character sheet, the pause and the results: the player's name, kills, visited rooms,
@@ -16,7 +17,7 @@ public class RunStats : MonoBehaviour
     private readonly List<RunHistory.VariantKills> variantKills = new();
 
     public string PlayerName { get; private set; }
-    public int KillCount { get; private set; }
+    public int KillCount => kills.Values.Sum();
     public int VisitedRoomCount { get; private set; }
     public int Score { get; private set; }
 
@@ -97,10 +98,7 @@ public class RunStats : MonoBehaviour
         startTime -= save.duration;
         MixedEditions = save.mixedEditions;
         for (int i = 0; i < save.killFamilies.Count && i < save.killCounts.Count; i++)
-        {
             kills[save.killFamilies[i]] = save.killCounts[i];
-            KillCount += save.killCounts[i];
-        }
         foreach (RunHistory.VariantKills variant in save.variantKills)
             variantKills.Add(new RunHistory.VariantKills { family = variant.family, id = variant.id, count = variant.count });
     }
@@ -189,7 +187,6 @@ public class RunStats : MonoBehaviour
                 if (variant == null) variantKills.Add(variant = new RunHistory.VariantKills { family = family, id = entity.ID });
                 variant.count++;
             }
-            KillCount++;
             Changed?.Invoke();
         }
     }

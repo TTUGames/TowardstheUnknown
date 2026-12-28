@@ -65,27 +65,18 @@ public static class RunHistory
         public static Run Of(RunStats stats, bool victory, bool newBest)
         {
             Map map = GameScene.Map;
-            return new Run
+            var data = new RunSave.Data
             {
-                date = DateTime.UtcNow.ToString("o"),
-                edition = Edition.Current.ToString(),
-                mixedEditions = stats.MixedEditions,
-                victory = victory,
-                version = BuildInfo.Version,
-                playerName = stats.PlayerName,
-                score = stats.Score,
-                newBest = newBest,
-                ranked = map != null && map.IsRanked,
                 seed = map != null ? map.Seed : 0,
-                duration = stats.Duration,
-                rooms = stats.VisitedRoomCount,
-                killCount = stats.KillCount,
-                killFamilies = stats.Kills.Keys.ToList(),
-                killCounts = stats.Kills.Values.ToList(),
-                variantKills = new List<VariantKills>(stats.VariantKills),
-                killedBy = !victory && stats.LastHitBy != null ? stats.LastHitBy.ID : "",
                 items = GameScene.Player != null ? CommandLog.Snapshot() : new List<RunSave.Item>(),
             };
+            stats.Save(data);
+            Run run = From(data);
+            run.victory = victory;
+            run.newBest = newBest;
+            run.ranked = map != null && map.IsRanked;
+            run.killedBy = !victory && stats.LastHitBy != null ? stats.LastHitBy.ID : "";
+            return run;
         }
 
         /// <summary>
@@ -93,27 +84,31 @@ public static class RunHistory
         /// </summary>
         public static Run Abandoned(RunSave.Data save)
         {
-            return new Run
-            {
-                date = DateTime.UtcNow.ToString("o"),
-                edition = Edition.Current.ToString(),
-                mixedEditions = save.mixedEditions,
-                abandoned = true,
-                version = BuildInfo.Version,
-                playerName = save.playerName,
-                score = save.score,
-                ranked = !save.chosenSeed,
-                seed = save.seed,
-                duration = save.duration,
-                rooms = save.visitedRoomCount,
-                killCount = save.killCounts.Sum(),
-                killFamilies = new List<string>(save.killFamilies),
-                killCounts = new List<int>(save.killCounts),
-                variantKills = new List<VariantKills>(save.variantKills),
-                killedBy = "",
-                items = new List<RunSave.Item>(save.items),
-            };
+            Run run = From(save);
+            run.abandoned = true;
+            run.ranked = !save.chosenSeed;
+            return run;
         }
+
+        // The progress of a run, as saved, ending now
+        private static Run From(RunSave.Data save) => new Run
+        {
+            date = DateTime.UtcNow.ToString("o"),
+            edition = Edition.Current.ToString(),
+            mixedEditions = save.mixedEditions,
+            version = BuildInfo.Version,
+            playerName = save.playerName,
+            score = save.score,
+            seed = save.seed,
+            duration = save.duration,
+            rooms = save.visitedRoomCount,
+            killCount = save.killCounts.Sum(),
+            killFamilies = save.killFamilies,
+            killCounts = save.killCounts,
+            variantKills = save.variantKills,
+            killedBy = "",
+            items = save.items,
+        };
 
         /// <summary>
         /// The edition's name, "Mixed" if the run changed edition (UI keys Edition&lt;GameEdition&gt;, EditionMixed)

@@ -78,6 +78,13 @@ public static class RunSave
         Resumed = null;
     }
 
+    // The save, null if there is none, it can't be read or is of another version
+    private static Data Read()
+    {
+        Data data = Exists ? SafeFile.Read<Data>(FilePath, "Run save") : null;
+        return data != null && data.version == Version ? data : null;
+    }
+
     public static bool Exists => SafeFile.Exists(FilePath);
 
     /// <summary>
@@ -85,9 +92,8 @@ public static class RunSave
     /// </summary>
     public static (Data data, DateTime written)? Peek()
     {
-        if (!Exists) return null;
-        Data data = SafeFile.Read<Data>(FilePath, "Run save");
-        if (data == null || data.version != Version) return null;
+        Data data = Read();
+        if (data == null) return null;
         try
         {
             return (data, File.GetLastWriteTime(FilePath));
@@ -103,10 +109,7 @@ public static class RunSave
     /// </summary>
     public static bool Resume()
     {
-        Resumed = null;
-        if (!Exists) return false;
-        Data data = SafeFile.Read<Data>(FilePath, "Run save");
-        if (data != null && data.version == Version) Resumed = data;
+        Resumed = Read();
         if (Resumed == null) Delete();
         return Resumed != null;
     }
@@ -118,11 +121,8 @@ public static class RunSave
     {
         Resumed = null;
         // The run dropped stays in the history, abandoned
-        if (Exists)
-        {
-            Data dropped = SafeFile.Read<Data>(FilePath, "Run save");
-            if (dropped != null && dropped.version == Version) RunHistory.Record(RunHistory.Run.Abandoned(dropped));
-        }
+        Data dropped = Read();
+        if (dropped != null) RunHistory.Record(RunHistory.Run.Abandoned(dropped));
         Delete();
     }
 
