@@ -40,7 +40,7 @@ def place(text, nl, key, value):
         value = str(TARGETS.index(value))
     if key == "offset":
         value = "{x: %s, y: %s, z: %s}" % tuple(value.split("/"))
-    last = re.compile(r"    rotationOffset: [^\r\n]*").search(text, vfx).end()
+    last = re.compile(r"    offset: [^\r\n]*(?:\r?\n    rotationOffset: [^\r\n]*)?").search(text, vfx).end()
     if not text.startswith(nl + "    placement:", last):
         block = "".join(nl + line for line in ("    placement:", "      enabled: 1", "      target: 5", "      offset: {x: 0, y: 0.5, z: 0}", "      delay: 0", "      detached: 0"))
         text = text[:last] + block + text[last:]

@@ -4,8 +4,8 @@ using UnityEngine;
 
 /// <summary>
 /// Where and when a VFX of an ability plays in the edition that times the attacks (<c>attackTiming</c> of its profile, the Anniversary), in place of
-/// the target, offset and delay of its <see cref="VFXInfo"/>, which stay the Classic's. On the ability rather than on the prefab
-/// (<see cref="VFXAnchor"/>): a player's attack and an enemy's pattern share a prefab, not a body nor a clip
+/// the target, offset and delay of its <see cref="VFXInfo"/>, which stay the Classic's. On the ability rather than on the prefab:
+/// a player's attack and an enemy's pattern share a prefab, not a body nor a clip
 /// </summary>
 [Serializable]
 public class VFXPlacement
