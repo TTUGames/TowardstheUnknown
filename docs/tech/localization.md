@@ -21,7 +21,7 @@ Renaming an artifact, an entity or an enemy pattern asset requires renaming its 
 
 ## Language
 
-The startup language is the one chosen in the options (saved by `Localization.SelectLanguage` under `Language`, `Loc.LanguageKey`), otherwise the computer's (`Application.systemLanguage`), otherwise English: the package's `StartupLanguageSelector`, first of the Localization Settings' selectors, then `SystemLocaleSelector` and `SpecificLocaleSelector` (en). The options list a button per available locale. The UXML texts and `LocalizedLabel` keys follow by themselves; the HUD rewrites its timeline, and `InventoryScreen` its character sheet, grid count and shown artifact, on `LocalizationSettings.SelectedLocaleChanged`. An `Artifact` reads its texts (`Title`, `Description`, `EffectDescription`, `RangeDescription`, `CooldownDescription`) at each call, so a tooltip or the inventory shows them in the current language.
+The startup language is the one chosen in the options (saved by `Loc.SelectLanguage` under `Language`, `Loc.LanguageKey`), otherwise the computer's (`Application.systemLanguage`), otherwise English: the package's `StartupLanguageSelector`, first of the Localization Settings' selectors, then `SystemLocaleSelector` and `SpecificLocaleSelector` (en). The options list a button per available locale. The UXML texts and `LocalizedLabel` keys follow by themselves; the HUD rewrites its timeline, and `InventoryScreen` its character sheet, grid count and shown artifact, on `LocalizationSettings.SelectedLocaleChanged`. An `Artifact` reads its texts (`Title`, `Description`, `EffectDescription`, `RangeDescription`, `CooldownDescription`) at each call, so a tooltip or the inventory shows them in the current language.
 
 ## Style
 

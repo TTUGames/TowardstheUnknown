@@ -263,7 +263,7 @@ public class MainMenu : MonoBehaviour
         foreach (VisualElement other in new[] { home, optionsScreen, journalScreen, credits, disclaimer })
             other.EnableInClassList("open", other == screen);
         // The home focuses its first button only when no button opened a screen
-        if (focusFirst && (screen != home || opener == null)) MenuScreen.FocusFirst(screen);
+        if (focusFirst && (screen != home || opener == null)) UIFocus.FocusFirst(screen);
     }
 
     private void CloseDisclaimer()

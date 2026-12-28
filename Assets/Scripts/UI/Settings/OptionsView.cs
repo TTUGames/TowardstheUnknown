@@ -1,19 +1,18 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 using Laconiq.Core;
 using Laconiq.Input;
 using Laconiq.UITK;
+using Laconiq.Localization;
 
 /// <summary>
 /// Binds the settings view (Assets/UI/Menus/Options.uxml) shared by the main menu and the pause menu
 /// </summary>
 public class OptionsView
 {
-    private const string SelectedTabClassName = "options-tab--selected";
     private const string SelectedLanguageClassName = "outline-button--selected";
     private const string ValueClassName = "setting__value";
     private const string RelocalizingClassName = "options--relocalizing";
@@ -23,21 +22,18 @@ public class OptionsView
     private readonly VisualElement root;
     private readonly VisualElement languages;
     private readonly VisualElement editions;
-    private readonly List<VisualElement> tabs;
+    private readonly PageTabs tabs;
     private readonly List<VisualElement> pages;
     private readonly SecondClick resetConfirm;
     private readonly ControlsPage controls;
     // The controls' page, which ControlsPage resets; the others reset the settings they hold
     private readonly VisualElement controlsPage;
-    private int page;
     private readonly SlantedButton autoQuality;
     private readonly Label autoQualityResult;
     // The calibration's logo and its color at the default settings, from its style
     private readonly VisualElement calibrationMark;
     private UnityEngine.Color calibrationColor = UnityEngine.Color.black;
     private static readonly CustomStyleProperty<UnityEngine.Color> CalibrationColorProperty = new("--calibration-color");
-    // Whether the page keys are listened to: while the options are shown
-    private bool listening;
 
     /// <param name="root">The Options.uxml instance</param>
     /// <param name="back">Called by the back button</param>
@@ -78,8 +74,8 @@ public class OptionsView
         resetConfirm = new SecondClick(reset, "MenuConfirm");
         reset.clicked += () => {
             if (Edition.Profile.confirmations && !resetConfirm.Confirm()) return;
-            if (pages[page] == controlsPage) controls.ResetToDefault();
-            else ResetToDefault(pages[page]);
+            if (pages[tabs.Shown] == controlsPage) controls.ResetToDefault();
+            else ResetToDefault(pages[tabs.Shown]);
         };
         root.Q<Button>("Back").clicked += back;
         autoQuality = root.Q<SlantedButton>("AutoQuality");
@@ -106,27 +102,9 @@ public class OptionsView
 
         controlsPage = root.Q("Controls");
         controls = new ControlsPage(controlsPage);
-        tabs = root.Query(className: "options-tab").ToList();
         pages = root.Query(className: "options__page").ToList();
-        // A page that scrolls brings the setting the keyboard or the gamepad focuses into view
-        foreach (VisualElement shown in pages)
-            if (shown is ScrollView scroll)
-                scroll.RegisterCallback<FocusInEvent>(evt => {
-                    if (evt.target is VisualElement focused && scroll.contentContainer.Contains(focused)) scroll.ScrollTo(focused);
-                });
-        for (int i = 0; i < tabs.Count; i++)
-        {
-            int index = i;
-            ((Button)tabs[i]).clicked += () => ShowPage(index);
-        }
-
-        // The keys turning the pages, as the device played with names them (Q and E, LB and RB), on each side of the tabs; clicking one turns the page too
-        Label previousKey = root.Q<Label>("PreviousPageKey");
-        Label nextKey = root.Q<Label>("NextPageKey");
-        previousKey.RegisterCallback<ClickEvent>(_ => TurnPage(-1));
-        nextKey.RegisterCallback<ClickEvent>(_ => TurnPage(1));
-        KeyCap.Bind(previousKey, () => GameInput.Controls.Menus.PreviousPage, "\u2039 {0}");
-        KeyCap.Bind(nextKey, () => GameInput.Controls.Menus.NextPage, "{0} \u203A");
+        tabs = new PageTabs(root.Query<Button>(className: "options-tab").ToList(), pages, root.Q<Label>("PreviousPageKey"), root.Q<Label>("NextPageKey"));
+        tabs.Turned += _ => OnPageShown();
 
         calibrationMark = root.Q(className: "calibration__mark");
         calibrationMark.RegisterCallback<CustomStyleResolvedEvent>(_ => {
@@ -138,9 +116,9 @@ public class OptionsView
         foreach (Locale locale in LocalizationSettings.AvailableLocales.Locales)
         {
             SlantedButton button = AddChoice(languages, locale);
-            button.text = LanguageName(locale);
+            button.text = Loc.DisplayName(locale);
             button.clicked += () => {
-                Localization.SelectLanguage(locale);
+                Loc.SelectLanguage(locale);
                 HighlightLanguage();
                 // The values are written as the language writes numbers
                 foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
@@ -192,7 +170,7 @@ public class OptionsView
         root.EnableInClassList("hidden", !show);
         resetConfirm.Cancel();
         controls.Cancel();
-        ListenPageKeys(show);
+        tabs.Listen(show);
         // The sliders write as they move: written to disk once the options close, so that a crash doesn't lose them
         if (!show)
         {
@@ -254,50 +232,17 @@ public class OptionsView
 
     private void ShowPage(int index)
     {
-        // The reset asked for, and a key awaited, belonged to the page left
-        bool turned = index != page;
-        if (turned) resetConfirm.Cancel();
-        controls.Cancel();
-        if (pages[index] == controlsPage) controls.Refresh();
-        page = index;
-        // The page turned fades in, as the journal's (PageTabs)
-        if (turned)
-        {
-            VisualElement shown = pages[index];
-            shown.AddToClassList("page--turning");
-            shown.schedule.Execute(() => shown.RemoveFromClassList("page--turning")).StartingIn(16);
-        }
-        for (int i = 0; i < pages.Count; i++)
-        {
-            pages[i].EnableInClassList("hidden", i != index);
-            tabs[i].EnableInClassList(SelectedTabClassName, i == index);
-        }
+        tabs.Show(index);
+        OnPageShown();
     }
 
-
-    private void ListenPageKeys(bool listen)
+    // The reset asked for, and a key awaited, belonged to the page left
+    private void OnPageShown()
     {
-        if (listen == listening) return;
-        listening = listen;
-        var menus = GameInput.Controls.Menus;
-        if (listen)
-        {
-            menus.PreviousPage.performed += OnPreviousPage;
-            menus.NextPage.performed += OnNextPage;
-        }
-        else
-        {
-            menus.PreviousPage.performed -= OnPreviousPage;
-            menus.NextPage.performed -= OnNextPage;
-        }
+        resetConfirm.Cancel();
+        controls.Cancel();
+        if (pages[tabs.Shown] == controlsPage) controls.Refresh();
     }
-
-    private void OnPreviousPage(UnityEngine.InputSystem.InputAction.CallbackContext context) => TurnPage(-1);
-
-    private void OnNextPage(UnityEngine.InputSystem.InputAction.CallbackContext context) => TurnPage(1);
-
-    // To the next or previous page, the last one coming back to the first
-    private void TurnPage(int step) => ShowPage((page + step + pages.Count) % pages.Count);
 
     private SlantedButton Switch(GameSetting setting) => root.Q<SlantedButton>(setting.ToString());
 
@@ -310,16 +255,6 @@ public class OptionsView
         if (key == null) button.text = GameSettings.ChoiceText(setting, value);
         // A switch on reads in the accent; the other choices stay plain
         button.EnableInClassList(SelectedLanguageClassName, key == "OptionsOn");
-    }
-
-    /// <summary>
-    /// The name of a language in that language, capitalized: Français, English
-    /// </summary>
-    private static string LanguageName(Locale locale)
-    {
-        CultureInfo culture = locale.Identifier.CultureInfo;
-        string name = culture != null ? culture.NativeName : locale.LocaleName;
-        return name.Length > 0 ? char.ToUpper(name[0], culture ?? CultureInfo.InvariantCulture) + name.Substring(1) : name;
     }
 
     private void HighlightLanguage()
@@ -371,30 +306,11 @@ public class OptionsView
     /// A slider's value as shown after it, in percent as the selected language writes them: the volumes and the shake, the
     /// luminosity as the image's brightness (its exposure, in stops, turned into a factor: 100 % untouched), the contrast signed
     /// </summary>
-    private static string FormatValue(GameSetting setting, float value)
-    {
-        CultureInfo culture = Culture();
-        return setting switch {
-            GameSetting.Luminosity => Percent(UnityEngine.Mathf.Pow(2, value) * 100, false, culture),
-            GameSetting.Contrast => Percent(value, true, culture),
-            _ => Percent(value, false, culture),
-        };
-    }
-
-    private static CultureInfo Culture() =>
-        (LocalizationSettings.SelectedLocale != null ? LocalizationSettings.SelectedLocale.Identifier.CultureInfo : null) ?? CultureInfo.InvariantCulture;
-
-    /// <summary>
-    /// A percent as the selected language writes it ("42 %" in French), rounded
-    /// </summary>
-    public static string Percent(float value) => Percent(value, false, Culture());
-
-    // French writes a space before the percent sign (a plain one: the fonts may lack the no-break one)
-    private static string Percent(float value, bool signed, CultureInfo culture)
-    {
-        string number = UnityEngine.Mathf.RoundToInt(value).ToString(signed ? "+0;-0;0" : "0", culture);
-        return culture.TwoLetterISOLanguageName == "fr" ? number + " %" : number + "%";
-    }
+    private static string FormatValue(GameSetting setting, float value) => setting switch {
+        GameSetting.Luminosity => Loc.Percent(UnityEngine.Mathf.Pow(2, value)),
+        GameSetting.Contrast => (UnityEngine.Mathf.RoundToInt(value) > 0 ? "+" : "") + Loc.Percent(value / 100),
+        _ => Loc.Percent(value / 100),
+    };
 
     // The settings of a page are those whose control it holds, named after them (Options.uxml)
     private void ResetToDefault(VisualElement shownPage)

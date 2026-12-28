@@ -30,8 +30,8 @@ public class PageTabs
     /// </summary>
     public event Action<int> Turned;
 
-    /// <param name="previousKey">The label left of the tabs, written with the previous page's key; null for none</param>
-    public PageTabs(IReadOnlyList<Button> tabs, IReadOnlyList<VisualElement> pages, Label previousKey = null, Label nextKey = null)
+    /// <param name="previousKey">The label left of the tabs, written with the previous page's key</param>
+    public PageTabs(IReadOnlyList<Button> tabs, IReadOnlyList<VisualElement> pages, Label previousKey, Label nextKey)
     {
         this.tabs = tabs;
         this.pages = pages;
@@ -46,10 +46,10 @@ public class PageTabs
                 scroll.RegisterCallback<FocusInEvent>(evt => {
                     if (evt.target is VisualElement focused && scroll.contentContainer.Contains(focused)) scroll.ScrollTo(focused);
                 });
-        previousKey?.RegisterCallback<ClickEvent>(_ => Step(-1));
-        nextKey?.RegisterCallback<ClickEvent>(_ => Step(1));
-        if (previousKey != null) KeyCap.Bind(previousKey, () => GameInput.Controls.Menus.PreviousPage, "\u2039 {0}");
-        if (nextKey != null) KeyCap.Bind(nextKey, () => GameInput.Controls.Menus.NextPage, "{0} \u203A");
+        previousKey.RegisterCallback<ClickEvent>(_ => Step(-1));
+        nextKey.RegisterCallback<ClickEvent>(_ => Step(1));
+        KeyCap.Bind(previousKey, () => GameInput.Controls.Menus.PreviousPage, "\u2039 {0}");
+        KeyCap.Bind(nextKey, () => GameInput.Controls.Menus.NextPage, "{0} \u203A");
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public class PageTabs
         Shown = index;
         for (int i = 0; i < pages.Count; i++)
         {
-            if (i < tabs.Count) tabs[i].EnableInClassList(SelectedClassName, i == index);
+            tabs[i].EnableInClassList(SelectedClassName, i == index);
             pages[i].EnableInClassList("hidden", i != index);
         }
         VisualElement page = pages[index];
@@ -105,14 +105,5 @@ public class PageTabs
         if (!turned) return;
         page.AddToClassList(TurningClassName);
         page.schedule.Execute(() => page.RemoveFromClassList(TurningClassName)).StartingIn(16);
-    }
-
-    /// <summary>
-    /// Forgets the pages' scroll: they open at the top again
-    /// </summary>
-    public void ResetScroll()
-    {
-        for (int i = 0; i < offsets.Length; i++) offsets[i] = Vector2.zero;
-        if (Shown >= 0 && pages[Shown] is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
     }
 }

@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
+using System.Linq;
 
 /// <summary>
 /// The inventory menu (Assets/UI/Menus/Inventory.uxml): the player's grid, the character sheet or a chest's grid,
@@ -18,7 +19,7 @@ public class InventoryScreen : MonoBehaviour
     private const long RevealInterval = 160;
     // The UI keys of the rarities' names, by ArtifactRarity
     private const float MinRarityBrightness = 0.8f;
-    private static readonly string[] RarityKeys = { "RarityCommon", "RarityRare", "RarityEpic", "RarityLegendary" };
+    internal static readonly string[] RarityKeys = { "RarityCommon", "RarityRare", "RarityEpic", "RarityLegendary" };
     private const string WarningShownClassName = "chest-warning--shown";
     private static readonly CustomStyleProperty<string> confirmDurationProperty = new("--confirm-duration");
 
@@ -225,7 +226,7 @@ public class InventoryScreen : MonoBehaviour
             // Until the player presses one, the info shows the first artifact; the original's stayed empty
             // An artifact shown from a chest and left in it is lost: back to the first one (the original kept showing it)
             IReadOnlyList<Artifact> artifacts = GameScene.Player.Inventory.Data.Artifacts;
-            bool lost = shownArtifact != null && !Contains(artifacts, shownArtifact);
+            bool lost = shownArtifact != null && !artifacts.Contains(shownArtifact);
             if ((shownArtifact == null || lost) && artifacts.Count > 0 && Edition.Profile.prefillArtifactInfo) ShowDescription(artifacts[0]);
         }
         screen.EnableInClassList("open", open);
@@ -262,13 +263,6 @@ public class InventoryScreen : MonoBehaviour
     {
         warningEnd?.Pause();
         chestWarning?.RemoveFromClassList(WarningShownClassName);
-    }
-
-    private static bool Contains(IReadOnlyList<Artifact> artifacts, Artifact artifact)
-    {
-        for (int i = 0; i < artifacts.Count; i++)
-            if (artifacts[i] == artifact) return true;
-        return false;
     }
 
     /// <summary>
@@ -350,7 +344,7 @@ public class InventoryScreen : MonoBehaviour
 
         //The antechamber and the boss room are Drareg's garden, the rest of the Rift is the absolute zero
         //The test scenes load a single room, without a map
-        Room room = GameScene.Map != null ? GameScene.Map.CurrentRoom : null;
+        Room room = GameScene.CurrentRoom;
         bool inGarden = room != null && room.type.IsGarden();
         playerInfoPanel.Q<LocalizedLabel>("ZoneTitle").key = inGarden ? "ZoneInfoGardenHeader" : "ZoneInfoZeroHeader";
         playerInfoPanel.Q<LocalizedLabel>("ZoneText").key = inGarden ? "ZoneInfoGardenContent" : "ZoneInfoZeroContent";

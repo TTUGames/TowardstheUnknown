@@ -1,7 +1,5 @@
 using Laconiq.Localization;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 /// <summary>
 /// The game's tables and texts over com.laconiq.localization (<see cref="Loc"/>), which loads the tables before the first
@@ -21,16 +19,6 @@ public static class Localization
         Loc.LanguageKey = "Language";
         Loc.DefaultTable = UITable;
     }
-
-    /// <summary>
-    /// The code of the language chosen in the options, empty if the player never chose one
-    /// </summary>
-    public static string SavedLanguage => Loc.SavedLanguage;
-
-    /// <summary>
-    /// Switches the texts to <paramref name="locale"/> and keeps it for the next launches
-    /// </summary>
-    public static void SelectLanguage(Locale locale) => Loc.SelectLanguage(locale);
 
     /// <summary>
     /// Gets a text, formatted with the arguments if it is a smart string. Its damage and block tags are colored by the

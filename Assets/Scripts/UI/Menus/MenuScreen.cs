@@ -8,7 +8,7 @@ using Laconiq.UITK;
 /// </summary>
 public static class MenuScreen
 {
-    public const string CapsClassName = "caps";
+    public const string CapsClassName = MenuBehaviours.CapsClass;
     // In capitals with the original's case only (EditionProfile.originalCase), or only without it
     private const string OriginalCapsClassName = "caps--original";
     private const string NewCapsClassName = "caps--new";
@@ -63,53 +63,8 @@ public static class MenuScreen
                 sounds.buttonHover.Post(soundEmitter);
             navigating = false;
         }, TrickleDown.TrickleDown);
-        // A click focuses the button: the focus is only kept for keyboard and gamepad navigation
-        root.RegisterCallback<PointerLeaveEvent>(evt => {
-            if (evt.target is Button button && button.focusController?.focusedElement == button)
-                button.Blur();
-        }, TrickleDown.TrickleDown);
-
-        // The localized texts can arrive after the setup
-        root.Query<TextElement>(className: CapsClassName).ForEach(Uppercase);
-        root.RegisterCallback<ChangeEvent<string>>(evt => {
-            if (evt.target is TextElement text && text.ClassListContains(CapsClassName))
-                Uppercase(text);
-        }, TrickleDown.TrickleDown);
-    }
-
-    /// <summary>
-    /// Focuses the first button shown in <paramref name="container"/> as soon as its screen is displayed (its visibility comes
-    /// with its fade, a second at most), so that the keyboard and the gamepad navigate it at once
-    /// </summary>
-    public static void FocusFirst(VisualElement container)
-    {
-        float until = Time.unscaledTime + 1;
-        bool done = false;
-        container.schedule.Execute(() => {
-            Button first = FirstShownButton(container);
-            if (first == null) return;
-            first.Focus();
-            done = true;
-        }).Every(0).Until(() => done || Time.unscaledTime > until);
-    }
-
-    private static Button FirstShownButton(VisualElement container) =>
-        container.Query<Button>().Where(button => button.focusable && button.enabledInHierarchy && button.IsShown()).First();
-
-    /// <summary>
-    /// Focuses the first button shown in <paramref name="container"/> on the first navigation move while nothing in it has the
-    /// focus: a screen where a reflex press of the submit key (Space) must not click a button
-    /// </summary>
-    public static void FocusFirstOnNavigation(VisualElement container)
-    {
-        container.RegisterCallback<NavigationMoveEvent>(evt => {
-            Focusable focused = container.focusController?.focusedElement;
-            if (focused is VisualElement element && container.Contains(element)) return;
-            Button first = FirstShownButton(container);
-            if (first == null) return;
-            first.Focus();
-            evt.StopPropagation();
-        }, TrickleDown.TrickleDown);
+        // The focus a click gives is only kept for the keyboard and the gamepad; the caps texts are uppercased, those arriving later too
+        MenuBehaviours.Setup(root, new MenuBehaviours.Options { Sounds = false, StaggerLists = false });
     }
 
     /// <summary>
@@ -148,7 +103,7 @@ public static class MenuScreen
         {
             if (text.ClassListContains(CapsClassName) == caps) return;
             text.EnableInClassList(CapsClassName, caps);
-            if (caps) Uppercase(text);
+            if (caps) text.text = MenuBehaviours.UppercaseOutsideTags(text.text);
             else if (text is ILocalizedText localized) localized.key = localized.key;
         }
         root.Query<TextElement>(className: OriginalCapsClassName).ForEach(text => Apply(text, original));
@@ -202,29 +157,5 @@ public static class MenuScreen
             Stagger();
             list.RegisterCallback<CustomStyleResolvedEvent>(_ => Stagger());
         });
-    }
-
-    private static void Uppercase(TextElement text)
-    {
-        string upper = UppercaseOutsideTags(text.text);
-        if (upper == text.text) return;
-        // A button's text is its own: SetValueWithoutNotify doesn't reach it (its change event comes back here, already upper)
-        if (text is Button button) button.text = upper;
-        else ((INotifyValueChanged<string>)text).SetValueWithoutNotify(upper);
-    }
-
-    // The rich text tags (<size=55%>) keep their case: the parser wouldn't read them uppercased
-    private static string UppercaseOutsideTags(string text)
-    {
-        if (text.IndexOf('<') < 0) return text.ToUpperInvariant();
-        var builder = new System.Text.StringBuilder(text.Length);
-        bool inTag = false;
-        foreach (char character in text)
-        {
-            if (character == '<') inTag = true;
-            builder.Append(inTag ? character : char.ToUpperInvariant(character));
-            if (character == '>') inTag = false;
-        }
-        return builder.ToString();
     }
 }

@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
+using Laconiq.Localization;
 
 /// <summary>
 /// The journal's history: the runs of the <see cref="RunHistory"/> under a line of totals, the best ranked run and the first
@@ -62,7 +63,7 @@ public class RunHistoryView
     {
         var parts = new List<string> {
             Localization.UI("HistoryRuns", RunTotals.Runs),
-            Localization.UI("HistoryVictories", RunTotals.Victories) + (RunTotals.Runs > 0 ? $" ({Mathf.RoundToInt(100f * RunTotals.Victories / RunTotals.Runs)} %)" : ""),
+            Localization.UI("HistoryVictories", RunTotals.Victories) + (RunTotals.Runs > 0 ? $" ({Loc.Percent((float)RunTotals.Victories / RunTotals.Runs)})" : ""),
         };
         if (RunTotals.FastestVictory > 0) parts.Add(string.Format(Localization.UI("HistoryFastest"), Localization.Clock(RunTotals.FastestVictory)));
         return Text(string.Join(" · ", parts), "history__totals");
@@ -115,7 +116,7 @@ public class RunHistoryView
         return line;
     }
 
-    private static Label Text(string value, string className)
+    internal static Label Text(string value, string className)
     {
         var label = new Label(value);
         label.AddToClassList(className);

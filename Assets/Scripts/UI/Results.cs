@@ -35,7 +35,7 @@ public class Results : MonoBehaviour
         SecondClick.Guard(screen.Q<SlantedButton>("ReplaySeed"), () => GameFlow.StartRun(GameScene.Map != null ? GameScene.Map.Seed : 0));
         SecondClick.Guard(screen.Q<SlantedButton>("MainMenu"), GameFlow.LoadMainMenu);
         // Not focused on opening: Space, which ends the turns, is also the submit key
-        MenuScreen.FocusFirstOnNavigation(screen);
+        UIFocus.FocusFirstOnNavigation(screen);
         // A click anywhere shows the score at once
         screen.RegisterCallback<PointerDownEvent>(_ => finishCount?.Invoke(), TrickleDown.TrickleDown);
     }

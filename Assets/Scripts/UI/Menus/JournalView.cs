@@ -156,7 +156,7 @@ public class JournalView : IDisposable
         Row("StatsVictories", RunTotals.Victories.ToString());
         Row("StatsDefeats", RunTotals.Defeats.ToString());
         Row("StatsAbandoned", RunTotals.Abandoned.ToString());
-        Row("StatsWinRate", runs > 0 ? $"{Mathf.RoundToInt(100f * RunTotals.Victories / runs)} %" : "–");
+        Row("StatsWinRate", runs > 0 ? Loc.Percent((float)RunTotals.Victories / runs) : "–");
         Row("StatsTime", Hours(RunTotals.Seconds));
         Row("StatsFastest", RunTotals.FastestVictory > 0 ? Localization.Clock(RunTotals.FastestVictory) : "–");
         Row("StatsBestScore", RunStats.BestScore > 0 ? Localization.Stat(RunStats.BestScore) : "–");
@@ -175,12 +175,8 @@ public class JournalView : IDisposable
     {
         var row = new VisualElement { focusable = true, tabIndex = 0 };
         row.AddToClassList("journal-stat");
-        var name = new Label(Localization.UI(key));
-        name.AddToClassList("journal-stat__name");
-        var text = new Label(value);
-        text.AddToClassList("journal-stat__value");
-        row.Add(name);
-        row.Add(text);
+        row.Add(RunHistoryView.Text(Localization.UI(key), "journal-stat__name"));
+        row.Add(RunHistoryView.Text(value, "journal-stat__value"));
         stats.Add(row);
     }
 

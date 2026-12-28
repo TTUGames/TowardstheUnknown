@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static RunHistoryView;
 
 /// <summary>
 /// The journal's compendium, in two pages: the bestiary, each enemy of <see cref="CompendiumData.enemies"/> shown once met
@@ -12,7 +13,6 @@ using UnityEngine.UIElements;
 /// </summary>
 public class CompendiumView
 {
-    private static readonly string[] RarityKeys = { "RarityCommon", "RarityRare", "RarityEpic", "RarityLegendary" };
     // From this range on, an attack reaches the whole room
     private const int UnlimitedRange = 100;
     // The cell size of the pieces shown
@@ -42,7 +42,7 @@ public class CompendiumView
         foreach (IGrouping<ArtifactRarity, ArtifactData> rarity in Artifacts.GroupBy(artifact => artifact.rarity).OrderBy(group => group.Key))
         {
             int held = rarity.Count(artifact => Discoveries.HasArtifact(artifact.name));
-            artifacts.Add(Text($"{Localization.UI(RarityKeys[(int)rarity.Key]).ToUpperInvariant()} · {held} / {rarity.Count()}", "compendium__section"));
+            artifacts.Add(Text($"{Localization.UI(InventoryScreen.RarityKeys[(int)rarity.Key]).ToUpperInvariant()} · {held} / {rarity.Count()}", "compendium__section"));
             foreach (ArtifactData artifact in rarity) artifacts.Add(ArtifactEntry(artifact));
         }
     }
@@ -247,12 +247,5 @@ public class CompendiumView
         title.Add(left);
         column.Add(title);
         return title;
-    }
-
-    private static Label Text(string value, string className)
-    {
-        var label = new Label(value);
-        label.AddToClassList(className);
-        return label;
     }
 }

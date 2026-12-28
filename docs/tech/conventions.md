@@ -87,7 +87,7 @@ Prefer events to per-frame polling and to gameplay calling the UI. Besides the [
 | `Discoveries.Discovered` (static: a first discovery, its ID and whether it is an enemy) | `JournalView` (builds its pages again), `DiscoveryToast` (the HUD's card) |
 | `Progress.Erased` (static: the history, totals, discoveries and best score erased from the options) | `JournalView` (builds its pages again) |
 | `GameInput.ModeChanged` (static: from the mouse and keyboard to a gamepad, or back) | `HudFocus`, `PadCursor` |
-| `GameInput.GlyphsChanged` (static: another device played with, a key rebound, or the defaults given back) | `KeyText` labels, `KeyCap.Bind` (the pages' keys of `OptionsView` and `PageTabs`), `Hud`, `HudHints`, `SkillsBar`, `InventoryScreen` |
+| `GameInput.GlyphsChanged` (static: another device played with, a key rebound, or the defaults given back) | `KeyText` labels, `KeyCap.Bind` (the pages' keys of `PageTabs`), `Hud`, `HudHints`, `SkillsBar`, `InventoryScreen` |
 | `ActionManager.QueueFree` | See [Action queue](architecture.md#action-queue) |
 
 Subscribe in `OnEnable` (or when a plain class is built) and unsubscribe in `OnDisable` (or `Dispose`); a listener of an object that can be destroyed first checks it for null before unsubscribing.

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using Laconiq.Core;
+using Laconiq.UITK;
 
 /// <summary>
 /// The pause menu (Assets/UI/Menus/PauseMenu.uxml), its options and the journal (<see cref="JournalView"/>), which the
@@ -79,7 +80,7 @@ public class UIPause : MonoBehaviour
             screen.focusController?.focusedElement?.Blur();
         else
         {
-            MenuScreen.FocusFirst(main);
+            UIFocus.FocusFirst(main);
             // The run's seeds (summary, the Classic's), not those of the journal's past runs
             screen.Query<SeedTag>().ForEach(seed => { if (!journalView.Contains(seed)) seed.Refresh(); });
             RefreshSummary();
@@ -100,7 +101,7 @@ public class UIPause : MonoBehaviour
         summary.AddToClassList("hidden");
         // The Classic's seed, outside the summary, hides with it (ClassicMenus.uss)
         screen.AddToClassList(OptionsOpenClassName);
-        MenuScreen.FocusFirst(screen.Q("Options"));
+        UIFocus.FocusFirst(screen.Q("Options"));
     }
 
     // The journal in the options' place: the panel widens, the summary hides
@@ -128,7 +129,7 @@ public class UIPause : MonoBehaviour
         panel.RemoveFromClassList(WidePanelClassName);
         panel.RemoveFromClassList(JournalPanelClassName);
         main.RemoveFromClassList("hidden");
-        if (wasShown && IsPaused) MenuScreen.FocusFirst(main);
+        if (wasShown && IsPaused) UIFocus.FocusFirst(main);
     }
 
     /// <summary>
