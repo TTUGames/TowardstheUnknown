@@ -1,6 +1,8 @@
 using Laconiq.Build;
 using UnityEditor;
 using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
@@ -29,5 +31,23 @@ public static class BuildSteps
         }
         Debug.Log($"[BuildSteps] {target} Addressables built in {result.Duration:F1}s");
         return true;
+    }
+}
+
+/// <summary>
+/// Ships the Release library of Wwise in every build but a development one. Left alone, the integration takes Profile,
+/// whose connection to the Wwise profiler listens on the network: Windows then asks the player to let the game through the
+/// firewall, over the menu. Runs just before AkBuildPreprocessor (order 0), which activates the library of the build
+/// </summary>
+public sealed class WwiseLibraryStep : IPreprocessBuildWithReport
+{
+    public int callbackOrder => -1;
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        bool development = (report.summary.options & BuildOptions.Development) != 0;
+        string config = development ? AkPluginActivatorConstants.CONFIG_PROFILE : AkPluginActivatorConstants.CONFIG_RELEASE;
+        AkWwiseProjectInfo.GetData().CurrentPluginConfig = config;
+        Debug.Log("[BuildSteps] Wwise library: " + config);
     }
 }

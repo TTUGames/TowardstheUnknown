@@ -29,6 +29,9 @@ try {
   # Le menu tourne un peu : ses sons, ses premieres images
   if ($ready) { Start-Sleep 5 }
   $alive = -not $p.HasExited
+  # Port du profileur de Wwise : ouvert par sa DLL Profile, jamais par la Release (BuildSteps). Le pare-feu de Windows
+  # demanderait au joueur d'autoriser le jeu, par-dessus le menu
+  $profiler = @(Get-NetUDPEndpoint -OwningProcess $p.Id -LocalPort 24024 -ErrorAction SilentlyContinue).Count -gt 0
 }
 finally {
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; $p.WaitForExit() }
@@ -36,6 +39,7 @@ finally {
   if (-not $hadLock) { Remove-Item $lock -ErrorAction SilentlyContinue }
 }
 $found = @(if (Test-Path $Log) { Select-String $Log -Pattern $errors })
+if ($profiler) { throw "La build embarque la DLL Profile de Wwise : elle ecoute sur le reseau (UDP 24024)" }
 if (-not $alive -or -not $ready -or $found.Count -gt 0) {
   $found | Select-Object -First 20 | ForEach-Object { Write-Host $_.Line }
   if (Test-Path $Log) { Write-Host '--- fin du Player.log'; Get-Content $Log -Tail 40 }
