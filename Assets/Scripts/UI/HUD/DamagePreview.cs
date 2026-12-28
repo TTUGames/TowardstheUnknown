@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Laconiq.UITK;
+using System.Linq;
 
 /// <summary>
 /// Over each entity the player's selected artifact would hit: the health it would lose, and whether the hit kills it for sure or may kill it,
@@ -51,13 +53,17 @@ public class DamagePreview : IDisposable
         label.text = (self ? "-" : "") + (minLoss == maxLoss ? minLoss.ToString() : minLoss + "-" + maxLoss)
             + (lethal ? "\n" + Localization.UI("PreviewLethal") : mayKill ? "\n" + Localization.UI("PreviewMayKill")
                 : sheds ? "\n" + Localization.UI("PreviewSheds") : "");
-        label.EnableInClassList("damage-preview--sheds", sheds && !lethal && !mayKill);
-        label.EnableInClassList("damage-preview--self", self);
-        label.RemoveFromClassList("damage-preview--armor");
-        label.RemoveFromClassList("damage-preview--heal");
-        label.EnableInClassList("damage-preview--lethal", lethal);
-        label.EnableInClassList("damage-preview--may-kill", mayKill && !lethal);
-        WorldLabels.Place(root, label, entity.transform.position, OffsetUp);
+        Place(label, entity, OffsetUp, self ? "self" : null, lethal ? "lethal" : mayKill ? "may-kill" : sheds ? "sheds" : null);
+    }
+
+    // The states of a label, reused from one preview to the next: damage-preview--<state>
+    private static readonly string[] states = { "self", "lethal", "may-kill", "sheds", "armor", "heal" };
+
+    // Places the label by the entity, wearing only the states given
+    private void Place(Label label, EntityStats entity, float offsetUp, params string[] shown)
+    {
+        foreach (string state in states) label.EnableInClassList("damage-preview--" + state, Array.IndexOf(shown, state) >= 0);
+        WorldProjection.Place(root, label, entity.transform.position, Camera.main, offsetUp);
     }
 
     /// <summary>
@@ -88,32 +94,14 @@ public class DamagePreview : IDisposable
         if (armor > 0) lines.Add(string.Format(Localization.UI("PreviewArmor"), armor));
         if (heals) lines.Add(healed > 0 ? string.Format(Localization.UI("PreviewHeal"), healed) : Localization.UI("PreviewHealthFull"));
         label.text = string.Join("\n", lines);
-        label.RemoveFromClassList("damage-preview--self");
-        label.RemoveFromClassList("damage-preview--lethal");
-        label.RemoveFromClassList("damage-preview--may-kill");
-        label.EnableInClassList("damage-preview--armor", armor > 0 && !heals);
-        label.EnableInClassList("damage-preview--heal", heals);
-        WorldLabels.Place(root, label, player.transform.position, GainOffsetUp);
+        Place(label, player, GainOffsetUp, heals ? "heal" : "armor");
         return true;
     }
 
-    // "Défense − · 2": the statuses the cast would put, on its targets or on the player, with their turns
-    private static string StatusLines(Artifact artifact, bool onCaster, bool hasTargets)
-    {
-        var lines = new List<string>();
-        void Add(CombatEffect effect, bool castEffect)
-        {
-            if (effect is not StatModifierEffect modifier || modifier.status == null) return;
-            // A cast effect falls on the caster whatever its side; a target's effect on its side, if there is a target
-            bool caster = castEffect || modifier.on == EffectTarget.Caster;
-            if (caster != onCaster || (!castEffect && !hasTargets)) return;
-            string line = Localization.UI("Status" + modifier.status.name) + " · " + modifier.duration;
-            if (!lines.Contains(line)) lines.Add(line);
-        }
-        foreach (CombatEffect effect in artifact.Data.effects) Add(effect, false);
-        if (onCaster) foreach (CombatEffect effect in artifact.Data.castEffects) Add(effect, true);
-        return string.Join("\n", lines);
-    }
+    // "Défense − · 2": the statuses among the effects, with their turns
+    private static string StatusLines(IEnumerable<CombatEffect> effects) => string.Join("\n", effects.OfType<StatModifierEffect>()
+        .Where(modifier => modifier.status != null)
+        .Select(modifier => Localization.UI("Status" + modifier.status.name) + " · " + modifier.duration).Distinct());
 
     // The statuses under the loss written in the label, or alone in a new one: the number of labels shown then
     private int AddStatuses(int shown, int lossLabel, EntityStats entity, string statuses)
@@ -126,17 +114,15 @@ public class DamagePreview : IDisposable
         }
         Label label = labels.Show(shown);
         label.text = statuses;
-        foreach (string className in new[] { "damage-preview--self", "damage-preview--lethal", "damage-preview--may-kill", "damage-preview--armor", "damage-preview--heal", "damage-preview--sheds" })
-            label.RemoveFromClassList(className);
-        WorldLabels.Place(root, label, entity.transform.position, OffsetUp);
+        Place(label, entity, OffsetUp);
         return shown + 1;
     }
 
     private void Show(Artifact artifact, IReadOnlyList<EntityStats> targets)
     {
         int shown = 0;
-        bool can = artifact != null && WorldLabels.CanPlace(root), damage = can && Edition.Profile.damagePreview;
-        string targetStatuses = damage ? StatusLines(artifact, false, targets.Count > 0) : "";
+        bool can = artifact != null && root.panel != null && Camera.main != null, damage = can && Edition.Profile.damagePreview;
+        string targetStatuses = damage && targets.Count > 0 ? StatusLines(artifact.Data.effects) : "";
         if (damage)
             foreach (EntityStats target in targets)
             {
@@ -152,7 +138,7 @@ public class DamagePreview : IDisposable
             }
         int selfLabel = -1;
         if (damage && ShowSelfDamage(artifact, labels.Show(shown))) selfLabel = shown++;
-        if (damage) shown = AddStatuses(shown, selfLabel, attack.Stats, StatusLines(artifact, true, targets.Count > 0));
+        if (damage) shown = AddStatuses(shown, selfLabel, attack.Stats, StatusLines(artifact.Data.castEffects));
         if (can && Edition.Profile.gainPreview && ShowGains(artifact, targets.Count, labels.Show(shown))) shown++;
         labels.HideFrom(shown);
         if (shown > 0) beat.Start(BeatInterval);

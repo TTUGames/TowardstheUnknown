@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
+using Laconiq.UITK;
+using Laconiq.Localization;
 
 /// <summary>
 /// The journal (Assets/UI/Menus/Journal.uxml), opened from the main menu and the pause: four pages behind tabs and the page

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Laconiq.UITK;
 
 public class Collectable : MonoBehaviour
 {
@@ -66,16 +67,10 @@ public class Collectable : MonoBehaviour
     private IEnumerator PopInRoutine() {
         Vector3 size = transform.localScale;
         for (float time = 0; time < popInDuration; time += Time.deltaTime) {
-            transform.localScale = size * EaseOutBack(time / popInDuration);
+            transform.localScale = size * UiAnim.EaseOutBack(time / popInDuration);
             yield return null;
         }
         transform.localScale = size;
-    }
-
-    private static float EaseOutBack(float t) {
-        const float overshoot = 1.70158f;
-        t -= 1;
-        return 1 + t * t * ((overshoot + 1) * t + overshoot);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

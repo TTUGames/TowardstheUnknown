@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Laconiq.UITK;
 
 /// <summary>
 /// The animated filter of an element (<see cref="ArtifactPiece"/>, the parts of a <see cref="HealthBar"/>), set many times a

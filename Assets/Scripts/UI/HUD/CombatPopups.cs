@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Laconiq.UITK;
+using System.Linq;
 
 /// <summary>
 /// Shows what happens to each entity over it: the health lost (bigger with the damage, the lethal hit in the accent color),
@@ -150,23 +152,10 @@ public class CombatPopups : IDisposable
         if (!Edition.Profile.detailedPopups) return;
         string stat = status.stat == StatusEffectData.Stat.DamageDealt ? "popup--attack" : "popup--defense";
         // A status cancelling the opposite one isn't on the entity afterwards: both are gone
-        if (!Has(entity, status)) Spawn(entity, Localization.UI("StatusCancelled"), 1, "popup--status", stat, "popup--cancelled");
+        StatusEffect applied = entity.StatusEffects.FirstOrDefault(effect => effect.Data == status);
+        if (applied == null) Spawn(entity, Localization.UI("StatusCancelled"), 1, "popup--status", stat, "popup--cancelled");
         // "Attaque − · 2": its turns, which the tooltip only told
-        else Spawn(entity, Localization.UI("Status" + status.name) + " · " + Duration(entity, status), 1, "popup--status", stat, status.isBuff ? "up" : "down");
-    }
-
-    private static int Duration(EntityStats entity, StatusEffectData status)
-    {
-        foreach (StatusEffect effect in entity.StatusEffects)
-            if (effect.Data == status) return effect.Duration;
-        return 0;
-    }
-
-    private static bool Has(EntityStats entity, StatusEffectData status)
-    {
-        foreach (StatusEffect effect in entity.StatusEffects)
-            if (effect.Data == status) return true;
-        return false;
+        else Spawn(entity, Localization.UI("Status" + status.name) + " · " + applied.Duration, 1, "popup--status", stat, status.isBuff ? "up" : "down");
     }
 
     private void OnEntityDied(EntityStats entity)
@@ -177,7 +166,7 @@ public class CombatPopups : IDisposable
 
     private Popup Spawn(EntityStats entity, string text, float scale, params string[] classes)
     {
-        if (!WorldLabels.CanPlace(root)) return null;
+        if (root.panel == null || Camera.main == null) return null;
         // The original's plain numbers don't stack: each one shows where the entity is
         bool detailed = Edition.Profile.detailedPopups;
 
@@ -192,7 +181,7 @@ public class CombatPopups : IDisposable
         var popup = new Popup { label = label, scale = scale, entity = entity.transform, world = entity.transform.position };
         if (detailed) Stack(entity.transform, popup);
         popup.offsetUp = (detailed ? OffsetUp : PlainOffsetUp) + popup.slot * StackStep;
-        WorldLabels.Place(root, label, popup.world, popup.offsetUp);
+        WorldProjection.Place(root, label, popup.world, Camera.main, popup.offsetUp);
         active.Add(popup);
         follow.Resume();
         // Its scale pops from 0 (Hud.uss) to its own, which grows with the damage; a plain number overshoots then settles
@@ -219,11 +208,11 @@ public class CombatPopups : IDisposable
     /// </summary>
     private void Follow()
     {
-        if (!WorldLabels.CanPlace(root)) return;
+        Camera camera = Camera.main;
         foreach (Popup popup in active)
         {
             if (popup.entity != null) popup.world = popup.entity.position;
-            WorldLabels.Place(root, popup.label, popup.world, popup.offsetUp);
+            WorldProjection.Place(root, popup.label, popup.world, camera, popup.offsetUp);
         }
     }
 

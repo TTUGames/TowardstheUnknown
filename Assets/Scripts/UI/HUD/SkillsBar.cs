@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Laconiq.UITK;
 
 /// <summary>
 /// The skills of the artifacts in the player's inventory. Clicking one attacks with it, hovering it shows its effects;

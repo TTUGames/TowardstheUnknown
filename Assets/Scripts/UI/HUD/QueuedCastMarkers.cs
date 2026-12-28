@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Laconiq.UITK;
 
 /// <summary>
 /// Over each target of the player's queued casts: their order in the queue, following the targets while they move
@@ -68,7 +69,6 @@ public class QueuedCastMarkers : IDisposable
 
     private void Place()
     {
-        if (!WorldLabels.CanPlace(root)) return;
         for (int i = 0; i < anchors.Count; i++)
         {
             Vector3 world = anchors[i]();
@@ -77,7 +77,7 @@ public class QueuedCastMarkers : IDisposable
                 labels[i].style.display = DisplayStyle.None;
                 continue;
             }
-            WorldLabels.Place(root, labels[i], world, OffsetUp);
+            WorldProjection.Place(root, labels[i], world, Camera.main, OffsetUp);
         }
     }
 }
