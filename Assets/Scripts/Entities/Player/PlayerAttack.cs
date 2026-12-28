@@ -226,14 +226,14 @@ public class PlayerAttack : MonoBehaviour, IPlayerMode
         if (previous != tile)
         {
             queuedMove = tile;
-            tile.IsMovePreview = true;
+            tile.IsQueuedMove = true;
         }
         return true;
     }
 
     private void DropQueuedMove()
     {
-        if (queuedMove != null) queuedMove.IsMovePreview = false;
+        if (queuedMove != null) queuedMove.IsQueuedMove = false;
         queuedMove = null;
     }
 

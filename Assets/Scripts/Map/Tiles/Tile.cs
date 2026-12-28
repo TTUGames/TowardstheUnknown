@@ -51,6 +51,13 @@ public class Tile : MonoBehaviour
     private bool isMovePreview;
 
     /// <summary>
+    /// The player's queued move goes here (<see cref="PlayerAttack.QueueMove"/>): painted as a move preview, but apart from
+    /// it, so that an aim passing over the tile doesn't take it away
+    /// </summary>
+    public bool IsQueuedMove { get => isQueuedMove; set { if (isQueuedMove == value) return; isQueuedMove = value; Paint(); } }
+    private bool isQueuedMove;
+
+    /// <summary>
     /// Close enough to the boss for its coming ultimate to miss (<see cref="EditionProfile.ultimateRefuge"/>)
     /// </summary>
     public bool IsRefuge { get => isRefuge; set { if (isRefuge == value) return; isRefuge = value; Paint(); } }
@@ -85,14 +92,15 @@ public class Tile : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows the tile's strongest mark: target, move preview, threat, refuge, out of sight, then the selection
+    /// Shows the tile's strongest mark: target, move preview or queued move, refuge, threat, out of sight, then the
+    /// selection. The refuge only shows while the ultimate comes, whose threat covers the whole board
     /// </summary>
     public void Paint() {
         if (overlay.IsBlinking) return;
         if (IsTarget) overlay.Show(TileOverlay.Mark.Target);
-        else if (IsMovePreview) overlay.Show(TileOverlay.Mark.MovePreview);
-        else if (IsThreat) overlay.Show(TileOverlay.Mark.Threat);
+        else if (IsMovePreview || IsQueuedMove) overlay.Show(TileOverlay.Mark.MovePreview);
         else if (IsRefuge) overlay.Show(TileOverlay.Mark.Refuge);
+        else if (IsThreat) overlay.Show(TileOverlay.Mark.Threat);
         else if (IsOutOfSight && Selection == SelectionType.NONE) overlay.Show(TileOverlay.Mark.OutOfSight);
         else overlay.SetSelectable(Selection);
     }
