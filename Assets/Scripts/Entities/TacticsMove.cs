@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -143,14 +144,18 @@ public class TacticsMove : MonoBehaviour {
         walked = 0;
         distanceToTarget = path.Count;
         if (spendMovementPoints && turnSystem.IsCombat) stats.UseMovement(distanceToTarget);
-        ActionManager.AddToTop(new MoveAction(this));
+        ActionManager.AddToTop(new WaitUntilAction(() => {
+            Advance();
+            if (!IsMoving) Tile.ResetTargetTiles();
+            return !IsMoving;
+        }));
     }
 
     /// <summary>
     /// Advances the move by a frame: the frame's time left once a tile is reached goes on to the next one, so that
     /// the entity doesn't stop for a frame on each tile
     /// </summary>
-    public void Advance() {
+    private void Advance() {
         float time = Time.deltaTime;
         while (true) {
             if (path.Count == 0) {
@@ -237,6 +242,32 @@ public class TacticsMove : MonoBehaviour {
         if (entityAnimator == null) return;
         entityAnimator.SetLocomotion(isWalking, isRunning);
         if (!isWalking && !isRunning) entityAnimator.SetLocomotionPace(1);
+    }
+
+    // The turn under way towards a cast's target
+    private Coroutine turn;
+
+    /// <summary>
+    /// Turns the entity over the seconds given, eased in and out, or at once for 0: the turn under way gives way to it
+    /// </summary>
+    public void TurnTo(Quaternion facing, float seconds)
+    {
+        if (turn != null) StopCoroutine(turn);
+        turn = null;
+        if (seconds > 0) turn = StartCoroutine(Turning(facing, seconds));
+        else transform.rotation = facing;
+    }
+
+    private IEnumerator Turning(Quaternion facing, float seconds)
+    {
+        Quaternion from = transform.rotation;
+        for (float time = 0; time < seconds; time += Time.deltaTime)
+        {
+            transform.rotation = Quaternion.Slerp(from, facing, Mathf.SmoothStep(0, 1, time / seconds));
+            yield return null;
+        }
+        transform.rotation = facing;
+        turn = null;
     }
 
     protected virtual void ClearSelectableTiles() => selectableTiles.Clear();

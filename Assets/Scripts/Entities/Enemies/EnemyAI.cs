@@ -88,7 +88,9 @@ public class EnemyAI : EntityTurn
         if (!await WaitForActions()) return;
         // Out of reach, it ends its turn facing its target rather than where its last step led (EditionProfile.faceTargetAfterMove)
         if (!attack.TryAttack(CurrentTarget) && Edition.Profile.faceTargetAfterMove) {
-            ActionManager.AddToBottom(new TurnTowardsAction(transform, CurrentTarget.transform.position, FaceTargetSpeed));
+            Vector3 point = CurrentTarget.transform.position;
+            //Done once it faces the point, or with nothing to face: the entity is gone, or stands on the point
+            ActionManager.AddToBottom(new WaitUntilAction(() => this == null || Facing.TurnTowards(transform, point - transform.position, FaceTargetSpeed * Time.deltaTime, 1e-4f) < 0.5f));
         }
         if (!await WaitForActions()) return;
         EndTurn();
