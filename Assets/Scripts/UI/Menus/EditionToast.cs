@@ -18,16 +18,14 @@ public class EditionToast : MonoBehaviour
 
     public static void Show(string text)
     {
-        // Inactive until configured: the UIDocument joins its panel in OnEnable
+        // Inactive until configured: the panel component joins its panel in OnEnable
         var go = new GameObject(nameof(EditionToast));
         go.SetActive(false);
         DontDestroyOnLoad(go);
-        UIDocument document = go.AddComponent<UIDocument>();
-        document.panelSettings = GameAssets.Instance.panelSettings;
-        document.sortingOrder = SortingOrder;
+        Component panel = PanelRoot.Add(go, GameAssets.Instance.panelSettings, SortingOrder);
         EditionToast toast = go.AddComponent<EditionToast>();
         go.SetActive(true);
-        toast.StartCoroutine(toast.Announce(document.rootVisualElement, text));
+        PanelScreen.OnBuilt(panel, root => toast.StartCoroutine(toast.Announce(root, text)));
     }
 
     private IEnumerator Announce(VisualElement root, string text)

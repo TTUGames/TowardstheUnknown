@@ -9,7 +9,7 @@ using Laconiq.UITK;
 /// </summary>
 public class UIPause : MonoBehaviour
 {
-    [SerializeField] private UIDocument document;
+    [SerializeField] private PanelRenderer document;
     [SerializeField] private UISounds sounds;
     [SerializeField] private ChangeUI changeUI;
     [SerializeField, Tooltip("The enemies and artifacts the journal's compendium lists")] private CompendiumData compendium;
@@ -27,10 +27,11 @@ public class UIPause : MonoBehaviour
     private VisualElement summary;
     private const string OptionsOpenClassName = "pause--options";
 
-    // The UIDocument builds its tree in OnEnable, before any Start
-    private void Start()
+    private void Start() => PanelScreen.OnBuilt(document, Build);
+
+    private void Build(VisualElement root)
     {
-        screen = document.rootVisualElement.Q("Pause");
+        screen = root.Q("Pause");
         main = screen.Q("Main");
         panel = main.parent;
         summary = screen.Q("RunSummary");
@@ -69,6 +70,8 @@ public class UIPause : MonoBehaviour
 
     public void ToggleOptions(bool state)
     {
+        // Not built yet, the scene's first frame: the focus lost then doesn't open it
+        if (screen == null) return;
         // The original's pause was silent
         if (state != IsPaused && Edition.Profile.extraUISounds) (state ? sounds.pauseOpen : sounds.pauseClose).Post(gameObject);
         IsPaused = state;

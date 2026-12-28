@@ -20,7 +20,7 @@ public class MainMenu : MonoBehaviour
 {
     private const string DisclaimerSeenKey = "DisclaimerSeen";
 
-    [SerializeField] private UIDocument document;
+    [SerializeField] private PanelRenderer document;
     [SerializeField] private UISounds sounds;
     [SerializeField, Tooltip("Every artifact: the history draws the runs' final grids")] private ArtifactCatalog catalog;
     [SerializeField, Tooltip("The rarities' colors of the artifact pieces")] private RarityPalette rarityPalette;
@@ -44,10 +44,10 @@ public class MainMenu : MonoBehaviour
     // Continue was clicked on a save that could not be resumed: the button stays, disabled, saying so
     private bool continueFailed;
 
-    // The UIDocument builds its tree in OnEnable, before any Start
-    private void Start()
+    private void Start() => PanelScreen.OnBuilt(document, Build);
+
+    private void Build(VisualElement root)
     {
-        VisualElement root = document.rootVisualElement;
         home = root.Q("Home");
         optionsScreen = root.Q("OptionsScreen");
         credits = root.Q("Credits");

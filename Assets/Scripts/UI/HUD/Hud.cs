@@ -15,7 +15,7 @@ using Laconiq.Settings;
 /// </summary>
 public class Hud : MonoBehaviour
 {
-    [SerializeField] private UIDocument document;
+    [SerializeField] private PanelRenderer document;
     [SerializeField] private ChangeUI changeUI;
     [SerializeField] private UISounds sounds;
 
@@ -44,11 +44,18 @@ public class Hud : MonoBehaviour
 
     // Used by the map from its Awake, before the HUD is built
     public MinimapPanel Minimap { get; } = new();
+    private VisualElement root;
     private SlantedWipe fade;
+
     /// <summary>
-    /// The room transition's wipe, in the 16:9 area. Read from the document, which the map can use before the HUD's Start
+    /// The panel gave its root and the HUD is built, a frame after the scene starts: the map waits for it before the first room
     /// </summary>
-    public SlantedWipe Fade => fade ??= document.rootVisualElement.Q<SlantedWipe>("Fade");
+    public bool IsBuilt => root != null;
+
+    /// <summary>
+    /// The room transition's wipe, in the 16:9 area, null until the HUD is built
+    /// </summary>
+    public SlantedWipe Fade => fade ??= root?.Q<SlantedWipe>("Fade");
 
     /// <summary>
     /// The shield and heal colors of the UI, for the feedbacks in the world (<c>--world-shield-color</c>, <c>--world-heal-color</c>
@@ -63,14 +70,15 @@ public class Hud : MonoBehaviour
     public bool TryGetColor(CustomStyleProperty<Color> property, out Color color)
     {
         color = default;
-        VisualElement hud = document != null && document.rootVisualElement != null ? document.rootVisualElement.Q(className: "hud") : null;
+        VisualElement hud = root?.Q(className: "hud");
         return hud != null && hud.customStyle.TryGetValue(property, out color);
     }
 
-    // The UIDocument builds its tree in OnEnable, before any Start
-    private void Start()
+    private void Start() => PanelScreen.OnBuilt(document, Build);
+
+    private void Build(VisualElement root)
     {
-        VisualElement root = document.rootVisualElement;
+        this.root = root;
         // The original's HUD buttons were silent
         MenuScreen.Setup(root, gameObject, sounds, originalSounds: false);
 
@@ -306,7 +314,7 @@ public class Hud : MonoBehaviour
     /// <param name="screenPosition">In pixels, from the bottom left corner</param>
     public bool IsPointerOver(Vector2 screenPosition)
     {
-        IPanel panel = document.rootVisualElement?.panel;
+        IPanel panel = root?.panel;
         if (panel == null) return false;
         Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
         return panel.Pick(panelPosition) != null;

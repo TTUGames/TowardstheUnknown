@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 /// </summary>
 public class Results : MonoBehaviour
 {
-    [SerializeField] private UIDocument document;
+    [SerializeField] private PanelRenderer document;
     [SerializeField] private UISounds sounds;
     [SerializeField, Tooltip("The rarities' colors of the artifact pieces")] private RarityPalette rarityPalette;
     private VisualElement screen;
@@ -25,10 +25,11 @@ public class Results : MonoBehaviour
 
     public bool IsShown => screen != null && screen.ClassListContains("open");
 
-    // The UIDocument builds its tree in OnEnable, before any Start
-    private void Start()
+    private void Start() => PanelScreen.OnBuilt(document, Build);
+
+    private void Build(VisualElement root)
     {
-        screen = document.rootVisualElement.Q("Results");
+        screen = root.Q("Results");
         // The original's death screen buttons were silent
         MenuScreen.Setup(screen, gameObject, sounds, originalSounds: false);
         SecondClick.Guard(screen.Q<SlantedButton>("Restart"), () => GameFlow.StartRun());

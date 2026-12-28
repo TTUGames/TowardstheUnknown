@@ -20,7 +20,7 @@ public static class PlayerCommands
         switch (command.type)
         {
             case CommandType.Deploy:
-                return PlayerDeploy.InDeployPhase && !GameScene.UI.Fade.IsCovered;
+                return PlayerDeploy.InDeployPhase && GameScene.UI.Hud.IsBuilt && !GameScene.UI.Fade.IsCovered;
             case CommandType.Move:
             case CommandType.Cast:
             case CommandType.EndTurn:

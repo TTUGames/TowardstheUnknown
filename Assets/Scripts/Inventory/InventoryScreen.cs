@@ -23,7 +23,7 @@ public class InventoryScreen : MonoBehaviour
     private const string WarningShownClassName = "chest-warning--shown";
     private static readonly CustomStyleProperty<string> confirmDurationProperty = new("--confirm-duration");
 
-    [SerializeField] private UIDocument document;
+    [SerializeField] private PanelRenderer document;
     [SerializeField] private ChangeUI changeUI;
     [SerializeField] private UISounds sounds;
     [SerializeField, Tooltip("The rarities' colors of the artifact pieces")] private RarityPalette rarityPalette;
@@ -51,10 +51,11 @@ public class InventoryScreen : MonoBehaviour
     public bool IsOpen => screen != null && screen.ClassListContains("open");
     private bool IsChestOpen => chestPanel != null && !chestPanel.ClassListContains("hidden");
 
-    // The UIDocument builds its tree in OnEnable, before any Start
-    private void Start()
+    private void Start() => PanelScreen.OnBuilt(document, Build);
+
+    private void Build(VisualElement root)
     {
-        screen = document.rootVisualElement.Q("Inventory");
+        screen = root.Q("Inventory");
         playerInfoPanel = screen.Q("PlayerInfo");
         chestPanel = screen.Q("Chest");
         chestWarning = screen.Q("ChestWarning");
@@ -210,6 +211,8 @@ public class InventoryScreen : MonoBehaviour
 
     public void Toggle()
     {
+        // Not built yet: the scene's first frame
+        if (screen == null) return;
         drag.CancelDrag();
         bool open = !IsOpen;
         // Closing loses the artifacts left in the chest: a first closing warns, the second one closes

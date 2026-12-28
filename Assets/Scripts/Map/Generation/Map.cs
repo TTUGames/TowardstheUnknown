@@ -218,6 +218,8 @@ public class Map : MonoBehaviour
 
         PlayerDeploy deploy = currentRoom.GetComponent<PlayerDeploy>();
         yield return deploy.DeployPlayer(player.transform, fromDirection);
+        // The scene's first room is ready before the HUD, which listens to the room's and the combat's events
+        while (!GameScene.UI.Hud.IsBuilt) yield return null;
         // The player's step in from the exit plays as the room is revealed, and ends before the player can act
         Coroutine step = deploy.EntryStep != null ? StartCoroutine(deploy.EntryStep) : null;
         if (fromDirection != Direction.NULL) yield return GameScene.UI.Fade.Reveal(unscaledTime: false);

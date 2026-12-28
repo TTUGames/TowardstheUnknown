@@ -15,7 +15,7 @@ using UnityEngine.UIElements;
 /// </summary>
 public class SplashScreen : MonoBehaviour
 {
-    [SerializeField] private UIDocument document;
+    [SerializeField] private PanelRenderer document;
     [SerializeField] private float fadeInDuration = 1f;
     [SerializeField] private float holdDuration = 2f;
     [SerializeField] private float fadeOutDuration = 1f;
@@ -53,7 +53,9 @@ public class SplashScreen : MonoBehaviour
             StartCoroutine(Then(GameAssets.Instance.classicSkin.Preload(), () => skinLoaded = true));
         }
 
-        VisualElement logo = document.rootVisualElement.Q("Logo");
+        VisualElement logo = null;
+        PanelScreen.OnBuilt(document, root => logo = root.Q("Logo"));
+        while (logo == null) yield return null;
         float alpha = 0f;
         while (alpha < 1f && !skipped)
         {

@@ -104,8 +104,8 @@ public static class Texts
     public static string Overflow()
     {
         var found = new List<string>();
-        foreach (UIDocument document in Object.FindObjectsByType<UIDocument>(FindObjectsInactive.Exclude))
-            foreach (TextElement text in document.rootVisualElement.Query<TextElement>().ToList())
+        foreach (PanelRenderer document in Object.FindObjectsByType<PanelRenderer>(FindObjectsInactive.Exclude).Where(d => Laconiq.UITK.PanelRoot.Get(d) != null))
+            foreach (TextElement text in Laconiq.UITK.PanelRoot.Get(document).Query<TextElement>().ToList())
             {
                 if (string.IsNullOrEmpty(text.text) || text.resolvedStyle.whiteSpace == WhiteSpace.Normal || !Shown(text)) continue;
                 float room = text.parent != null ? text.parent.contentRect.width : text.layout.width;
@@ -605,7 +605,7 @@ public static class Pointer
         Object.FindObjectsByType<TransitionTile>(FindObjectsInactive.Exclude).FirstOrDefault(e => direction == "ANY" || e.direction.ToString() == direction);
 
     internal static VisualElement HudRoot() =>
-        ((UIDocument)typeof(Hud).GetField("document", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(GameScene.UI.Hud)).rootVisualElement;
+        Laconiq.UITK.PanelRoot.Get((PanelRenderer)typeof(Hud).GetField("document", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(GameScene.UI.Hud));
 
     // The elements under a root matching a query: an element name, ".class" or a type name such as "HealthBar"
     internal static List<VisualElement> Find(VisualElement root, string query) =>
@@ -619,7 +619,7 @@ public static class Pointer
     static void MoveMouse(Vector2 screen) => Write(screen, ButtonDown);
 
     // The map runs the probes' coroutines in the game; a UI document in the menus' scenes, which have no map
-    internal static MonoBehaviour Host => GameScene.Map != null ? GameScene.Map : Object.FindAnyObjectByType<UIDocument>();
+    internal static MonoBehaviour Host => GameScene.Map != null ? GameScene.Map : Object.FindAnyObjectByType<MainMenu>();
 
     // The last position and button the probes gave the mouse, kept across the probes' assemblies
     internal static Vector2 CursorPosition
@@ -758,9 +758,9 @@ public static class Pointer
     /// </summary>
     public static string HoverUI(string query, int n, float x)
     {
-        var matches = Object.FindObjectsByType<UIDocument>(FindObjectsInactive.Exclude).OrderByDescending(d => d.sortingOrder)
-            .Where(d => d.rootVisualElement != null)
-            .SelectMany(d => Find(d.rootVisualElement, query).Where(e => e.resolvedStyle.display == DisplayStyle.Flex && e.resolvedStyle.visibility == Visibility.Visible && e.worldBound.width > 0))
+        var matches = Object.FindObjectsByType<PanelRenderer>(FindObjectsInactive.Exclude).OrderByDescending(d => d.sortingOrder)
+            .Select(d => Laconiq.UITK.PanelRoot.Get(d)).Where(root => root != null)
+            .SelectMany(root => Find(root, query).Where(e => e.resolvedStyle.display == DisplayStyle.Flex && e.resolvedStyle.visibility == Visibility.Visible && e.worldBound.width > 0))
             .ToList();
         VisualElement element = matches.ElementAtOrDefault(n);
         if (element == null) return $"no shown element {query} {n} ({matches.Count} found)";
@@ -1259,9 +1259,7 @@ public static class Studio
         if (!on) return "cursor off";
         var go = new GameObject("StudioCursor");
         go.SetActive(false);
-        var document = go.AddComponent<UIDocument>();
-        document.panelSettings = GameAssets.Instance.panelSettings;
-        document.sortingOrder = 2000;
+        Component panel = Laconiq.UITK.PanelRoot.Add(go, GameAssets.Instance.panelSettings, 2000);
         go.SetActive(true);
         var arrow = new VisualElement { pickingMode = PickingMode.Ignore };
         arrow.style.position = Position.Absolute;
@@ -1277,8 +1275,7 @@ public static class Studio
             p.fillColor = Color.white; p.Fill();
             p.strokeColor = Color.black; p.lineWidth = 2; p.Stroke();
         };
-        document.rootVisualElement.pickingMode = PickingMode.Ignore;
-        document.rootVisualElement.Add(arrow);
+        PanelScreen.OnBuilt(panel, root => { root.pickingMode = PickingMode.Ignore; root.Add(arrow); });
         go.AddComponent<CursorFollower>().Init(arrow);
         return "cursor on";
     }

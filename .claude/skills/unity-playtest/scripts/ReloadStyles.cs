@@ -9,5 +9,5 @@ public static class ReloadStyles { public static string Run(string paths) {
   foreach (var path in paths.Split(','))
     if (path.EndsWith(".uss") || path.EndsWith(".tss")) { AssetDatabase.ImportAsset(path.Trim(), ImportAssetOptions.ForceUpdate); sheets++; }
   int n = 0;
-  foreach (var d in Object.FindObjectsByType<UIDocument>()) { var ps = d.panelSettings; var t = ps.themeStyleSheet; ps.themeStyleSheet = null; ps.themeStyleSheet = t; n++; }
+  foreach (var d in Object.FindObjectsByType<PanelRenderer>()) { var ps = d.panelSettings; var t = ps.themeStyleSheet; ps.themeStyleSheet = null; ps.themeStyleSheet = t; n++; }
   return $"reimported {sheets} sheets, restyled panels {n}"; } }

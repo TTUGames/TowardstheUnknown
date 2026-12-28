@@ -79,6 +79,8 @@ public class PlayerDeploy : MonoBehaviour
         BoardPointer.TileClicked += Choose;
         GameEvents.StartDeploy();
 
+        // The scene's first room is ready before the HUD, whose panel comes a frame later
+        while (!GameScene.UI.Hud.IsBuilt) yield return null;
         yield return GameScene.UI.Fade.Reveal(unscaledTime: false);
         GameEvents.ShowDeployChoice(this);
 
