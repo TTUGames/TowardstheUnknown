@@ -3,7 +3,7 @@ using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
-/// The entity an effect is applied to
+/// The entity a <see cref="MoveEffect"/> moves
 /// </summary>
 public enum EffectTarget { Target, Caster }
 
@@ -17,31 +17,28 @@ public abstract class CombatEffect
     public abstract void Apply(EntityStats caster, EntityStats target);
 
     /// <summary>
-    /// The named values available in the localized effect description, such as {minDamage}
+    /// The named values available in the localized effect description, such as {minDamage}; <paramref name="onCaster"/> for an
+    /// effect of the cast, on the caster itself
     /// </summary>
-    public abstract IEnumerable<(string name, object value)> DescriptionArguments { get; }
-
-    protected static EntityStats Resolve(EffectTarget who, EntityStats caster, EntityStats target) => who == EffectTarget.Caster ? caster : target;
+    public abstract IEnumerable<(string name, object value)> DescriptionArguments(bool onCaster);
 }
 
 [System.Serializable]
 public class DamageEffect : CombatEffect
 {
-    public EffectTarget on = EffectTarget.Target;
     [HorizontalGroup, MinValue(0)] public int minDamage;
     [HorizontalGroup, MinValue("minDamage")] public int maxDamage;
     [Tooltip("Goes through the armor, straight to the health")] public bool ignoreArmor;
 
     public override void Apply(EntityStats caster, EntityStats target)
     {
-        EntityStats damaged = Resolve(on, caster, target);
         ActionManager.AddToBottom(() => {
             int rolled = GameRandom.Combat.Range(minDamage, maxDamage + 1);
-            damaged.TakeDamage(caster.DamageTo(damaged, rolled), ignoreArmor, maxDamage > minDamage ? (rolled - minDamage) / (float)(maxDamage - minDamage) : -1, damaged == caster);
+            target.TakeDamage(caster.DamageTo(target, rolled), ignoreArmor, maxDamage > minDamage ? (rolled - minDamage) / (float)(maxDamage - minDamage) : -1, target == caster);
         });
     }
 
-    public override IEnumerable<(string, object)> DescriptionArguments => on == EffectTarget.Caster
+    public override IEnumerable<(string, object)> DescriptionArguments(bool onCaster) => onCaster
         ? new (string, object)[] { ("minSelfDamage", minDamage), ("maxSelfDamage", maxDamage) }
         : new (string, object)[] { ("minDamage", minDamage), ("maxDamage", maxDamage) };
 }
@@ -49,41 +46,35 @@ public class DamageEffect : CombatEffect
 [System.Serializable]
 public class ArmorEffect : CombatEffect
 {
-    public EffectTarget on = EffectTarget.Caster;
     [MinValue(0)] public int armor;
 
     public override void Apply(EntityStats caster, EntityStats target) =>
-        ActionManager.AddToBottom(() => Resolve(on, caster, target).GainArmor(armor));
+        ActionManager.AddToBottom(() => target.GainArmor(armor));
 
-    public override IEnumerable<(string, object)> DescriptionArguments => new (string, object)[] { ("armor", armor) };
+    public override IEnumerable<(string, object)> DescriptionArguments(bool onCaster) => new (string, object)[] { ("armor", armor) };
 }
 
 [System.Serializable]
 public class HealEffect : CombatEffect
 {
-    public EffectTarget on = EffectTarget.Caster;
     [MinValue(0)] public int heal;
 
     public override void Apply(EntityStats caster, EntityStats target) =>
-        ActionManager.AddToBottom(() => Resolve(on, caster, target).Heal(heal));
+        ActionManager.AddToBottom(() => target.Heal(heal));
 
-    public override IEnumerable<(string, object)> DescriptionArguments => new (string, object)[] { ("heal", heal) };
+    public override IEnumerable<(string, object)> DescriptionArguments(bool onCaster) => new (string, object)[] { ("heal", heal) };
 }
 
 [System.Serializable]
 public class StatModifierEffect : CombatEffect
 {
-    public EffectTarget on = EffectTarget.Target;
     [Required, AssetsOnly] public StatusEffectData status;
     [MinValue(1), SuffixLabel("turns")] public int duration = 1;
 
-    public override void Apply(EntityStats caster, EntityStats target)
-    {
-        EntityStats bearer = Resolve(on, caster, target);
-        ActionManager.AddToBottom(() => bearer.AddStatusEffect(status, duration, bearer == caster));
-    }
+    public override void Apply(EntityStats caster, EntityStats target) =>
+        ActionManager.AddToBottom(() => target.AddStatusEffect(status, duration, target == caster));
 
-    public override IEnumerable<(string, object)> DescriptionArguments => status == null
+    public override IEnumerable<(string, object)> DescriptionArguments(bool onCaster) => status == null
         ? new (string, object)[0]
         : new (string, object)[] { (status.DurationArgument, duration) };
 }
@@ -103,12 +94,12 @@ public class MoveEffect : CombatEffect
 
     public override void Apply(EntityStats caster, EntityStats target)
     {
-        EntityStats movedEntity = Resolve(moved, caster, target);
+        EntityStats movedEntity = moved == EffectTarget.Caster ? caster : target;
         var dash = runs ? new TacticsMove.DashStyle(arrivalClip, arrivalSpeed, arrivalStrike / arrivalSpeed) : null;
         ActionManager.AddToBottom(new MoveTowardsAction(movedEntity, movedEntity == caster ? target : caster, distance, dash));
     }
 
     // The caster's own move has its name, so that it can't override the target's in an ability doing both (Rush charges, then knocks back)
-    public override IEnumerable<(string, object)> DescriptionArguments =>
+    public override IEnumerable<(string, object)> DescriptionArguments(bool onCaster) =>
         new (string, object)[] { (moved == EffectTarget.Caster ? "dashDistance" : "distance", Mathf.Abs(distance)) };
 }

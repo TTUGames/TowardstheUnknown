@@ -92,11 +92,11 @@ public class CompendiumBaker : AssetPostprocessor
             shape = pattern.range.shape,
             area = pattern.isAreaOfEffect,
         };
-        foreach (CombatEffect effect in pattern.castEffects.Concat(pattern.effects).Where(effect => effect != null))
+        foreach ((CombatEffect effect, bool onCaster) in pattern.castEffects.Select(effect => (effect, true)).Concat(pattern.effects.Select(effect => (effect, false))))
         {
             switch (effect)
             {
-                case DamageEffect damage when damage.on != EffectTarget.Caster:
+                case DamageEffect damage when !onCaster:
                     attack.minDamage += damage.minDamage;
                     attack.maxDamage += damage.maxDamage;
                     break;
@@ -107,13 +107,13 @@ public class CompendiumBaker : AssetPostprocessor
                         value = Mathf.Abs(move.distance), onCaster = caster });
                     break;
                 case ArmorEffect armor:
-                    attack.effects.Add(new CompendiumData.Effect { kind = CompendiumData.EffectKind.Armor, value = armor.armor, onCaster = armor.on == EffectTarget.Caster });
+                    attack.effects.Add(new CompendiumData.Effect { kind = CompendiumData.EffectKind.Armor, value = armor.armor, onCaster = onCaster });
                     break;
                 case HealEffect heal:
-                    attack.effects.Add(new CompendiumData.Effect { kind = CompendiumData.EffectKind.Heal, value = heal.heal, onCaster = heal.on == EffectTarget.Caster });
+                    attack.effects.Add(new CompendiumData.Effect { kind = CompendiumData.EffectKind.Heal, value = heal.heal, onCaster = onCaster });
                     break;
                 case StatModifierEffect status when status.status != null:
-                    attack.effects.Add(new CompendiumData.Effect { kind = CompendiumData.EffectKind.Status, status = status.status.name, turns = status.duration, onCaster = status.on == EffectTarget.Caster });
+                    attack.effects.Add(new CompendiumData.Effect { kind = CompendiumData.EffectKind.Status, status = status.status.name, turns = status.duration, onCaster = onCaster });
                     break;
             }
         }

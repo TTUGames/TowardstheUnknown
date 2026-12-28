@@ -94,16 +94,15 @@ public abstract class Ability
         {
             if (effect is StatModifierEffect modifier && modifier.status != null)
             {
-                EntityStats on = modifier.on == EffectTarget.Caster ? caster : target;
                 applied ??= new List<StatusEffectData>();
                 // Applied twice, a status only extends: it counts once
                 if (applied.Contains(modifier.status)) continue;
                 applied.Add(modifier.status);
-                float change = on.ModifierChangeIfApplied(modifier.status);
-                if (modifier.status.stat == StatusEffectData.Stat.DamageDealt && on == caster) dealt += change;
-                else if (modifier.status.stat == StatusEffectData.Stat.DamageReceived && on == target) received += change;
+                float change = target.ModifierChangeIfApplied(modifier.status);
+                if (modifier.status.stat == StatusEffectData.Stat.DamageDealt && target == caster) dealt += change;
+                else if (modifier.status.stat == StatusEffectData.Stat.DamageReceived) received += change;
             }
-            else if (effect is DamageEffect damage && damage.on == EffectTarget.Target)
+            else if (effect is DamageEffect damage)
             {
                 min += EntityStats.Scale(damage.minDamage, dealt, received);
                 max += EntityStats.Scale(damage.maxDamage, dealt, received);
@@ -114,18 +113,18 @@ public abstract class Ability
 
     /// <summary>
     /// The armor and health the caster would gain from the cast hitting <paramref name="targets"/> entities: its armor and
-    /// heal effects on itself (the cast effects once, the others once per target), the heal before its missing health caps it
+    /// heal effects on itself (the cast effects once, those of a cast on itself once per target), the heal before its missing health caps it
     /// </summary>
     public (int armor, int heal) PreviewGains(EntityStats caster, int targets)
     {
         int armor = 0, heal = 0;
         void Count(CombatEffect effect, int times)
         {
-            if (effect is ArmorEffect armorEffect && armorEffect.on == EffectTarget.Caster) armor += armorEffect.armor * times;
-            else if (effect is HealEffect healEffect && healEffect.on == EffectTarget.Caster) heal += healEffect.heal * times;
+            if (effect is ArmorEffect armorEffect) armor += armorEffect.armor * times;
+            else if (effect is HealEffect healEffect) heal += healEffect.heal * times;
         }
         foreach (CombatEffect effect in data.castEffects) Count(effect, 1);
-        foreach (CombatEffect effect in data.effects) Count(effect, targets);
+        if (data.target == caster.type) foreach (CombatEffect effect in data.effects) Count(effect, targets);
         return (armor, heal);
     }
 

@@ -110,9 +110,13 @@ public abstract class AbilityData : ScriptableObject
         get
         {
             Dictionary<string, object> arguments = new Dictionary<string, object>();
-            foreach (CombatEffect effect in castEffects.Concat(effects).Where(effect => effect != null))
-                foreach ((string name, object value) in effect.DescriptionArguments)
-                    arguments[name] = value;
+            void Add(IEnumerable<CombatEffect> list, bool onCaster)
+            {
+                foreach (CombatEffect effect in list)
+                    if (effect != null) foreach ((string name, object value) in effect.DescriptionArguments(onCaster)) arguments[name] = value;
+            }
+            Add(castEffects, true);
+            Add(effects, false);
             return arguments;
         }
     }
