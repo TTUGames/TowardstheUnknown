@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// The VFX of an open exit (RoomExit.prefab): opens with a reveal (the rim springs out, a flash, a band of light rising)
@@ -169,7 +170,7 @@ public class ExitPortal : MonoBehaviour
         float delay = player != null ? Mathf.Min(Vector3.Distance(player.position, transform.position) * delayPerMeter, maxDelay) : 0;
         if (delay > 0) yield return new WaitForSeconds(delay);
         // The ReducedMotion setting opens it at once, without its burst
-        for (float time = 0; time < revealDuration && !GameSettings.ReducedMotion; time += Time.deltaTime) {
+        for (float time = 0; time < revealDuration && !ComfortSettings.ReducedMotion; time += Time.deltaTime) {
             SetReveal(time / revealDuration);
             yield return null;
         }

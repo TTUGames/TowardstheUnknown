@@ -1,5 +1,6 @@
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// A short, gentle nudge of the camera when the side changes: when the enemies' turns begin, it eases a little towards the
@@ -110,7 +111,7 @@ public class TurnCameraFocus : MonoBehaviour
     private void MoveTo(Vector3 target, float seconds)
     {
         // The ReducedMotion setting keeps the camera still
-        if (GameSettings.ReducedMotion) target = Vector3.zero;
+        if (ComfortSettings.ReducedMotion) target = Vector3.zero;
         if (target == to) return; //Already there or on its way
         from = Offset;
         to = target;

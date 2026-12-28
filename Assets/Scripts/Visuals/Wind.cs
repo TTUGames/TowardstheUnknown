@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// The wind of the vegetation (Nature Lit, and Snow Lit with its wind on; see Rendering/Wind.hlsl): a breeze blowing the way the
@@ -170,7 +171,7 @@ public class Wind : MonoBehaviour
             gustBlowing = true;
             gustFront = start;
             gustScale = Random.Range(gustVariation.x, gustVariation.y) * placeStrength;
-            if (gustEffect != null && !GameSettings.ReducedMotion) gustEffect.Play(true);
+            if (gustEffect != null && !ComfortSettings.ReducedMotion) gustEffect.Play(true);
         }
         if (gustBlowing)
         {

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine.UIElements;
+using Laconiq.Settings;
 
 /// <summary>
 /// A faint red vignette around the screen while the player's health is low: it beats a few times when the health falls
@@ -55,7 +56,7 @@ public class LowHealthPanel : IDisposable
     private void Beat()
     {
         // The reduced animations keep the vignette dim
-        if (vignette.resolvedStyle.display == DisplayStyle.None || GameSettings.ReducedMotion) return;
+        if (vignette.resolvedStyle.display == DisplayStyle.None || ComfortSettings.ReducedMotion) return;
         beatStart = UnityEngine.Time.unscaledTime;
         beating ??= vignette.schedule.Execute(UpdateBeat).Every(BeatTick);
     }

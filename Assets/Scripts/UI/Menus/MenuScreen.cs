@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Laconiq.UITK;
+using Laconiq.Settings;
 
 /// <summary>
 /// Behaviours shared by the UI Toolkit menus
@@ -36,11 +37,11 @@ public static class MenuScreen
 
         // Enter events don't bubble: they are caught on their way down to the hovered button
         root.RegisterCallback<PointerEnterEvent>(evt => {
-            if (evt.target is Button button && button.enabledInHierarchy && Sounds())
+            if (IsButton(evt.target) && ((VisualElement)evt.target).enabledInHierarchy && Sounds())
                 sounds.buttonHover.Post(soundEmitter);
         }, TrickleDown.TrickleDown);
         root.RegisterCallback<ClickEvent>(evt => {
-            if (evt.target is Button && Sounds())
+            if (IsButton(evt.target) && Sounds())
                 sounds.buttonClick.Post(soundEmitter);
         });
         // A slider ticks as it moves, at most every --tick-interval
@@ -59,13 +60,16 @@ public static class MenuScreen
             root.schedule.Execute(() => navigating = false);
         }, TrickleDown.TrickleDown);
         root.RegisterCallback<FocusInEvent>(evt => {
-            if (navigating && evt.target is Button && Sounds())
+            if (navigating && IsButton(evt.target) && Sounds())
                 sounds.buttonHover.Post(soundEmitter);
             navigating = false;
         }, TrickleDown.TrickleDown);
         // The focus a click gives is only kept for the keyboard and the gamepad; the caps texts are uppercased, those arriving later too
         MenuBehaviours.Setup(root, new MenuBehaviours.Options { Sounds = false, StaggerLists = false });
     }
+
+    // The settings' choices are buttons too
+    private static bool IsButton(IEventHandler target) => target is Button or SlantedCycler;
 
     /// <summary>
     /// The <c>classic</c> class on the root while the Classic edition is shown: the Classic sheets (Classic.uss and its area
@@ -110,9 +114,6 @@ public static class MenuScreen
         root.Query<TextElement>(className: NewCapsClassName).ForEach(text => Apply(text, !original));
     }
 
-    // The text size setting's classes, by value: the first keeps the sheets' sizes
-    private static readonly string[] textSizeClassNames = { null, "text-scale-115", "text-scale-130" };
-
     /// <summary>
     /// The settings' classes on the root: <c>reduced-motion</c> while the reduced animations setting is on (the sheets' rules
     /// under it keep the sliding elements in place, they only fade, and the panels move at once) and the text size's
@@ -120,19 +121,19 @@ public static class MenuScreen
     /// </summary>
     private static void FollowSettings(VisualElement root)
     {
-        void Show(GameSetting setting)
+        void Show(Setting setting)
         {
-            root.EnableInClassList(ReducedMotionClassName, GameSettings.ReducedMotion);
-            for (int i = 1; i < textSizeClassNames.Length; i++) root.EnableInClassList(textSizeClassNames[i], GameSettings.TextSize == i);
+            root.EnableInClassList(ReducedMotionClassName, ComfortSettings.ReducedMotion);
+            ComfortSettings.ApplyTextSize(root);
         }
 
-        Show(default);
-        GameSettings.Changed += Show;
-        root.RegisterCallback<DetachFromPanelEvent>(_ => GameSettings.Changed -= Show);
+        Show(null);
+        SettingsRegistry.Changed += Show;
+        root.RegisterCallback<DetachFromPanelEvent>(_ => SettingsRegistry.Changed -= Show);
         root.RegisterCallback<AttachToPanelEvent>(_ => {
-            GameSettings.Changed -= Show;
-            GameSettings.Changed += Show;
-            Show(default);
+            SettingsRegistry.Changed -= Show;
+            SettingsRegistry.Changed += Show;
+            Show(null);
         });
     }
 

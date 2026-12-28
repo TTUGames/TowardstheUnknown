@@ -7,6 +7,7 @@ using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 using Laconiq.Input;
 using Laconiq.UITK;
+using Laconiq.Settings;
 
 /// <summary>
 /// The in game HUD (Assets/UI/Hud/Hud.uxml): player status and status effects, action button, timeline, skills bar,
@@ -124,7 +125,7 @@ public class Hud : MonoBehaviour
         changeUI.MenuChanged += OnMenuChanged;
         BoardPointer.TileHovered += OnTileHovered;
         BoardPointer.TileClicked += OnTileClicked;
-        GameSettings.Changed += OnSettingChanged;
+        ComfortSettings.ReducedMotion.Changed += OnReducedMotionChanged;
         GameInput.GlyphsChanged += WriteKeys;
     }
 
@@ -138,13 +139,13 @@ public class Hud : MonoBehaviour
         BoardPointer.TileHovered -= OnTileHovered;
         BoardPointer.TileClicked -= OnTileClicked;
         GameInput.GlyphsChanged -= WriteKeys;
-        GameSettings.Changed -= OnSettingChanged;
+        ComfortSettings.ReducedMotion.Changed -= OnReducedMotionChanged;
     }
 
     // The reduced animations changed in the options: the end turn button beats or stays lit at once
-    private void OnSettingChanged(GameSetting setting)
+    private void OnReducedMotionChanged()
     {
-        if (setting == GameSetting.ReducedMotion && player != null && actionButton != null) RefreshEndTurnBeat();
+        if (player != null && actionButton != null) RefreshEndTurnBeat();
     }
 
     /// <summary>

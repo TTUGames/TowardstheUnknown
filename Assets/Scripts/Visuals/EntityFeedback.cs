@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// Shows the hits and the death of an entity: hit VFX, white flash, a recoil of its model away from the attacker,
@@ -19,7 +20,7 @@ public class EntityFeedback : MonoBehaviour
     [SerializeField, Tooltip("The longest a death lasts, vanish included, whatever its clip"), SuffixLabel("s"), Min(0.1f)] private float maxDeathDuration = 4f;
     [SerializeField, Tooltip("At the end of the death, the corpse shrinks into the ground"), SuffixLabel("s")] private float vanishDuration = 0.35f;
     [SerializeField, Tooltip("The body stays where it fell, never removed (the player's, under the results), with the edition's death animation")] private bool keepsBody;
-    [SerializeField, Tooltip("Opacity of the white flash on a hit, times the flashes setting (GameSettings.Flashes)"), Range(0, 1)] private float flashStrength = 0.75f;
+    [SerializeField, Tooltip("Opacity of the white flash on a hit, times the flashes setting (ComfortSettings.Flashes)"), Range(0, 1)] private float flashStrength = 0.75f;
     [SerializeField, Tooltip("In real time, so that it shows through the hit stop"), SuffixLabel("s")] private float flashDuration = 0.18f;
 
     [BoxGroup("Recoil"), SerializeField, SuffixLabel("m"), Tooltip("Push of the model away from the attacker on the lightest hit taking health")] private float lightRecoil = 0.05f;
@@ -138,7 +139,7 @@ public class EntityFeedback : MonoBehaviour
     {
         for (float time = 0; time < flashDuration; time += Time.unscaledDeltaTime)
         {
-            flash.Set(flashStrength * GameSettings.Flashes * (1 - time / flashDuration));
+            flash.Set(flashStrength * ComfortSettings.Flashes * (1 - time / flashDuration));
             yield return null;
         }
         flash.Set(0);

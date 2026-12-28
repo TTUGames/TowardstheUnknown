@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 using Laconiq.Core;
 using Laconiq.Input;
+using Laconiq.Settings;
 using Laconiq.UITK;
 using Laconiq.Localization;
 
@@ -14,16 +16,25 @@ using Laconiq.Localization;
 public class OptionsView
 {
     private const string SelectedLanguageClassName = "outline-button--selected";
-    private const string ValueClassName = "setting__value";
     private const string RelocalizingClassName = "options--relocalizing";
     // Milliseconds the faded texts hold before fading back in: long enough for the style to take it
     private const long RelocalizingHold = 60;
+
+    // The UI keys of the choices, by value
+    private static readonly string[] textSizeKeys = { "@OptionsTextNormal", "@OptionsTextLarge", "@OptionsTextLarger" };
+    private static readonly string[] displayModeKeys = { "@OptionsWindowed", "@OptionsBorderless", "@OptionsExclusive" };
+    private static readonly string[] airKeys = { "@OptionsOff", "@OptionsQualityLow", "@OptionsQualityHigh" };
+    private static readonly string[] shadowKeys = { "@OptionsQualityLow", "@OptionsQualityHigh" };
+    private static readonly string[] backgroundAudioKeys = { "@OptionsBackgroundKeep", "@OptionsBackgroundLower", "@OptionsBackgroundMute" };
 
     private readonly VisualElement root;
     private readonly VisualElement languages;
     private readonly VisualElement editions;
     private readonly PageTabs tabs;
     private readonly List<VisualElement> pages;
+    private readonly OptionBindings bindings;
+    // The settings by control, for the reset of a page
+    private readonly List<(VisualElement control, Setting setting)> settings = new();
     private readonly SecondClick resetConfirm;
     private readonly ControlsPage controls;
     // The controls' page, which ControlsPage resets; the others reset the settings they hold
@@ -41,34 +52,11 @@ public class OptionsView
     {
         this.root = root;
         KeyText.Bind(root.Q<Label>("EditionShortcut"), "OptionsEditionShortcut", () => GameInput.Controls.Menus.SwitchEdition);
-        foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
-        {
-            GameSetting boundSetting = setting;
-            if (GameSettings.IsSwitch(setting))
-                Switch(setting).clicked += () => {
-                    // To the next value, back to the first after the last
-                    GameSettings.Set(boundSetting, GameSettings.Next(boundSetting));
-                    ShowSwitch(boundSetting);
-                    // The sync changes the frame rates the cap offers
-                    if (boundSetting == GameSetting.VSync) ShowSwitch(GameSetting.FrameRateCap);
-                    // The preset sets the details, which in turn make the preset or Custom
-                    if (Array.IndexOf(GraphicsQuality.Settings, boundSetting) >= 0) ShowQuality();
-                };
-            else
-            {
-                Slider slider = Slider(setting);
-                slider.fill = true;
-                // Its value, after it on its line
-                var value = new Label();
-                value.AddToClassList(ValueClassName);
-                slider.parent.Add(value);
-                slider.RegisterValueChangedCallback(evt => {
-                    GameSettings.Set(boundSetting, evt.newValue);
-                    value.text = FormatValue(boundSetting, evt.newValue);
-                    if (boundSetting is GameSetting.Luminosity or GameSetting.Contrast) GradeCalibration();
-                });
-            }
-        }
+        bindings = new OptionBindings(root);
+        BindGame();
+        BindVideo();
+        BindQuality();
+        BindAudio();
         // Resetting a page asks for a second click: a stray click would lose its settings
         var reset = root.Q<SlantedButton>("Reset");
         resetConfirm = new SecondClick(reset, "MenuConfirm");
@@ -112,6 +100,9 @@ public class OptionsView
             GradeCalibration();
         });
 
+        SettingsRegistry.Changed += ShowStates;
+        root.RegisterCallback<DetachFromPanelEvent>(_ => SettingsRegistry.Changed -= ShowStates);
+
         languages = root.Q("Languages");
         foreach (Locale locale in LocalizationSettings.AvailableLocales.Locales)
         {
@@ -120,9 +111,6 @@ public class OptionsView
             button.clicked += () => {
                 Loc.SelectLanguage(locale);
                 HighlightLanguage();
-                // The values are written as the language writes numbers
-                foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
-                    if (!GameSettings.IsSwitch(setting)) ShowSlider(setting, GameSettings.Get(setting));
             };
         }
 
@@ -146,11 +134,93 @@ public class OptionsView
             if (view == null || !IsShown) return;
             // Written by the code: the localized labels follow the language by themselves
             ShowLogErrors();
+            bindings.Refresh();
             view.AddToClassList(RelocalizingClassName);
             view.schedule.Execute(() => view.RemoveFromClassList(RelocalizingClassName)).StartingIn(RelocalizingHold);
         }
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         root.RegisterCallback<DetachFromPanelEvent>(_ => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged);
+    }
+
+    private void BindGame()
+    {
+        Bind("ScreenShake", ComfortSettings.ScreenShake);
+        Bind("ReduceImpact", ComfortSettings.ReducedImpact);
+        Bind("Flashes", ComfortSettings.Flashes);
+        Bind("TooltipDelay", ComfortSettings.TooltipDelay, OptionRows.Percent);
+        Bind("ReducedMotion", ComfortSettings.ReducedMotion);
+        Bind("TextSize", ComfortSettings.TextSize, size => textSizeKeys[size]);
+    }
+
+    private void BindVideo()
+    {
+        Bind("Luminosity", ComfortSettings.Brightness, OptionRows.Percent);
+        Bind("Contrast", ComfortSettings.Contrast, contrast => (contrast > 0 ? "+" : "") + OptionRows.Percent(contrast / 100));
+        // The name, the logo, then the slider
+        root.Q("Calibration").PlaceBehind(root.Q<SettingSlider>("Luminosity").Slider);
+        bindings.Bind(Control<OptionCycler>("Fullscreen", DisplaySettings.Mode), DisplaySettings.Mode, mode => displayModeKeys[(int)mode]);
+        bindings.Bind(Control<OptionCycler>("Resolution", DisplaySettings.Resolution),
+            () => DisplaySettings.Resolutions.Select(DisplaySettings.ResolutionText).ToList(),
+            () => DisplaySettings.ResolutionIndex, index => DisplaySettings.ResolutionIndex = index);
+        Bind("VSync", DisplaySettings.VSync);
+        bindings.Bind(Control<OptionCycler>("FrameRateCap", DisplaySettings.FrameRateCap), FrameRateTexts,
+            () => DisplaySettings.FrameRateIndex, index => DisplaySettings.FrameRateIndex = index);
+    }
+
+    private void BindQuality()
+    {
+        // The preset sets the details, which in turn make the preset or Custom
+        bindings.Bind(Control<OptionCycler>("Quality", GraphicsQuality.Preset), GraphicsQuality.Preset);
+        Bind("RenderScale", GraphicsQuality.RenderScale, OptionRows.Percent);
+        Bind("ReducedParticles", ComfortSettings.ReducedParticles);
+        Bind("AirQuality", GraphicsDetails.Air, step => airKeys[step]);
+        Bind("AmbientOcclusion", GraphicsDetails.AmbientOcclusion);
+        Bind("ShadowQuality", GraphicsDetails.Shadows, step => shadowKeys[step]);
+        Bind("WaterReflections", GraphicsDetails.WaterReflections);
+    }
+
+    private void BindAudio()
+    {
+        Bind("MasterVolume", VolumeSettings.Channel(VolumeSettings.Master));
+        Bind("MusicVolume", VolumeSettings.Channel(VolumeSettings.Music));
+        Bind("SFXVolume", VolumeSettings.Channel(VolumeSettings.Sfx));
+        Bind("AmbienceVolume", VolumeSettings.Channel(VolumeSettings.Ambiance));
+        Bind("UIVolume", VolumeSettings.Channel(VolumeSettings.Ui));
+        Bind("LowHealthAudio", GameSettings.LowHealthAudio);
+        bindings.Bind(Control<OptionCycler>("BackgroundAudio", VolumeSettings.WhenUnfocused), VolumeSettings.WhenUnfocused, choice => backgroundAudioKeys[(int)choice]);
+        Bind("MonoAudio", VolumeSettings.Mono);
+    }
+
+    // The control of a setting, by its name in Options.uxml
+    private T Control<T>(string name, Setting setting) where T : VisualElement
+    {
+        var control = root.Q<T>(name);
+        settings.Add((control, setting));
+        return control;
+    }
+
+    private void Bind(string name, FloatSetting setting, Func<float, string> format = null) =>
+        bindings.Bind(Control<SettingSlider>(name, setting), setting, format);
+
+    private void Bind(string name, ChoiceSetting setting, Func<int, string> key) =>
+        bindings.Bind(Control<OptionCycler>(name, setting), setting, key);
+
+    private void Bind(string name, BoolSetting setting) => bindings.Bind(Control<OptionCycler>(name, setting), setting);
+
+    // "60 i/s", the screen's rate last: "Écran (120 i/s)"
+    private static List<string> FrameRateTexts()
+    {
+        IReadOnlyList<int> rates = DisplaySettings.FrameRates;
+        return rates.Select((rate, index) =>
+            string.Format(Localization.UI(index == rates.Count - 1 ? "OptionsFrameRateScreen" : "OptionsFrameRateValue"), rate)).ToList();
+    }
+
+    // What the bindings don't show: a switch on reads in the accent, the other choices stay plain; the calibration's logo
+    private void ShowStates(Setting changed = null)
+    {
+        foreach (var (control, setting) in settings)
+            if (setting is BoolSetting toggle) control.EnableInClassList(SelectedLanguageClassName, toggle.Value);
+        GradeCalibration();
     }
 
     public bool IsShown => !root.ClassListContains("hidden");
@@ -176,7 +246,7 @@ public class OptionsView
         // The sliders write as they move: written to disk once the options close, so that a crash doesn't lose them
         if (!show)
         {
-            Prefs.Save();
+            SettingsRegistry.Save();
             return;
         }
         ShowPage(0);
@@ -184,16 +254,8 @@ public class OptionsView
         ShowLogErrors();
         HighlightLanguage();
         HighlightEdition();
-        foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
-            if (GameSettings.IsSwitch(setting)) ShowSwitch(setting);
-            else ShowSlider(setting, GameSettings.Get(setting));
-    }
-
-    // The quality's switches and the render scale, after the preset or the automatic choice changed them
-    private void ShowQuality()
-    {
-        foreach (GameSetting setting in GraphicsQuality.Settings) ShowSwitch(setting);
-        ShowSlider(GameSetting.RenderScale, GameSettings.Get(GameSetting.RenderScale));
+        bindings.Refresh();
+        ShowStates();
     }
 
     // Tries the presets on this machine and keeps the one that holds the frame rate, the render scale lowered if none does
@@ -206,14 +268,12 @@ public class OptionsView
         VisualElement screen = root;
         while (screen.parent != null && screen.parent != screen.panel.visualTree) screen = screen.parent;
         screen.style.display = DisplayStyle.None;
-        QualityBenchmark.Run(
-            ShowQuality,
-            result => {
-                screen.style.display = StyleKeyword.Null;
-                autoQuality.SetEnabled(true);
-                autoQualityResult.text = string.Format(Localization.UI("OptionsAutoQualityDone"), Localization.UI(GraphicsQuality.PresetKeys[result.preset]), UnityEngine.Mathf.RoundToInt(result.renderScale), UnityEngine.Mathf.RoundToInt(result.fps));
-                ShowQuality();
-            });
+        QualityBenchmark.Run(null, result => {
+            screen.style.display = StyleKeyword.Null;
+            autoQuality.SetEnabled(true);
+            autoQualityResult.text = string.Format(Localization.UI("OptionsAutoQualityDone"), UiText.Resolve(GraphicsQuality.PresetLabel(result.Level)),
+                UnityEngine.Mathf.RoundToInt(result.RenderScale * 100), UnityEngine.Mathf.RoundToInt(result.FrameRate));
+        });
     }
 
     private static readonly CustomStyleProperty<string> acknowledgeDurationProperty = new("--acknowledge-duration");
@@ -246,19 +306,6 @@ public class OptionsView
         if (pages[tabs.Shown] == controlsPage) controls.Refresh();
     }
 
-    private SlantedButton Switch(GameSetting setting) => root.Q<SlantedButton>(setting.ToString());
-
-    private void ShowSwitch(GameSetting setting)
-    {
-        float value = GameSettings.Get(setting);
-        SlantedButton button = Switch(setting);
-        string key = GameSettings.ChoiceKey(setting, value);
-        button.key = key;
-        if (key == null) button.text = GameSettings.ChoiceText(setting, value);
-        // A switch on reads in the accent; the other choices stay plain
-        button.EnableInClassList(SelectedLanguageClassName, key == "OptionsOn");
-    }
-
     private void HighlightLanguage()
     {
         foreach (VisualElement button in languages.Children())
@@ -271,21 +318,11 @@ public class OptionsView
             button.EnableInClassList(SelectedLanguageClassName, (GameEdition)button.userData == Edition.Current);
     }
 
-    private Slider Slider(GameSetting setting) => root.Q<Slider>(setting.ToString());
-
-    private void ShowSlider(GameSetting setting, float value)
-    {
-        Slider slider = Slider(setting);
-        slider.SetValueWithoutNotify(value);
-        slider.parent.Q<Label>(className: ValueClassName).text = FormatValue(setting, value);
-        if (setting is GameSetting.Luminosity or GameSetting.Contrast) GradeCalibration();
-    }
-
     // The calibration's logo as the 3D shows its color with the luminosity and contrast settings
     private void GradeCalibration()
     {
         if (calibrationMark == null) return;
-        float exposure = GameSettings.Get(GameSetting.Luminosity), contrast = GameSettings.Get(GameSetting.Contrast);
+        float exposure = BrightnessVolume.Exposure(ComfortSettings.Brightness.Value), contrast = ComfortSettings.Contrast.Value;
         UnityEngine.Color linear = calibrationColor.linear;
         var graded = new UnityEngine.Color(Grade(linear.r, exposure, contrast), Grade(linear.g, exposure, contrast), Grade(linear.b, exposure, contrast));
         calibrationMark.style.unityBackgroundImageTintColor = graded.gamma;
@@ -304,26 +341,10 @@ public class OptionsView
         return UnityEngine.Mathf.Max(0, graded);
     }
 
-    /// <summary>
-    /// A slider's value as shown after it, in percent as the selected language writes them: the volumes and the shake, the
-    /// luminosity as the image's brightness (its exposure, in stops, turned into a factor: 100 % untouched), the contrast signed
-    /// </summary>
-    private static string FormatValue(GameSetting setting, float value) => setting switch {
-        GameSetting.Luminosity => Loc.Percent(UnityEngine.Mathf.Pow(2, value)),
-        GameSetting.Contrast => (UnityEngine.Mathf.RoundToInt(value) > 0 ? "+" : "") + Loc.Percent(value / 100),
-        _ => Loc.Percent(value / 100),
-    };
-
-    // The settings of a page are those whose control it holds, named after them (Options.uxml)
+    // The settings of a page are those whose control it holds
     private void ResetToDefault(VisualElement shownPage)
     {
-        foreach (GameSetting setting in Enum.GetValues(typeof(GameSetting)))
-        {
-            if (shownPage.Q(setting.ToString()) == null) continue;
-            float value = GameSettings.Default(setting);
-            GameSettings.Set(setting, value);
-            if (GameSettings.IsSwitch(setting)) ShowSwitch(setting);
-            else ShowSlider(setting, value);
-        }
+        foreach (var (control, setting) in settings)
+            if (shownPage.Contains(control)) setting.Reset();
     }
 }

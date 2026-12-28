@@ -4,6 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using Laconiq.Core;
 using Laconiq.UITK;
+using Laconiq.Settings;
 
 /// <summary>
 /// The weight of the hits: shakes the camera and freezes the time for an instant, both scaled by the health a hit takes,
@@ -173,7 +174,7 @@ public class ImpactFeedback : MonoBehaviour
         }
         float weight = HitWeight(entity, healthLost);
         HitWeighed?.Invoke(entity, weight);
-        if (profile.hitStop && !GameSettings.ReducedImpact) GameTime.HitStop(Mathf.Lerp(lightHitStop, heavyHitStop, weight));
+        if (profile.hitStop && !ComfortSettings.ReducedImpact) GameTime.HitStop(Mathf.Lerp(lightHitStop, heavyHitStop, weight));
         if (!profile.impactShake) return;
         RaiseTrauma(Mathf.Lerp(lightHitTrauma, heavyHitTrauma, weight));
         Kick(entity, weight);
@@ -192,8 +193,8 @@ public class ImpactFeedback : MonoBehaviour
         if (onScreen.sqrMagnitude < 1e-4f) return;
         Vector3 local = shakenCamera.parent != null ? shakenCamera.parent.InverseTransformVector(onScreen) : onScreen;
         kickDirection = local.normalized;
-        kickDistance = Mathf.Lerp(lightKick, heavyKick, weight) * GameSettings.ScreenShake;
-        kickZoom = GameSettings.ReducedImpact ? 0 : heavyKickZoom * weight * GameSettings.ScreenShake;
+        kickDistance = Mathf.Lerp(lightKick, heavyKick, weight) * ComfortSettings.ShakeScale;
+        kickZoom = ComfortSettings.ReducedImpact ? 0 : heavyKickZoom * weight * ComfortSettings.ShakeScale;
         kickStart = Time.unscaledTime;
     }
 
@@ -212,7 +213,7 @@ public class ImpactFeedback : MonoBehaviour
         EditionProfile profile = Edition.Profile;
         if (profile.impactShake) RaiseTrauma(killTrauma);
         //The accessibility setting keeps the shake, which has its own, and the finisher's sound, and drops the time and zoom effects
-        bool reduced = GameSettings.ReducedImpact;
+        bool reduced = ComfortSettings.ReducedImpact;
         if (profile.hitStop && !reduced) GameTime.HitStop(killHitStop);
         if (entity.type != EntityType.PLAYER && IsLastEnemy(entity))
         {
@@ -279,7 +280,7 @@ public class ImpactFeedback : MonoBehaviour
 
     private void OnRoomEntered(Room room, bool firstVisit)
     {
-        if (Edition.Profile.arrivalZoom <= 0 || GameSettings.ReducedImpact || GameScene.UI == null) return;
+        if (Edition.Profile.arrivalZoom <= 0 || ComfortSettings.ReducedImpact || GameScene.UI == null) return;
         SlantedWipe wipe = GameScene.UI.Fade;
         // Only behind the room wipe: the first room of a scene shows without it
         if (wipe == null || !wipe.IsCovered) return;
@@ -337,7 +338,7 @@ public class ImpactFeedback : MonoBehaviour
         if (defeatVolume != null && defeatStart > float.NegativeInfinity)
             defeatVolume.weight = Mathf.SmoothStep(0, 1, (Time.unscaledTime - defeatStart) / Mathf.Max(defeatLength, 0.01f));
         trauma = Mathf.Max(0, trauma - recovery * Time.unscaledDeltaTime);
-        float shake = trauma * trauma * GameSettings.ScreenShake;
+        float shake = trauma * trauma * ComfortSettings.ShakeScale;
         Vector3 rest = turnFocus != null ? startPosition + turnFocus.Offset : startPosition;
         //The board framed higher (EditionProfile.cameraLift): the view moves down its own up axis, by a share of its height
         if (zoomedCamera != null) rest += startRotation * Vector3.down * (Edition.Profile.cameraLift * 2 * restSize * Letterbox.CameraSizeScale(Screen.width, Screen.height));
@@ -355,7 +356,7 @@ public class ImpactFeedback : MonoBehaviour
         float originalTime = Time.unscaledTime - originalShakeStart;
         float originalLength = originalShake[originalShake.length - 1].time;
         if (originalTime >= 0 && originalTime <= originalLength)
-            rest += Vector3.right * (originalShake.Evaluate(originalTime) * Mathf.Clamp01(originalTime / originalLength) * GameSettings.ScreenShake);
+            rest += Vector3.right * (originalShake.Evaluate(originalTime) * Mathf.Clamp01(originalTime / originalLength) * ComfortSettings.ShakeScale);
         if (shake <= 0)
         {
             shakenCamera.SetLocalPositionAndRotation(rest, startRotation);

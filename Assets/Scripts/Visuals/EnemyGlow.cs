@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// The energy of an enemy following the game (<c>_GlowMultiplier</c> of the Enemy Energy, Spectral Glow and Magic Crystal materials, through
@@ -99,7 +100,7 @@ public class EnemyGlow : MonoBehaviour
             // Two detuned waves: an irregular stutter rather than a steady blink
             float danger = 1 - health / Mathf.Max(lowHealth, 0.001f);
             float wave = Mathf.PerlinNoise(Time.time * flickerSpeed, transform.position.x * 3.1f);
-            multiplier *= 1 - lowHealthFlicker * GameSettings.Flashes * danger * wave;
+            multiplier *= 1 - lowHealthFlicker * ComfortSettings.Flashes * danger * wave;
         }
 
         if (Mathf.Abs(multiplier - applied) < 0.002f) return;
@@ -129,6 +130,6 @@ public class EnemyGlow : MonoBehaviour
     private void OnHit(int healthLost)
     {
         if (healthLost <= 0) return;
-        flare = Mathf.Max(flare, hitFlare * GameSettings.Flashes * ImpactFeedback.HitWeight(stats, healthLost));
+        flare = Mathf.Max(flare, hitFlare * ComfortSettings.Flashes * ImpactFeedback.HitWeight(stats, healthLost));
     }
 }

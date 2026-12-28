@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// The gamepad's cursor on the board (on <c>Gameplay</c>): four corners around the tile under <see cref="BoardPointer"/>,
@@ -79,7 +80,7 @@ public class PadCursor : MonoBehaviour
     {
         if (!cursor.gameObject.activeSelf) return;
         cursor.position = Vector3.SmoothDamp(cursor.position, target, ref velocity, glideDuration, Mathf.Infinity, Time.unscaledDeltaTime);
-        float breath = GameSettings.ReducedMotion ? 0f : Mathf.Sin(Time.unscaledTime * pulseSpeed * 2f * Mathf.PI) * pulse * 0.5f;
+        float breath = ComfortSettings.ReducedMotion ? 0f : Mathf.Sin(Time.unscaledTime * pulseSpeed * 2f * Mathf.PI) * pulse * 0.5f;
         cursor.localScale = Vector3.one * (1f - pulse * 0.5f + breath);
     }
 

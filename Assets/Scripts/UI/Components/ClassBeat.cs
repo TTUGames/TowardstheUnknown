@@ -1,9 +1,10 @@
 using System;
 using UnityEngine.UIElements;
+using Laconiq.Settings;
 
 /// <summary>
 /// A beat of the HUD: every interval, turns a class on then off (the end turn button, the lethal previews, the targeted
-/// minimap room, the health an action would take). With the reduced animations (<see cref="GameSettings.ReducedMotion"/>)
+/// minimap room, the health an action would take). With the reduced animations (<see cref="ComfortSettings.ReducedMotion"/>)
 /// it holds still instead, the class off, or on with <c>stillOn</c> (the end turn button stays lit)
 /// </summary>
 public sealed class ClassBeat
@@ -33,7 +34,7 @@ public sealed class ClassBeat
         else if (!running) item.Resume();
         running = true;
         // At once, a setting changed in the options not waiting for the next beat
-        if (GameSettings.ReducedMotion) Apply(stillOn);
+        if (ComfortSettings.ReducedMotion) Apply(stillOn);
     }
 
     /// <summary>
@@ -46,7 +47,7 @@ public sealed class ClassBeat
         Apply(false);
     }
 
-    private void Tick() => Apply(GameSettings.ReducedMotion ? stillOn : !on);
+    private void Tick() => Apply(ComfortSettings.ReducedMotion ? stillOn : !on);
 
     private void Apply(bool value)
     {

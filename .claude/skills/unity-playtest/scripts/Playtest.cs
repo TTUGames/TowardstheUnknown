@@ -939,7 +939,7 @@ public static class Feel
         if (zoomed != null) start += startRotation * Vector3.down * (Edition.Profile.cameraLift * 2 * (float)typeof(ImpactFeedback).GetField("restSize", Private).GetValue(impact));
         // The shake's offset, around the rest moved by the turn focus
         offset = Vector3.Distance(camera.localPosition, start + focus);
-        return $"camera offset {offset * 100:0.00}cm roll {Quaternion.Angle(camera.localRotation, startRotation):0.00}deg trauma {trauma:0.00} shakeSetting {GameSettings.ScreenShake:0.00} " +
+        return $"camera offset {offset * 100:0.00}cm roll {Quaternion.Angle(camera.localRotation, startRotation):0.00}deg trauma {trauma:0.00} shakeSetting {Laconiq.Settings.ComfortSettings.ShakeScale:0.00} " +
             $"turnFocus {focus.magnitude * 100:0.00}cm fromRest {Vector3.Distance(camera.localPosition, start) * 100:0.000}cm";
     }
 

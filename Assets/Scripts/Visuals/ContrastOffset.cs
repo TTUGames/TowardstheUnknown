@@ -1,4 +1,5 @@
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// Adds a contrast to the player's contrast setting while this object is active: a place's volume (the antechamber's) can't
@@ -11,11 +12,11 @@ public class ContrastOffset : MonoBehaviour
 
     private void OnEnable()
     {
-        GameSettings.AddContrastOffset(contrast);
+        ComfortSettings.AddContrastOffset(this, contrast);
     }
 
     private void OnDisable()
     {
-        GameSettings.AddContrastOffset(-contrast);
+        ComfortSettings.RemoveContrastOffset(this);
     }
 }

@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Settings shared by the main menu and the pause menu, bound by OptionsView. Sliders and switches are named after GameSetting.
+    <!-- Settings shared by the main menu and the pause menu, bound by OptionsView. The settings' controls (SettingSlider, SlantedCycler) are bound by their name.
          A tab per group, in the order of the pages; each setting holds its name on the left and its control on the right -->
     <ui:VisualElement name="Options" class="view options">
         <ui:VisualElement class="options__header">
@@ -31,10 +31,7 @@
                 <!-- The SwitchEdition key, as bound, which works anywhere (OptionsView, KeyText) -->
                 <ui:Label name="EditionShortcut" class="setting__hint" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsScreenShake" />
-                <ui:Slider name="ScreenShake" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
+            <SettingSlider name="ScreenShake" key="OptionsScreenShake" />
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsLogs" />
                 <!-- The errors logged since the launch, if any (ErrorLog), then the button opening the log's folder -->
@@ -58,58 +55,48 @@
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsReduceImpact" />
-                <SlantedButton name="ReduceImpact" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="ReduceImpact" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsFlashes" />
-                <ui:Slider name="Flashes" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsTooltipDelay" />
-                <ui:Slider name="TooltipDelay" low-value="0" high-value="200" class="setting-slider" />
-            </ui:VisualElement>
+            <SettingSlider name="Flashes" key="OptionsFlashes" />
+            <SettingSlider name="TooltipDelay" key="OptionsTooltipDelay" />
             <!-- The beats and slides of the Anniversary, which the Classic doesn't have -->
             <ui:VisualElement class="setting setting--anniversary">
                 <LocalizedLabel key="OptionsReducedMotion" />
-                <SlantedButton name="ReducedMotion" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="ReducedMotion" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <!-- The Anniversary's text sizes, larger; the Classic keeps the original's measures -->
             <ui:VisualElement class="setting setting--anniversary">
                 <LocalizedLabel key="OptionsTextSize" />
-                <SlantedButton name="TextSize" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="TextSize" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
         </ui:ScrollView>
 
         <ui:ScrollView class="options__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden">
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsLuminosity" />
+            <!-- What the row holds is added after its slider: OptionsView puts the logo before it -->
+            <SettingSlider name="Luminosity" key="OptionsLuminosity">
                 <LocalizedLabel key="OptionsCalibrationHint" class="setting__hint" picking-mode="Ignore" />
                 <!-- The game's logo, barely visible at the right luminosity: graded by OptionsView -->
                 <ui:VisualElement name="Calibration" class="calibration" picking-mode="Ignore">
                     <ui:VisualElement class="calibration__mark" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:Slider name="Luminosity" low-value="-2" high-value="2" class="setting-slider" />
-            </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsContrast" />
-                <ui:Slider name="Contrast" low-value="-80" high-value="80" class="setting-slider" />
-            </ui:VisualElement>
+            </SettingSlider>
+            <SettingSlider name="Contrast" key="OptionsContrast" />
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsFullscreen" />
-                <SlantedButton name="Fullscreen" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="Fullscreen" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsResolution" />
-                <SlantedButton name="Resolution" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="Resolution" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsVSync" />
-                <SlantedButton name="VSync" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="VSync" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
-            <!-- From 30 to the screen's rate, an even share of it with the sync (GameSettings.FrameRates) -->
+            <!-- From 30 to the screen's rate, an even share of it with the sync (DisplaySettings.FrameRates) -->
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsFrameRateCap" />
-                <SlantedButton name="FrameRateCap" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="FrameRateCap" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
         </ui:ScrollView>
 
@@ -117,7 +104,7 @@
         <ui:ScrollView class="options__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden">
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsQuality" />
-                <SlantedButton name="Quality" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="Quality" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsAutoQuality" />
@@ -125,66 +112,48 @@
                 <ui:Label name="AutoQualityResult" class="setting__hint" picking-mode="Ignore" />
                 <SlantedButton name="AutoQuality" key="OptionsAutoQualityRun" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsRenderScale" />
-                <ui:Slider name="RenderScale" low-value="50" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
+            <SettingSlider name="RenderScale" key="OptionsRenderScale" />
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsReducedParticles" />
-                <SlantedButton name="ReducedParticles" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="ReducedParticles" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <!-- The air of the rift, the ambient occlusion and the water's reflections are the Anniversary's: the Classic hasn't them -->
             <ui:VisualElement class="setting setting--anniversary">
                 <LocalizedLabel key="OptionsAirQuality" />
-                <SlantedButton name="AirQuality" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="AirQuality" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting setting--anniversary">
                 <LocalizedLabel key="OptionsAmbientOcclusion" />
-                <SlantedButton name="AmbientOcclusion" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="AmbientOcclusion" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsShadowQuality" />
-                <SlantedButton name="ShadowQuality" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="ShadowQuality" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting setting--anniversary">
                 <LocalizedLabel key="OptionsWaterReflections" />
-                <SlantedButton name="WaterReflections" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="WaterReflections" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
         </ui:ScrollView>
 
         <ui:ScrollView class="options__page hidden" mode="Vertical" horizontal-scroller-visibility="Hidden">
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsMasterVolume" />
-                <ui:Slider name="MasterVolume" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsMusicVolume" />
-                <ui:Slider name="MusicVolume" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsEffectsVolume" />
-                <ui:Slider name="SFXVolume" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsAmbienceVolume" />
-                <ui:Slider name="AmbienceVolume" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
-            <ui:VisualElement class="setting">
-                <LocalizedLabel key="OptionsInterfaceVolume" />
-                <ui:Slider name="UIVolume" low-value="0" high-value="100" class="setting-slider" />
-            </ui:VisualElement>
+            <SettingSlider name="MasterVolume" key="OptionsMasterVolume" />
+            <SettingSlider name="MusicVolume" key="OptionsMusicVolume" />
+            <SettingSlider name="SFXVolume" key="OptionsEffectsVolume" />
+            <SettingSlider name="AmbienceVolume" key="OptionsAmbienceVolume" />
+            <SettingSlider name="UIVolume" key="OptionsInterfaceVolume" />
             <!-- The Anniversary's low health muffle and heartbeat (PlayerHurtAudio), which the Classic doesn't have -->
             <ui:VisualElement class="setting setting--anniversary">
                 <LocalizedLabel key="OptionsLowHealthAudio" />
-                <SlantedButton name="LowHealthAudio" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="LowHealthAudio" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsBackgroundAudio" />
-                <SlantedButton name="BackgroundAudio" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="BackgroundAudio" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
             <ui:VisualElement class="setting">
                 <LocalizedLabel key="OptionsMonoAudio" />
-                <SlantedButton name="MonoAudio" class="outline-button panel" corners="TopLeft, BottomRight" />
+                <SlantedCycler name="MonoAudio" class="outline-button panel" corners="TopLeft, BottomRight" />
             </ui:VisualElement>
         </ui:ScrollView>
 

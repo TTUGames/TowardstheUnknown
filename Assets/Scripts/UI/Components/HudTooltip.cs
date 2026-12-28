@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 /// The HUD's tooltips: com.laconiq.uitk's <see cref="SharedTooltip"/> (registered elements, delay, nesting, placement,
 /// blocking) in the game's slanted shape (<see cref="CutShape"/>, as a <see cref="SlantedLabel"/>), with the stat colors
 /// and sizes its texts read from its own style. Its delay is scaled by the player's setting
-/// (<see cref="GameSettings.TooltipDelay"/>, through <see cref="SharedTooltip.DelayScale"/>)
+/// (<see cref="Laconiq.Settings.ComfortSettings.TooltipDelay"/>, through <see cref="SharedTooltip.DelayScale"/>)
 /// </summary>
 [UxmlElement]
 public partial class HudTooltip : SharedTooltip
@@ -37,10 +37,6 @@ public partial class HudTooltip : SharedTooltip
 
     private readonly CutShape shape;
     private Color? statColor;
-
-    // The package keeps the scale from one Play session to the next: set again at each, before the HUD
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Configure() => DelayScale = () => GameSettings.TooltipDelay;
 
     [UxmlAttribute]
     public Corners corners { get => shape.Corners; set => shape.Corners = value; }

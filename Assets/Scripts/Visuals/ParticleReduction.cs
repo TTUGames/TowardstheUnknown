@@ -1,8 +1,9 @@
 using System;
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
-/// The particle systems the reduced particles setting thins (<see cref="GameSettings.ReducedParticles"/>): their emission,
+/// The particle systems the reduced particles setting thins (<see cref="ComfortSettings.ReducedParticles"/>): their emission,
 /// rate and bursts, times their share, so that what passes in front of the board hides less of it; a share of 0 stops a
 /// system emitting. Its particles already out end their lives. Another script may scale a system's emission too
 /// (<see cref="SetFactor"/>: <see cref="GardenWeather"/> thins the snow near the garden), applied over the setting's share.
@@ -44,10 +45,15 @@ public class ParticleReduction : MonoBehaviour
     {
         Apply();
         ApplyCollisions();
-        GameSettings.Changed += OnSettingChanged;
+        ComfortSettings.ReducedParticles.Changed += Apply;
+        GraphicsDetails.Air.Changed += ApplyCollisions;
     }
 
-    private void OnDisable() => GameSettings.Changed -= OnSettingChanged;
+    private void OnDisable()
+    {
+        ComfortSettings.ReducedParticles.Changed -= Apply;
+        GraphicsDetails.Air.Changed -= ApplyCollisions;
+    }
 
     /// <summary>
     /// Scales the emission of one of the systems, over the setting's share
@@ -67,15 +73,9 @@ public class ParticleReduction : MonoBehaviour
         return made;
     }
 
-    private void OnSettingChanged(GameSetting setting)
-    {
-        if (setting == GameSetting.ReducedParticles) Apply();
-        if (setting is GameSetting.AirQuality or GameSetting.Quality) ApplyCollisions();
-    }
-
     private void ApplyCollisions()
     {
-        ParticleSystemCollisionQuality quality = GameSettings.Get(GameSetting.AirQuality) >= GraphicsQuality.High
+        ParticleSystemCollisionQuality quality = GraphicsDetails.IsAirFull
             ? ParticleSystemCollisionQuality.High : ParticleSystemCollisionQuality.Medium;
         foreach (ParticleSystem system in lighterCollisions)
         {
@@ -91,7 +91,7 @@ public class ParticleReduction : MonoBehaviour
         for (int i = 0; i < systems.Length; i++)
         {
             if (systems[i].system == null) continue;
-            float share = (GameSettings.ReducedParticles ? systems[i].share : 1) * factors[i];
+            float share = (ComfortSettings.ReducedParticles ? systems[i].share : 1) * factors[i];
             ParticleSystem.EmissionModule emission = systems[i].system.emission;
             emission.rateOverTimeMultiplier = rates[i] * share;
             var scaled = (ParticleSystem.Burst[])bursts[i].Clone();

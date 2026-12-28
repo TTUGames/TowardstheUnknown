@@ -1,4 +1,5 @@
 using UnityEngine;
+using Laconiq.Settings;
 
 /// <summary>
 /// A piece of scenery bobbing up and down (Drareg's garden). Each starts its swing at a phase drawn from its place, so that
@@ -21,7 +22,7 @@ public class FloatObject : MonoBehaviour
 
     void Update()
     {
-        float height = GameSettings.ReducedMotion ? 0 : Mathf.Sin(Time.time * floatSpeed + phase) * floatStrength;
+        float height = ComfortSettings.ReducedMotion ? 0 : Mathf.Sin(Time.time * floatSpeed + phase) * floatStrength;
         transform.position = startPos + new Vector3(0, height, 0);
     }
 }

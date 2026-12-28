@@ -32,14 +32,9 @@ public class PlayerHurtAudio : MonoBehaviour
         GameEvents.DamageTaken += OnDamageTaken;
         stats.StatsChanged += Refresh;
         GameTime.PausedChanged += OnPausedChanged;
-        GameSettings.Changed += OnSettingChanged;
+        GameSettings.LowHealthAudio.Changed += Refresh;
         GameEvents.RunEnded += OnRunEnded;
         Refresh();
-    }
-
-    private void OnSettingChanged(GameSetting setting)
-    {
-        if (setting == GameSetting.LowHealthAudio) Refresh();
     }
 
     // The results bring the music back
@@ -61,7 +56,7 @@ public class PlayerHurtAudio : MonoBehaviour
         GameEvents.DamageTaken -= OnDamageTaken;
         stats.StatsChanged -= Refresh;
         GameTime.PausedChanged -= OnPausedChanged;
-        GameSettings.Changed -= OnSettingChanged;
+        GameSettings.LowHealthAudio.Changed -= Refresh;
         GameEvents.RunEnded -= OnRunEnded;
         release = null;
         // The game parameters are global: they would outlive the player
@@ -97,7 +92,7 @@ public class PlayerHurtAudio : MonoBehaviour
             return;
         }
         // Off in the settings: neither muffle nor heartbeat
-        bool low = stats.IsHealthLow && GameSettings.Get(GameSetting.LowHealthAudio) > 0;
+        bool low = stats.IsHealthLow && GameSettings.LowHealthAudio;
         float threshold = stats.MaxHealth * PlayerStats.LowHealthShare;
         lowHealth.SetGlobalValue(low ? 50 + 50 * (1 - stats.CurrentHealth / threshold) : 0);
         if (low == beating) return;
@@ -111,7 +106,7 @@ public class PlayerHurtAudio : MonoBehaviour
     {
         if (!AkUnitySoundEngine.IsInitialized()) return;
         // Off in the settings: no muffle, and the heart wasn't beating
-        if (GameSettings.Get(GameSetting.LowHealthAudio) > 0) lowHealth.SetGlobalValue(100);
+        if (GameSettings.LowHealthAudio) lowHealth.SetGlobalValue(100);
         if (!beating) return;
         beating = false;
         heartbeat.ExecuteAction(gameObject, AkActionOnEventType.AkActionOnEventType_Break, 0, AkCurveInterpolation.AkCurveInterpolation_Linear);

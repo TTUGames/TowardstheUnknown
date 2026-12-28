@@ -159,7 +159,7 @@
     font-size: var(--font-size-base);
 }
 
-/* The text size setting (GameSettings.TextSize, the text-scale classes MenuScreen puts on the screens): the small and middle
+/* The text size setting (ComfortSettings.TextSize, the text-scale classes MenuScreen puts on the screens): the small and middle
    sizes larger, inherited by the screen's elements; the titles keep theirs */
 .text-scale-115 {
     --font-size-xs: 16px;
@@ -619,7 +619,7 @@
 }
 
 /* Setting: its name on the left, its control on the right, a faint line under it.
-   A slider shows its value after it (setting__value, added by OptionsView) */
+   A slider shows its value after it (SettingSlider) */
 .setting {
     align-self: stretch;
     flex-direction: row;
@@ -695,6 +695,21 @@
     padding: 0;
     font-size: var(--font-size-sm);
     -unity-text-align: middle-center;
+}
+
+/* A setting's choice (SlantedCycler): only its value shows, the whole control being its button */
+.slanted-cycler {
+    justify-content: center;
+}
+
+.slanted-cycler > #label,
+.slanted-cycler > .unity-button {
+    display: none;
+}
+
+.slanted-cycler > #value {
+    margin: 0;
+    padding: 0;
 }
 
 /* The controls page (ControlsPage, RebindView of com.laconiq.input): a line per action as a setting's, its name on the
