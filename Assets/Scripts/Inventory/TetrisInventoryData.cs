@@ -77,6 +77,24 @@ public class TetrisInventoryData
         return true;
     }
 
+    /// <summary>
+    /// Whether the item would fit at the slot but for a single other one, <paramref name="under"/>, which could make way for it
+    /// </summary>
+    public bool CanSwap(Vector2Int slot, TetrisInventoryItem item, out TetrisInventoryItem under)
+    {
+        under = null;
+        foreach (Vector2Int itemSlot in item.RotatedSlots())
+        {
+            int x = slot.x + itemSlot.x, y = slot.y + itemSlot.y;
+            if (x < 0 || x >= gridSize.x || y < 0 || y >= gridSize.y) return false;
+            TetrisInventoryItem there = inventoryGrid[x, y];
+            if (there == null || there == under) continue;
+            if (under != null) return false;
+            under = there;
+        }
+        return under != null;
+    }
+
     /// <param name="index">Its place in the order of the artifacts (the skills' keys), the end by default</param>
     public void AddItem(Vector2Int slot, TetrisInventoryItem item, int index = -1)
     {

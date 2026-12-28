@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 /// Moves the artifacts between the open grids: pressing one shows its info, dragging it (past
 /// <see cref="EditionProfile.inventoryDragThreshold"/> panel points) takes it in hand where it was grabbed, or by its
 /// first slot as the original (<see cref="EditionProfile.grabWhereClicked"/>), the rotate action turns it and releasing drops it on the slots under it, or back where it was taken.
+/// Dropped on a single other artifact, it takes its place and that one comes in hand (<see cref="EditionProfile.pieceSwap"/>), until a click drops it.
 /// A gamepad points with a cursor going from slot to slot across the open grids (<see cref="PadMove"/>): it stands for
 /// the pointer, so that taking (<see cref="PadGrab"/>, pressed again to drop), turning and storing work as with the mouse
 /// </summary>
@@ -209,7 +210,8 @@ public class InventoryDrag
 
     private void OnPointerDown(PointerDownEvent evt)
     {
-        if (evt.button != 0) return;
+        // An artifact swapped into the hand is held without the button: this click will drop it, on its release
+        if (evt.button != 0 || itemInHand != null) return;
         bool onItem = TryGetHoveredItem(evt.position, out _, out TetrisInventoryItem item);
         bool doubleClick = evt.clickCount == 2 && onItem && item == clickedItem;
         clickedItem = onItem ? item : null;
@@ -295,6 +297,8 @@ public class InventoryDrag
         root.ReleasePointer(evt.pointerId);
         if (itemInHand == null) return;
         Drop(evt.position);
+        // Swapped: the other artifact follows the pointer, wherever it goes, until the next click
+        if (itemInHand != null) root.CapturePointer(evt.pointerId);
     }
 
     private void Grab(Vector2 pressedAt, Vector2 pointer)
@@ -313,11 +317,72 @@ public class InventoryDrag
         inventory.Data.RemoveItem(item);
         inventory.SetHoveredItem(null);
 
-        itemInHandImage = inventory.CreateItemImage(item);
-        itemInHandImage.Hold(GrabbedPoint(item));
+        ShowInHand(inventory, pointer);
+    }
+
+    private void ShowInHand(TetrisInventory inventory, Vector2 pointer)
+    {
+        itemInHandImage = inventory.CreateItemImage(itemInHand);
+        itemInHandImage.Hold(GrabbedPoint(itemInHand));
         hand.Add(itemInHandImage);
         Follow(pointer);
         HandChanged?.Invoke();
+    }
+
+    // Puts the item in hand in the place of the only one under it, which comes in hand: false, nothing changed, when several
+    // are under it or when the other one would have no room left to go back to if it isn't dropped elsewhere
+    private bool TrySwap(TetrisInventory inventory, Vector2Int slot, Vector2 pointer)
+    {
+        if (!Edition.Profile.pieceSwap || !inventory.Data.CanSwap(slot, itemInHand, out TetrisInventoryItem under)) return false;
+        TetrisInventoryItem placed = itemInHand;
+        bool sameGrid = inventory == originInventory;
+        Vector2Int underSlot = under.slot;
+        Vector2 underOffset = pointer - inventory.SlotCenter(underSlot);
+        bool pointed = TryGetHoveredItem(pointer, out _, out TetrisInventoryItem pointedItem) && pointedItem == under;
+        int underIndex = inventory.Data.IndexOf(under);
+        inventory.Data.RemoveItem(under);
+        // The skills keep their keys: each one's place is counted with the other out of the grid
+        inventory.AddItem(slot, placed, false, !sameGrid ? -1 : underIndex < originIndex ? originIndex - 1 : originIndex);
+        if (!FindHome(under, inventory, out TetrisInventory home, out Vector2Int homeSlot, out int homeRotation))
+        {
+            inventory.Data.RemoveItem(placed);
+            inventory.AddItem(underSlot, under, false, underIndex);
+            return false;
+        }
+        sounds.artifactDrop.Post(soundEmitter);
+        int homeIndex = home != inventory ? -1 : sameGrid && originIndex <= underIndex ? underIndex + 1 : underIndex;
+        ClearItemInHand();
+        itemInHand = under;
+        originInventory = home;
+        originSlot = homeSlot;
+        originRotation = homeRotation;
+        originIndex = homeIndex;
+        // Held where the pointer is on it, else by its first slot
+        grabOffset = pointed && Edition.Profile.grabWhereClicked ? underOffset : Vector2.zero;
+        showInfo(under.itemData);
+        ShowInHand(inventory, pointer);
+        return true;
+    }
+
+    // Where an item out of the grids goes back if it isn't dropped: where the item just placed came from, else the first slot
+    // free, in its own grid before the other one; in its rotation first
+    private bool FindHome(TetrisInventoryItem item, TetrisInventory own, out TetrisInventory home, out Vector2Int slot, out int rotation)
+    {
+        int held = item.rotation;
+        home = own;
+        slot = originSlot;
+        rotation = held;
+        if (own == originInventory && own.Data.CanPlace(slot, item)) return true;
+        foreach (TetrisInventory inventory in own == originInventory ? new[] { own } : new[] { own, originInventory })
+            for (int turn = 0; turn < 4; turn++)
+            {
+                item.rotation = rotation = (held + 90 * turn) % 360;
+                bool found = inventory.Data.FindSlotForItem(item, out slot);
+                item.rotation = held;
+                home = inventory;
+                if (found) return true;
+            }
+        return false;
     }
 
     private void Drop(Vector2 pointer)
@@ -327,6 +392,7 @@ public class InventoryDrag
             sounds.artifactDrop.Post(soundEmitter);
             inventory.AddItem(slot, itemInHand, false, inventory == originInventory ? originIndex : -1);
         }
+        else if (inventory != null && TrySwap(inventory, slot, pointer)) return;
         else
         {
             (Edition.Profile.refusalFeedback ? sounds.artifactRefused : sounds.artifactDrop).Post(soundEmitter);

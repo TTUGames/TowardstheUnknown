@@ -175,6 +175,8 @@ public class EditionProfile : ScriptableObject
     public bool chestReveal = true;
     [BoxGroup("HUD"), Tooltip("A turned inventory piece swings to its new orientation")]
     public bool pieceTurnAnimation = true;
+    [BoxGroup("Inventory"), Tooltip("A piece dropped on a single other one takes its place, the other one coming in hand; otherwise the drop is refused")]
+    public bool pieceSwap = true;
     [BoxGroup("HUD"), Tooltip("The right mouse button turns the piece in hand as it is pressed; otherwise as it is released, as the original's (R turns it at once in both)")]
     public bool rotateOnRightPress = true;
     [BoxGroup("HUD"), Tooltip("Only a press on an artifact of the inventory clicks; otherwise every left press with the inventory open, as the original's")]

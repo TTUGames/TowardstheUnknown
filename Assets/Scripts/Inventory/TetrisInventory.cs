@@ -173,7 +173,7 @@ public class TetrisInventory
     {
         ClearPreview();
         if (slots == null) return;
-        bool valid = data.CanPlace(slot, item);
+        bool valid = data.CanPlace(slot, item) || (Edition.Profile.pieceSwap && data.CanSwap(slot, item, out _));
         foreach (Vector2Int itemSlot in item.RotatedSlots())
         {
             int x = slot.x + itemSlot.x, y = slot.y + itemSlot.y;
