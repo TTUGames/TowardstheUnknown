@@ -49,6 +49,8 @@ public sealed class WwiseVolumes : MonoBehaviour, IVolumeBackend
 
     public void SetVolume(string channel, float volume)
     {
+        // Without a window (the CI launches the build so, on a PC in use), the sounds play silent
+        if (Application.isBatchMode) volume = 0;
         foreach (Channel entry in channels)
             if (entry.id == channel) entry.parameter?.SetGlobalValue(volume * RtpcScale);
     }

@@ -96,12 +96,23 @@ jobs:
             Write-Host "Unity $version ($unity), $Target -> $Out"
             # Unity.exe est une appli fenetree : PowerShell n'attend pas sa fin tout seul. Pas de -Wait, qui attend aussi
             # ses descendants : les noeuds MSBuild que Unity laisse derriere lui restent inactifs un quart d'heure
-            $p = Start-Process $unity -PassThru -NoNewWindow -ArgumentList @(
-              '-batchmode', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
-              '-executeMethod', "Laconiq.Build.BuildCommand.$Method", '-buildOutput', "`"$Out`"", '-logFile', "`"$log`"")
-            $null = $p.Handle   # garde le handle : sans lui, ExitCode reste vide apres la fin
-            $p.WaitForExit()
-            Select-String $log -Pattern '\[Build\]|\[BuildSteps\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
+            # Memoire du PC trop prise (WSL, un editeur ouvert) : des shaders echouent « out of memory ». Ceux deja
+            # compiles restent dans Library : un second essai ne reprend que les autres
+            foreach ($try in 1..3) {
+              $os = Get-CimInstance Win32_OperatingSystem
+              Write-Host "Essai $try, memoire libre : $([int]($os.FreePhysicalMemory / 1MB)) Go de RAM, $([int]($os.FreeVirtualMemory / 1MB)) Go avec le fichier d'echange"
+              $p = Start-Process $unity -PassThru -NoNewWindow -ArgumentList @(
+                '-batchmode', '-projectPath', "`"$PWD`"", '-buildTarget', $Target,
+                '-executeMethod', "Laconiq.Build.BuildCommand.$Method", '-buildOutput', "`"$Out`"", '-logFile', "`"$log`"")
+              $null = $p.Handle   # garde le handle : sans lui, ExitCode reste vide apres la fin
+              $p.WaitForExit()
+              Select-String $log -Pattern '\[Build\]|\[BuildSteps\]|error CS|Scripts have compiler errors' | ForEach-Object { $_.Line }
+              if ($p.ExitCode -eq 0 -or $try -eq 3 -or -not (Select-String $log -Pattern 'out of memory' -Quiet)) { break }
+              Write-Host "::warning::Memoire insuffisante pour les shaders ($Target), nouvel essai"
+              Get-Process | Sort-Object PrivateMemorySize64 -Descending | Select-Object -First 5 |
+                ForEach-Object { Write-Host "  $($_.Name) : $([int]($_.PrivateMemorySize64 / 1MB)) Mo" }
+              Start-Sleep 30
+            }
             if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "Unity ($Target) a quitte avec le code $($p.ExitCode)" }
           }
           '@ | Set-Content (Join-Path $env:RUNNER_TEMP 'ci-build.ps1')
@@ -112,6 +123,10 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'steam-content\windows'
           Invoke-CiBuild Win64 Windows (Join-Path $out 'Towards the Unknown.exe')
           if (-not (Test-Path (Join-Path $out 'Towards the Unknown.exe'))) { throw "exe absent de $out" }
+
+      # Avant tout envoi : une build qui ne demarre pas ne part pas chez Steam
+      - name: Launch the Windows build
+        run: .\.github\scripts\smoke-run.ps1 -Game (Join-Path $env:RUNNER_TEMP 'steam-content\windows\Towards the Unknown.exe') -Log (Join-Path $env:RUNNER_TEMP 'unity-player.log')
 
       - name: Build macOS
         run: |

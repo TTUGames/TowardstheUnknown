@@ -87,6 +87,8 @@ public class MainMenu : MonoBehaviour
         credits.Q<Button>("CloseCredits").clicked += ShowHome;
         disclaimer.Q<Button>("CloseDisclaimer").clicked += CloseDisclaimer;
 
+        // Read by the CI, which launches each Windows build up to here before sending it to Steam (smoke-run.ps1)
+        Debug.Log("[MainMenu] Ready");
         ShowHome();
         if (Prefs.GetInt(DisclaimerSeenKey, 0) == 0)
             Show(disclaimer);
