@@ -87,6 +87,8 @@ public class UIPause : MonoBehaviour
             // The run's seeds (summary, the Classic's), not those of the journal's past runs
             screen.Query<SeedTag>().ForEach(seed => { if (!journalView.Contains(seed)) seed.Refresh(); });
             RefreshSummary();
+            // Nothing to go back to before the second room: the save is written on the way to it
+            screen.Q(className: "pause__note").EnableInClassList("hidden", !RunSave.Exists);
         }
         changeUI.NotifyMenuChanged();
     }

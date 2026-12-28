@@ -30,6 +30,10 @@ public static class MenuScreen
     {
         bool Sounds() => originalSounds || Edition.Profile.extraUISounds;
 
+        // Alt+Enter changes the display mode: the focused button must not take its Enter
+        root.RegisterCallback<NavigationSubmitEvent>(evt => {
+            if (evt.altKey) evt.StopImmediatePropagation();
+        }, TrickleDown.TrickleDown);
         Letterbox.Fit(root);
         FollowEdition(root);
         FollowSettings(root);
