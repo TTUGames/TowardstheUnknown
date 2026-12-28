@@ -21,6 +21,14 @@ public class DamagePreview : IDisposable
     private readonly PlayerAttack attack;
     private readonly WorldLabels labels;
     private readonly ClassBeat beat;
+    // The entities whose loss or statuses are shown over their head, by label
+    private readonly List<EntityStats> labelled = new();
+
+    /// <summary>
+    /// Raised when the labels change, and once their size is known: what shows over the same entities makes room for them
+    /// (<see cref="HeightOver"/>)
+    /// </summary>
+    public event Action Changed;
 
     public DamagePreview(VisualElement root, PlayerAttack attack)
     {
@@ -34,6 +42,26 @@ public class DamagePreview : IDisposable
         });
     }
 
+    // The label at an index: its size comes with the layout after its text
+    private Label LabelAt(int index)
+    {
+        bool created = index >= labels.Count;
+        Label label = labels.Show(index);
+        if (created) label.RegisterCallback<GeometryChangedEvent>(_ => Changed?.Invoke());
+        return label;
+    }
+
+    /// <summary>
+    /// How far over the entity's feet its preview goes, in panel points: 0 without one
+    /// </summary>
+    public float HeightOver(EntityStats entity)
+    {
+        int index = labelled.IndexOf(entity);
+        if (index < 0) return 0;
+        float height = labels[index].layout.height;
+        return OffsetUp + (float.IsNaN(height) ? 0 : height / 2);
+    }
+
     public void Dispose()
     {
         if (attack != null) attack.TargetsPreviewed -= Show;
@@ -45,6 +73,7 @@ public class DamagePreview : IDisposable
     /// </summary>
     private void ShowLoss(Label label, EntityStats entity, int minLoss, int maxLoss, bool self)
     {
+        labelled.Add(entity);
         bool lethal = entity.CanDie && minLoss >= entity.CurrentHealth, mayKill = entity.CanDie && maxLoss >= entity.CurrentHealth;
         // Drareg's first phase stops at its threshold: the blow that reaches it reads its real loss and that it sheds
         bool sheds = entity is DraregStats boss && boss.WouldShed(maxLoss);
@@ -112,7 +141,8 @@ public class DamagePreview : IDisposable
             labels[lossLabel].text += "\n" + statuses;
             return shown;
         }
-        Label label = labels.Show(shown);
+        Label label = LabelAt(shown);
+        labelled.Add(entity);
         label.text = statuses;
         Place(label, entity, OffsetUp);
         return shown + 1;
@@ -121,6 +151,7 @@ public class DamagePreview : IDisposable
     private void Show(Artifact artifact, IReadOnlyList<EntityStats> targets)
     {
         int shown = 0;
+        labelled.Clear();
         bool can = artifact != null && root.panel != null && Camera.main != null, damage = can && Edition.Profile.damagePreview;
         string targetStatuses = damage && targets.Count > 0 ? StatusLines(artifact.Data.effects) : "";
         if (damage)
@@ -132,16 +163,17 @@ public class DamagePreview : IDisposable
                 if (max > 0)
                 {
                     lossLabel = shown;
-                    ShowLoss(labels.Show(shown++), target, Mathf.Max(0, min - target.Armor), Mathf.Max(0, max - target.Armor), false);
+                    ShowLoss(LabelAt(shown++), target, Mathf.Max(0, min - target.Armor), Mathf.Max(0, max - target.Armor), false);
                 }
                 shown = AddStatuses(shown, lossLabel, target, targetStatuses);
             }
         int selfLabel = -1;
-        if (damage && ShowSelfDamage(artifact, labels.Show(shown))) selfLabel = shown++;
+        if (damage && ShowSelfDamage(artifact, LabelAt(shown))) selfLabel = shown++;
         if (damage) shown = AddStatuses(shown, selfLabel, attack.Stats, StatusLines(artifact.Data.castEffects));
-        if (can && Edition.Profile.gainPreview && ShowGains(artifact, targets.Count, labels.Show(shown))) shown++;
+        if (can && Edition.Profile.gainPreview && ShowGains(artifact, targets.Count, LabelAt(shown))) shown++;
         labels.HideFrom(shown);
         if (shown > 0) beat.Start(BeatInterval);
         else beat.Stop();
+        Changed?.Invoke();
     }
 }

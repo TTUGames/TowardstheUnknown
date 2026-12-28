@@ -16,8 +16,11 @@ public class EntityInfoPanel : System.IDisposable
     private const float OriginalShiftX = 2.7f;
     // Between the original's offset above the feet and the panel's center, in screen heights
     private const float OriginalCenterOffset = 88.7f / 1080f;
+    // Between the damage preview over the enemy and the panel above it, in panel points
+    private const float PreviewGap = 8;
 
     private readonly VisualElement root;
+    private readonly DamagePreview preview;
     private readonly Label nameLabel;
     private readonly Label health;
     private readonly Label movement;
@@ -29,9 +32,10 @@ public class EntityInfoPanel : System.IDisposable
     // The shown enemy, whose stats the panel follows
     private EnemyStats watched;
 
-    public EntityInfoPanel(VisualElement root)
+    public EntityInfoPanel(VisualElement root, DamagePreview preview)
     {
         this.root = root;
+        this.preview = preview;
         nameLabel = root.Q<Label>("EntityName");
         health = root.Q<Label>("EntityHealth");
         movement = root.Q<Label>("EntityMovement");
@@ -40,6 +44,8 @@ public class EntityInfoPanel : System.IDisposable
         BoardPointer.EntityHovered += OnEntityHovered;
         GameEvents.DamageTaken += OnDamageTaken;
         GameEvents.EntityDied += OnEntityDied;
+        preview.Changed += OnRoomNeeded;
+        root.RegisterCallback<GeometryChangedEvent>(OnResized);
     }
 
     public void Dispose()
@@ -47,6 +53,8 @@ public class EntityInfoPanel : System.IDisposable
         BoardPointer.EntityHovered -= OnEntityHovered;
         GameEvents.DamageTaken -= OnDamageTaken;
         GameEvents.EntityDied -= OnEntityDied;
+        preview.Changed -= OnRoomNeeded;
+        root.UnregisterCallback<GeometryChangedEvent>(OnResized);
         if (watched is not null) watched.StatsChanged -= Refresh;
     }
 
@@ -98,27 +106,52 @@ public class EntityInfoPanel : System.IDisposable
         else Hide();
     }
 
+    // The preview over the enemy came, went or grew, or the panel's own height did: placed again, clear of it
+    private void OnRoomNeeded()
+    {
+        if (root.ClassListContains("shown") && Shown != null) Place(Shown);
+    }
+
+    // The layout rounds the height to the pixels where the panel is: moving it changes the height a little, which must not move it again
+    private void OnResized(GeometryChangedEvent evt)
+    {
+        if (Mathf.Abs(evt.oldRect.height - evt.newRect.height) > 1) OnRoomNeeded();
+    }
+
     /// <summary>
-    /// Shows the panel above the enemy if it is in the lower half of the screen, below it otherwise, never over its tile.
-    /// Above, the original's placement takes each enemy's height
+    /// Puts the panel above the enemy if it is in the lower half of the screen, below it otherwise, never over its tile nor
+    /// over its <see cref="DamagePreview"/>. Above, the original's placement takes each enemy's height. False behind the camera
     /// </summary>
-    private void Show(EnemyStats enemy)
+    private bool Place(EnemyStats enemy)
     {
         EditionProfile profile = Edition.Profile;
         float above = profile.entityInfoOriginalAbove ? enemy.Data.classicInfoOffset - OriginalCenterOffset : OffsetAbove;
         if (!WorldProjection.TryWorldToPanel(Camera.main, root.panel, enemy.transform.position, out Vector2 panelPosition))
-        {
-            Hide();
-            return;
-        }
+            return false;
         // The panel spans the screen: its height stands for the screen's, and its top half is the screen's
         float panelHeight = root.panel.visualTree.layout.height;
-        panelPosition.y += panelHeight * (panelPosition.y < panelHeight / 2f ? profile.entityInfoBelow : -above);
+        if (panelPosition.y < panelHeight / 2f) panelPosition.y += panelHeight * profile.entityInfoBelow;
+        else
+        {
+            float previewed = preview.HeightOver(enemy);
+            float clear = previewed > 0 ? previewed + PreviewGap + root.layout.height / 2 : 0;
+            panelPosition.y -= Mathf.Max(panelHeight * above, clear);
+        }
         Vector2 position = root.parent.WorldToLocal(panelPosition);
         if (profile.entityInfoOriginalAbove) position.x += OriginalShiftX;
         root.style.left = position.x;
         root.style.top = position.y;
+        return true;
+    }
 
+    private void Show(EnemyStats enemy)
+    {
+        if (!Place(enemy))
+        {
+            Hide();
+            return;
+        }
+        EditionProfile profile = Edition.Profile;
         string name = Localization.Entity(enemy.ID);
         // The original's name was in capitals (its TMP style); USS has no text transform
         nameLabel.text = profile.entityInfoCaps ? name.ToUpper() : name;

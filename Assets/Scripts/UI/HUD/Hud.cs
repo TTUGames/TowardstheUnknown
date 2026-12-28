@@ -78,6 +78,7 @@ public class Hud : MonoBehaviour
         var skillTooltip = root.Q<HudTooltip>("Tooltip");
         var statusTooltip = root.Q<HudTooltip>("StatusTooltip");
         tooltips = new[] { hoverTooltip, skillTooltip, statusTooltip };
+        var damagePreview = new DamagePreview(root.Q("Popups"), player.playerAttack);
         panels.AddRange(new IDisposable[] {
             new StatusPanel(root.Q("Status"), hoverTooltip, player.Stats, player.playerAttack),
             timeline = new TimelinePanel(root.Q("Timeline"), hoverTooltip, sounds.timelineHover),
@@ -88,11 +89,11 @@ public class Hud : MonoBehaviour
             new CombatPopups(root.Q("Popups")),
             new BannerPanel(root.Q<SlantedLabel>("Banner"), gameObject, sounds),
             new BossBar(root.Q("BossBar"), player.playerAttack),
-            new DamagePreview(root.Q("Popups"), player.playerAttack),
+            damagePreview,
             new QueuedCastMarkers(root.Q("Popups"), player.playerAttack),
-            new EntityInfoPanel(root.Q("EntityInfo")),
+            new EntityInfoPanel(root.Q("EntityInfo"), damagePreview),
             new ZoneIntro(root.Q("ZoneIntro"), Fade),
-            new DiscoveryToast(root.Q("Discovery"), Fade),
+            new DiscoveryToast(root.Q("Discovery"), Fade, document, sounds),
             new HudHints(root.Q<HintCard>("Hint"), player),
             focus = new HudFocus(root),
         });

@@ -144,6 +144,8 @@ public class OptionsView
         void OnLocaleChanged(Locale locale)
         {
             if (view == null || !IsShown) return;
+            // Written by the code: the localized labels follow the language by themselves
+            ShowLogErrors();
             view.AddToClassList(RelocalizingClassName);
             view.schedule.Execute(() => view.RemoveFromClassList(RelocalizingClassName)).StartingIn(RelocalizingHold);
         }

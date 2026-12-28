@@ -1,11 +1,13 @@
 using Laconiq.UITK;
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 /// <summary>
 /// A card at the screen's right names each first discovery of the <see cref="Discoveries"/>, new in the journal: an enemy met,
-/// an artifact held. Several wait their turn; the card waits for the room wipe to reveal the room. Only in an edition with
+/// an artifact held. Several wait their turn; the card waits for the room wipe to reveal the room. It is taken out of the HUD
+/// into a document of its own above the menus: an artifact is mostly found in a chest, under the open inventory. Only in an edition with
 /// <see cref="EditionProfile.discoveryToasts"/>: the original had no journal
 /// </summary>
 public class DiscoveryToast : IDisposable
@@ -15,7 +17,11 @@ public class DiscoveryToast : IDisposable
     private static readonly CustomStyleProperty<string> showDurationProperty = new("--show-duration");
     private static readonly CustomStyleProperty<string> hideDurationProperty = new("--hide-duration");
 
+    // Above the results and the pause (UI.prefab), under the edition's toast and the scene's wipe
+    private const float SortingOrder = 3;
+
     private readonly VisualElement card;
+    private readonly GameObject layer;
     private readonly Label title;
     private readonly Label text;
     private readonly SlantedWipe wipe;
@@ -23,12 +29,27 @@ public class DiscoveryToast : IDisposable
     private bool covered;
     private bool showing;
 
-    public DiscoveryToast(VisualElement card, SlantedWipe wipe)
+    public DiscoveryToast(VisualElement card, SlantedWipe wipe, UIDocument hud, UISounds sounds)
     {
         this.card = card;
         this.wipe = wipe;
         title = card.Q<Label>("DiscoveryTitle");
         text = card.Q<Label>("DiscoveryName");
+        // Inactive until configured: the UIDocument joins its panel in OnEnable
+        layer = new GameObject(nameof(DiscoveryToast));
+        layer.SetActive(false);
+        layer.transform.SetParent(hud.transform.parent, false);
+        UIDocument document = layer.AddComponent<UIDocument>();
+        document.panelSettings = hud.panelSettings;
+        document.sortingOrder = SortingOrder;
+        layer.SetActive(true);
+        VisualElement root = document.rootVisualElement;
+        root.pickingMode = PickingMode.Ignore;
+        var area = new VisualElement { pickingMode = PickingMode.Ignore };
+        area.AddToClassList("stretch");
+        area.Add(card);
+        root.Add(area);
+        MenuScreen.Setup(area, layer, sounds, originalSounds: false);
         Discoveries.Discovered += OnDiscovered;
         wipe.Covering += OnCovering;
         wipe.Revealing += OnRevealing;
@@ -39,6 +60,7 @@ public class DiscoveryToast : IDisposable
         Discoveries.Discovered -= OnDiscovered;
         wipe.Covering -= OnCovering;
         wipe.Revealing -= OnRevealing;
+        if (layer != null) UnityEngine.Object.Destroy(layer);
     }
 
     private void OnCovering() => covered = true;
