@@ -59,6 +59,7 @@ public class GameCommand
 public class CommandJournal
 {
     // 2: the snapshots hold the enemies' AI state (StateSnapshot.Entity.ai)
+    // 3: the streams of a seed changed (GameRandom on the package's RandomStreams), the snapshots name them
     public const int CurrentVersion = 3;
 
     public int version = CurrentVersion;

@@ -4,10 +4,11 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using Laconiq.Core;
+using Laconiq.Save;
 
 /// <summary>
-/// The last runs played to their end, the latest first, in <c>runs.json</c> of the game's data folder (next to
-/// <c>settings.json</c>, which Steam Auto-Cloud can sync too): what the results showed of each, for the main menu's history.
+/// The last runs played to their end, the latest first, in <c>Saves/runs.save</c> of the game's data folder (a
+/// <see cref="SaveStore{TData}"/> of com.laconiq.save, which Steam Auto-Cloud can sync as <c>settings.json</c>): what the results showed of each, for the main menu's history.
 /// <see cref="RunStats"/> records a randomly generated run as it ends, <see cref="RunSave.StartNew"/> a suspended one dropped
 /// (abandoned); the test maps are left out. The editor keeps its own file. Past <see cref="MaxRuns"/>, the oldest runs go,
 /// except the best ranked one and the first victory (<see cref="Best"/>, <see cref="FirstVictory"/>). Each run recorded adds to
@@ -161,19 +162,33 @@ public static class RunHistory
     [Serializable]
     private class Data
     {
-        public int version = Version;
         public List<Run> runs = new();
     }
 
-    // A file of another version is dropped
+    // The file of the versions before com.laconiq.save, with its version in the data
+    [Serializable]
+    private class LegacyData
+    {
+        public int version;
+        public List<Run> runs = new();
+    }
+
+    // The format of Data, in the file's header: a file of another version is not read
     private const int Version = 1;
     private static List<Run> runs;
+    private static SaveStore<Data> store;
 
-    private static string FilePath => Path.Combine(Application.persistentDataPath, Application.isEditor ? "runs-editor.json" : "runs.json");
+    // The editor keeps its own history, as Prefs its own settings
+    private static string Slot => Application.isEditor ? "runs-editor" : "runs";
+    private static string LegacyPath => Path.Combine(Application.persistentDataPath, Application.isEditor ? "runs-editor.json" : "runs.json");
+
+    // Made on first use, on the main thread. It has one slot: no last slot to remember
+    private static SaveStore<Data> Store => store ??= new SaveStore<Data>(Version) { LastSlotKey = null };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() {
         runs = null;
+        store = null;
     }
 
     /// <summary>
@@ -189,7 +204,9 @@ public static class RunHistory
         runs = new List<Run>();
         try
         {
-            SafeFile.Delete(FilePath);
+            Store.Delete(Slot);
+            // Not taken over again at the next launch
+            if (SafeFile.Exists(LegacyPath)) SafeFile.Delete(LegacyPath);
         }
         catch (Exception exception)
         {
@@ -208,7 +225,7 @@ public static class RunHistory
         // The oldest go first, the best and the first victory stay
         for (int i = list.Count - 1; list.Count > MaxRuns && i >= 0; i--)
             if (list[i] != Best && list[i] != FirstVictory) list.RemoveAt(i);
-        SafeFile.Write(FilePath, JsonUtility.ToJson(new Data { runs = list }), "Run history");
+        Store.Write(Slot, new Data { runs = list });
         // The totals
         Prefs.Save();
     }
@@ -226,14 +243,19 @@ public static class RunHistory
     private static List<Run> Loaded()
     {
         if (runs != null) return runs;
-        Data data = SafeFile.Exists(FilePath) ? SafeFile.Read<Data>(FilePath, "Run history") : null;
-        // Another version's history is kept aside before the next run writes over it
-        if (data != null && data.version != Version)
-        {
-            Debug.LogWarning($"Run history of version {data.version} kept aside, this one reads version {Version}");
-            SafeFile.Keep(FilePath, $"v{data.version}.bak");
-        }
-        runs = data != null && data.version == Version && data.runs != null ? data.runs : new List<Run>();
+        if (!Store.Exists(Slot)) TakeOverLegacy();
+        runs = Store.TryRead(Slot, out Data data) && data.runs != null ? data.runs : new List<Run>();
         return runs;
+    }
+
+    // The history of the versions before com.laconiq.save (runs.json), written once into the store, then kept aside
+    private static void TakeOverLegacy()
+    {
+        if (!SafeFile.Exists(LegacyPath)) return;
+        LegacyData legacy = SafeFile.Read<LegacyData>(LegacyPath, "Run history");
+        if (legacy == null || legacy.version != Version || legacy.runs == null) return;
+        if (!Store.Write(Slot, new Data { runs = legacy.runs })) return;
+        SafeFile.Keep(LegacyPath, "old");
+        SafeFile.Delete(LegacyPath);
     }
 }

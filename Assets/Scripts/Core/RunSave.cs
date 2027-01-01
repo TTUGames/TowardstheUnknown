@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using Laconiq.Core;
+using Laconiq.Save;
 
 /// <summary>
-/// A suspended run, written as the player goes from a room to the next (<see cref="Map"/>): the run's seed and where its random streams were (<see cref="GameRandom"/>), the rooms visited, the room entered and the side it was entered
+/// A suspended run, written as the player goes from a room to the next (<see cref="Map"/>) in <c>Saves/run.save</c> of the game's data
+/// folder (a <see cref="SaveStore{TData}"/> of com.laconiq.save: replaced at once, the previous one kept as its backup): the run's seed and where its random streams were (<see cref="GameRandom"/>), the rooms visited, the room entered and the side it was entered
 /// from, the player's health and grid, the run's progress, the relics left lying in the rooms visited. The main menu's Continue loads it (<see cref="GameFlow.ContinueRun"/>):
 /// the run goes on as the player entered that room. A new run or the run's end deletes it; a new run records the one it drops in
 /// the <see cref="RunHistory"/>, abandoned
@@ -15,7 +17,6 @@ public static class RunSave
     [Serializable]
     public class Data
     {
-        public int version = Version;
         public int seed;
         // The seed was chosen: the run stays unranked
         public bool chosenSeed;
@@ -64,9 +65,24 @@ public static class RunSave
         public int rotation;
     }
 
-    // A save of another version is dropped
+    // The format of Data, in the file's header: a save of another version is dropped
     private const int Version = 3;
-    private static string FilePath => Path.Combine(Application.persistentDataPath, "run.json");
+    private const string Slot = "run";
+    // The file of the versions before com.laconiq.save, whose runs can't go on (their seed gave another map): removed
+    private static string LegacyPath => Path.Combine(Application.persistentDataPath, "run.json");
+    private static SaveStore<Data> store;
+
+    // Made on first use, on the main thread. It has one slot: no last slot to remember
+    private static SaveStore<Data> Store
+    {
+        get
+        {
+            if (store != null) return store;
+            store = new SaveStore<Data>(Version) { LastSlotKey = null };
+            if (SafeFile.Exists(LegacyPath)) SafeFile.Delete(LegacyPath);
+            return store;
+        }
+    }
 
     /// <summary>
     /// The save the run being loaded goes on from, null for a new run
@@ -76,16 +92,13 @@ public static class RunSave
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() {
         Resumed = null;
+        store = null;
     }
 
-    // The save, null if there is none, it can't be read or is of another version
-    private static Data Read()
-    {
-        Data data = Exists ? SafeFile.Read<Data>(FilePath, "Run save") : null;
-        return data != null && data.version == Version ? data : null;
-    }
+    // The save, null if there is none, it can't be read (nor its backup) or is of another version
+    private static Data Read() => Store.TryRead(Slot, out Data data) ? data : null;
 
-    public static bool Exists => SafeFile.Exists(FilePath);
+    public static bool Exists => Store.Exists(Slot);
 
     /// <summary>
     /// The suspended run as Continue would resume it, with when it was written; null if there is none or it can't be resumed
@@ -94,14 +107,7 @@ public static class RunSave
     {
         Data data = Read();
         if (data == null) return null;
-        try
-        {
-            return (data, File.GetLastWriteTime(FilePath));
-        }
-        catch (IOException)
-        {
-            return null;
-        }
+        return (data, SaveFiles.Info(Store.Folder, Slot).SavedAt);
     }
 
     /// <summary>
@@ -126,13 +132,14 @@ public static class RunSave
         Delete();
     }
 
-    public static void Write(Data data) => SafeFile.Write(FilePath, JsonUtility.ToJson(data), "Run save");
+    // At once, not in the background: the game may be quit right after
+    public static void Write(Data data) => Store.Write(Slot, data);
 
     public static void Delete()
     {
         try
         {
-            SafeFile.Delete(FilePath);
+            Store.Delete(Slot);
         }
         catch (Exception exception)
         {
