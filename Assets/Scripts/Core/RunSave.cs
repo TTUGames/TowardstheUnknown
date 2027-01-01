@@ -20,7 +20,7 @@ public static class RunSave
         // The seed was chosen: the run stays unranked
         public bool chosenSeed;
         // Where each stream of GameRandom was
-        public List<long> randomStreams = new();
+        public List<RandomStreams.StreamState> randomStreams = new();
         // The commands of the run's journal (CommandLog) when it was written: a resumed run cuts its journal there
         public int commandCount;
         public Vector2Int room;
@@ -65,7 +65,7 @@ public static class RunSave
     }
 
     // A save of another version is dropped
-    private const int Version = 2;
+    private const int Version = 3;
     private static string FilePath => Path.Combine(Application.persistentDataPath, "run.json");
 
     /// <summary>

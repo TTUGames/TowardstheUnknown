@@ -1076,7 +1076,7 @@ public static class Seeds
     /// </summary>
     public static string Show()
     {
-        string streams = string.Join(",", GameRandom.Save().Select(state => ((ulong)state).ToString("x16")));
+        string streams = string.Join(",", GameRandom.Save().Select(stream => stream.name + ":" + ((ulong)stream.state).ToString("x16")));
         Map map = GameScene.Map;
         string rooms = map == null ? "" : string.Concat(map.AllRooms.Select(r => $" ({r.position.x},{r.position.y}){r.room.PrefabName}#{r.room.GetLayoutIndex()}"));
         return $"seed={GameRandom.Seed} streams={streams} name={GameScene.Run?.PlayerName} rooms:{rooms}";

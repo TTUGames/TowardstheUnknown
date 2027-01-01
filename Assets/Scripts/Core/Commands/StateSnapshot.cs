@@ -78,7 +78,7 @@ public class StateSnapshot
                     ai = turn is EnemyAI enemy ? enemy.LogicalState : "",
                 });
             }
-        state.randomStreams = GameRandom.Save().Select(stream => ((ulong)stream).ToString("x16")).ToList();
+        state.randomStreams = GameRandom.Save().Select(stream => stream.name + ":" + ((ulong)stream.state).ToString("x16")).ToList();
         return state;
     }
 

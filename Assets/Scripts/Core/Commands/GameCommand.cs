@@ -59,7 +59,7 @@ public class GameCommand
 public class CommandJournal
 {
     // 2: the snapshots hold the enemies' AI state (StateSnapshot.Entity.ai)
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public int version = CurrentVersion;
     public string gameVersion;

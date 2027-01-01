@@ -6,15 +6,20 @@ using UnityEngine;
 /// The run's randomness: every gameplay draw comes from one of its streams, derived from the run's seed, so that a run
 /// replays the same from its seed and the player's inputs (map, loot, damage rolls, the AI's choices). Each domain has its
 /// own stream: a damage roll more doesn't shift the loot that follows. The cosmetic draws (grass, wind, blood, fidgets) stay
-/// on <see cref="Random"/> and never touch these. <see cref="Map"/> seeds it as it wakes, before generating; a suspended run
-/// (<see cref="RunSave"/>) restores the streams where they were
+/// on <see cref="Random"/> and never touch these. The streams are com.laconiq.core's <see cref="RandomStreams"/>. <see cref="Map"/> seeds it as
+/// it wakes, before generating; a suspended run (<see cref="RunSave"/>) restores the streams where they were
 /// </summary>
 public static class GameRandom
 {
+    private const string MapStream = "Map", LootStream = "Loot", CombatStream = "Combat", AIStream = "AI", RunStream = "Run";
+
+    // The run's streams (com.laconiq.core), each derived from the seed by its name
+    private static RandomStreams streams;
+
     /// <summary>
     /// The run's seed, never 0
     /// </summary>
-    public static int Seed { get; private set; }
+    public static int Seed => streams.Seed;
 
     /// <summary>
     /// The seed was chosen (by the player at launch, a test, the generator's seed field) rather than drawn: the run is
@@ -25,27 +30,27 @@ public static class GameRandom
     /// <summary>
     /// The map's layout and the rooms and layouts picked
     /// </summary>
-    public static RandomStream Map { get; private set; }
+    public static RandomStream Map => streams[MapStream];
 
     /// <summary>
     /// The artifacts of the chests and rewards
     /// </summary>
-    public static RandomStream Loot { get; private set; }
+    public static RandomStream Loot => streams[LootStream];
 
     /// <summary>
     /// The damage rolls
     /// </summary>
-    public static RandomStream Combat { get; private set; }
+    public static RandomStream Combat => streams[CombatStream];
 
     /// <summary>
     /// The enemies' choices (Drareg's first patterns)
     /// </summary>
-    public static RandomStream AI { get; private set; }
+    public static RandomStream AI => streams[AIStream];
 
     /// <summary>
     /// The rest of the run (the player's name)
     /// </summary>
-    public static RandomStream Run { get; private set; }
+    public static RandomStream Run => streams[RunStream];
 
     // A seed asked for the next run (a test, a seed chosen at launch); 0 draws one
     private static int requested;
@@ -73,44 +78,28 @@ public static class GameRandom
             chosen = true;
         }
         requested = 0;
-        if (seed == 0) {
-            seed = new System.Random().Next(1, int.MaxValue);
-            chosen = false;
-        }
-        Seed = seed;
-        Chosen = chosen;
-        Map = new RandomStream(Derive(1));
-        Loot = new RandomStream(Derive(2));
-        Combat = new RandomStream(Derive(3));
-        AI = new RandomStream(Derive(4));
-        Run = new RandomStream(Derive(5));
+        // A seed of 0 is drawn by the streams: never a chosen one
+        Chosen = chosen && seed != 0;
+        streams = new RandomStreams(seed);
     }
 
     /// <summary>
     /// A seed of its own for one thing of the run (a room at a position), stable whatever was drawn before
     /// </summary>
-    public static int Derive(int key, int salt = 0) {
-        ulong mixed = RandomStream.Mix((ulong)(uint)Seed << 32 ^ (uint)key ^ (ulong)(uint)salt << 16);
-        return (int)(mixed >> 33);
-    }
-
-    private static IEnumerable<RandomStream> Streams => new[] { Map, Loot, Combat, AI, Run };
+    public static int Derive(int key, int salt = 0) => streams.Derive(key, salt);
 
     /// <summary>
-    /// Where each stream is, to save and restore (<see cref="RunSave"/>)
+    /// Where each stream is, to save and restore (<see cref="RunSave"/>): all five, in a fixed order, drawn from or not
     /// </summary>
-    public static List<long> Save() {
-        var states = new List<long>();
-        foreach (RandomStream stream in Streams) states.Add((long)stream.State);
+    public static List<RandomStreams.StreamState> Save() {
+        var states = new List<RandomStreams.StreamState>();
+        foreach (string name in new[] { MapStream, LootStream, CombatStream, AIStream, RunStream })
+            states.Add(new RandomStreams.StreamState { name = name, state = (long)streams[name].State });
         return states;
     }
 
     /// <summary>
-    /// Puts the streams back where <see cref="Save"/> found them; a list of another length is ignored
+    /// Puts the streams back where <see cref="Save"/> found them
     /// </summary>
-    public static void Restore(List<long> states) {
-        var streams = new List<RandomStream>(Streams);
-        if (states == null || states.Count != streams.Count) return;
-        for (int i = 0; i < streams.Count; i++) streams[i].State = (ulong)states[i];
-    }
+    public static void Restore(List<RandomStreams.StreamState> states) => streams.Restore(states);
 }
